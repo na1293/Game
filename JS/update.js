@@ -58,7 +58,7 @@ async function syncVersionOnReload() {
       return;
     }
 
-    // Hiện pop-up với dữ liệu mới nhất
+    // Đổ dữ liệu và hiển thị Banner (hoặc Pop-up nếu forceUpdate = true)
     renderUpdatePopup(update);
 
   } catch (err) {
@@ -67,6 +67,13 @@ async function syncVersionOnReload() {
 }
 
 function renderUpdatePopup(update) {
+  // 1. Đổ dữ liệu vào Banner trên cùng
+  const bannerVer = document.getElementById("banner-ver");
+  const bannerTitle = document.getElementById("banner-title");
+  if (bannerVer) bannerVer.textContent = `v${currentServerVer}`;
+  if (bannerTitle) bannerTitle.textContent = update.title || "Đã có bản cập nhật mới";
+
+  // 2. Đổ dữ liệu sẵn vào Pop-up chi tiết
   const titleEl = document.getElementById("title-update-popup");
   const dateEl = document.getElementById("date-update-popup");
   const verEl = document.getElementById("ver-update");
@@ -102,8 +109,12 @@ function renderUpdatePopup(update) {
     moreWrapper.style.display = update.forceUpdate ? "none" : "block";
   }
 
-  const overlay = document.getElementById("update-overlay");
-  if (overlay) overlay.style.display = "flex";
+  // 3. Nếu ép cập nhật thì bật thẳng Pop-up, ngược lại chỉ hiện Banner tinh tế
+  if (update.forceUpdate) {
+    showUpdatePopup();
+  } else {
+    showUpdateBanner();
+  }
 }
 
 function getSavedUpdateState() {
@@ -123,10 +134,29 @@ function saveUpdateState(ver, status) {
   );
 }
 
+// --- NHÓM HÀM ĐIỀU KHIỂN HIỂN THỊ BANNER & POP-UP ---
+function showUpdateBanner() {
+  const banner = document.getElementById("update-banner");
+  if (banner) banner.style.display = "block";
+}
+
+function hideUpdateBanner() {
+  const banner = document.getElementById("update-banner");
+  if (banner) banner.style.display = "none";
+}
+
+function showUpdatePopup() {
+  hideUpdateBanner();
+  const overlay = document.getElementById("update-overlay");
+  if (overlay) overlay.style.display = "flex";
+}
+
 function hideUpdatePopup() {
   const overlay = document.getElementById("update-overlay");
   if (overlay) overlay.style.display = "none";
+  hideUpdateBanner();
 }
+// ----------------------------------------------------
 
 function isUpdateExpired(dateStr, maxDays) {
   if (!dateStr) return false;
@@ -143,6 +173,23 @@ function formatDateVN(dateStr) {
 }
 
 function initUpdateEvents() {
+  // Bấm nút "Chi tiết" trên Banner -> Mở Pop-up
+  document.getElementById("btn-open-update-popup")?.addEventListener("click", () => {
+    showUpdatePopup();
+  });
+
+  // Bấm nút X trên Banner -> Ẩn tạm Banner
+  document.getElementById("btn-close-banner")?.addEventListener("click", () => {
+    hideUpdateBanner();
+  });
+
+  // Bấm nút X trên Pop-up -> Đóng Pop-up và thu gọn lại thành Banner
+  document.getElementById("btn-close-popup")?.addEventListener("click", () => {
+    const overlay = document.getElementById("update-overlay");
+    if (overlay) overlay.style.display = "none";
+    showUpdateBanner();
+  });
+
   // Đóng/mở menu "Tùy chọn mở rộng"
   document.getElementById("btn-toggle-more")?.addEventListener("click", function () {
     const menu = document.getElementById("update-more-menu");

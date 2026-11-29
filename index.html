@@ -226,6 +226,20 @@ async function reloadAndClearCache() {
 
 <body>
 
+    <div id="update-banner" class="update-banner" style="display: none;">
+        <div class="update-banner-inner">
+            <div class="update-banner-info">
+            <span class="update-dot"></span>
+            <span id="banner-ver" class="banner-badge">v0.1.0</span>
+            <span id="banner-title" class="banner-text">Đã có bản cập nhật mới</span>
+            </div>
+            <div class="update-banner-actions">
+            <button id="btn-open-update-popup" type="button" class="btn-banner-view">Chi tiết</button>
+            <button id="btn-close-banner" type="button" class="btn-banner-close" title="Đóng">&times;</button>
+            </div>
+        </div>
+    </div>
+
     <div class="update-overlay" id="update-overlay" style="display: none;">
         <div class="update-popup">
             <div class="update-header">
