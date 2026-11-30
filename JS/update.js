@@ -200,15 +200,56 @@ function initUpdateEvents() {
   });
 
   // Nút 1: Cập nhật ngay
-  document.getElementById("btn-update-now")?.addEventListener("click", function (e) {
-    sessionStorage.setItem(UPDATE_CONFIG.reloadFlagKey, "true");
-    saveUpdateState(currentServerVer, "dismissed");
-
-    // Nếu nút không có href chuyển trang riêng thì tự động reload trang
+  document.getElementById("btn-update-now")?.addEventListener("click", async function (e) {
     const href = this.getAttribute("href");
+
     if (!href || href === "#") {
       e.preventDefault();
-      window.location.reload();
+
+      // 1. Chặn nếu mất mạng
+      if (!navigator.onLine) {
+        alert("Không có kết nối mạng. Vui lòng kiểm tra lại Internet và thử lại.");
+        return;
+      }
+
+      // 2. Hỏi xác nhận với lời thoại thân thiện
+      const isConfirmed = confirm("Ứng dụng sẽ cập nhật lên phiên bản mới nhất. Bạn có muốn tiếp tục?");
+      if (!isConfirmed) return;
+
+      // 3. Kiểm tra lại mạng phòng trường hợp rớt mạng lúc đang chờ bấm OK
+      if (!navigator.onLine) {
+        alert("Kết nối mạng bị gián đoạn. Quá trình cập nhật đã tạm dừng.");
+        return;
+      }
+
+      // 4. Lưu trạng thái và dọn dữ liệu cũ
+      sessionStorage.setItem(UPDATE_CONFIG.reloadFlagKey, "true");
+      saveUpdateState(currentServerVer, "dismissed");
+
+      this.disabled = true;
+      this.textContent = "Đang cập nhật...";
+
+      try {
+        if ("caches" in window) {
+          const cacheNames = await caches.keys();
+          await Promise.all(cacheNames.map((name) => caches.delete(name)));
+        }
+
+        if ("serviceWorker" in navigator) {
+          const registrations = await navigator.serviceWorker.getRegistrations();
+          await Promise.all(registrations.map((reg) => reg.unregister()));
+        }
+
+        alert("Ứng dụng đã sẵn sàng cập nhật! Nhấn OK để hoàn tất.");
+      } catch (err) {
+        console.error("Lỗi cập nhật:", err);
+        alert("Ứng dụng sẽ tải lại để hoàn tất cập nhật.");
+      }
+
+      // 5. Tải lại trang để áp dụng bản mới
+      const url = new URL(window.location.href);
+      url.searchParams.set("v", Date.now());
+      window.location.replace(url.toString());
     }
   });
 

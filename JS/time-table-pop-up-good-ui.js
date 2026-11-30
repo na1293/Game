@@ -30,7 +30,7 @@ document.addEventListener("DOMContentLoaded", () => {
             e.preventDefault();
             updateSchedule(getCurrentSelectedDay());
 
-            showTimeTable();
+            window.openTimeTablePopup?.();
         });
     });
 

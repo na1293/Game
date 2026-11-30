@@ -7,15 +7,19 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 16px;
+  padding: 1vw; /* Giảm padding xuống 1% mỗi bên để popup đạt đúng 98% màn hình */
   z-index: 99999;
   font-family: system-ui, -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif;
   animation: fadeIn 0.22s ease-out;
 }
 
 .update-popup {
-  width: 100%;
-  max-width: 370px;
+  width: 98%; /* Rộng 98% màn hình */
+  max-width: 98vw; /* Gỡ bỏ giới hạn 370px cũ */
+  max-height: 94vh; /* Giới hạn chiều cao tối đa 94% màn hình để không bị tràn */
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
   background: #ffffff;
   border-radius: 20px;
   padding: 20px;
@@ -86,6 +90,31 @@
   font-size: 0.88rem;
   line-height: 1.5;
   color: #334155;
+
+  /* Tự động giãn theo không gian còn lại và vuốt khi tràn chữ */
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* 2. Tùy chỉnh thanh cuộn cho gọn gàng, tinh tế (Chrome, Edge, Safari) */
+#ver-content::-webkit-scrollbar {
+  width: 5px;
+}
+
+#ver-content::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+#ver-content::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 10px;
+}
+
+#ver-content::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
 }
 
 .update-actions {

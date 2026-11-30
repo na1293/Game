@@ -187,7 +187,7 @@ button:active {
 /* Gộp thuộc tính chung - Phong cách Liquid Glass (Chữ Đen) */
 #btn-sleep, #move-home {
     position: fixed;
-    bottom: 25px;
+    bottom: 50px;
     z-index: 99;
     
     /* 1. Nền kính sáng để nổi chữ đen */

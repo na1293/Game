@@ -103,5 +103,14 @@
     backdrop-filter: url(#refract) saturate(1.15);
   }
 
+  @media (max-width: 767px) {
+    .dock {
+        left: 12px; 
+        right: 12px;
+        width: auto;
+        box-sizing: border-box;
+        justify-content: space-around;
+    }
+  }
   @media (max-width: 400px) { .dock { --item-w: 68px; } }
   @media (prefers-reduced-motion: reduce) { .dock button { transition: none; } }
