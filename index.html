@@ -11,6 +11,8 @@
     <link rel="stylesheet" href="css/main_app.css">
     <link rel="stylesheet" href="css/update.css">
 
+    <link rel="stylesheet" href="UI/Hydrovitra UI/Hydrovitra CSS/main_hydrovitra.css">
+
     <!-- CSS lịch âm -->
     <link rel="stylesheet" href="css/moon.css">
 
@@ -28,6 +30,8 @@
 
     <script src="JS/UX_JS/avatar.js" defer></script>
     <script src="JS/UX_JS/animation.js" defer></script>
+
+    <script src="UI/Hydrovitra UI/Hydrovitra JS/main_hydrovitra.js" defer></script>
 
     <!-- 1. Cấu hình & Dữ liệu TKB (Load trước) -->
     <script src="JS/API_call/api_call.js" defer></script>
@@ -75,6 +79,8 @@
 
     <!-- 3. Sử dụng main.js để nhận update (Nhúng với defer để đảm bảo các tệp trước đã khởi tạo xong) -->
     <script src="JS/main.js" defer></script>
+    
+    <script src="JS/HydroVitra_nav.js" defer></script>
 
     <!-- Dữ liệu PWA -->
     <link rel="manifest" href="./manifest.json">
@@ -230,11 +236,11 @@ async function reloadAndClearCache() {
         <div class="update-banner-inner">
             <div class="update-banner-info">
             <span class="update-dot"></span>
-            <span id="banner-ver" class="banner-badge">v0.1.0</span>
+            <span id="banner-ver" class="banner-badge">0.1.0</span>
             <span id="banner-title" class="banner-text">Đã có bản cập nhật mới</span>
             </div>
             <div class="update-banner-actions">
-            <button id="btn-open-update-popup" type="button" class="btn-banner-view">Chi tiết</button>
+            <button id="btn-open-update-popup" type="button" class="btn-banner-view">Cập nhật</button>
             <button id="btn-close-banner" type="button" class="btn-banner-close" title="Đóng">&times;</button>
             </div>
         </div>
@@ -496,8 +502,8 @@ async function reloadAndClearCache() {
                             <li><a href="#pomodoro-timer-tool"><span class="icon">⏱️</span> Đồng hồ Pomodoro</a></li>    
                             <li><a href="#music-play">🎶 Âm thanh nền</a></li>
                             <li><a href="#pomodoro-happy"><span class="icon">🍅</span>Trồng cà chua</a></li>
-                            <!-- <li><a href="#countdown-thptqg"><span class="icon">🎯</span> Đếm ngược THPTQG</a></li> -->
-                            <!-- <li><a href="#search-engine-tool"><span class="icon">🔍</span> Công cụ tìm kiếm</a></li> -->
+                            <li><a href="#countdown-thptqg"><span class="icon">🎯</span> Đếm ngược THPTQG</a></li>
+                            <li><a href="#search-engine-tool"><span class="icon">🔍</span> Công cụ tìm kiếm</a></li>
                             <!-- <li><a href="#learing-tool"><span class="icon">📖</span> Công cụ học tập</a></li> -->
                              <li><a href="save-book-title.html"><span class="icon">📚</span> Lưu sách đọc dở</a></li>
                         </ul>
@@ -551,7 +557,8 @@ async function reloadAndClearCache() {
                     <div class="pomodoro-timer" id="countdown-thptqg">
                         <h2>Kỳ thi THPTQG năm 2027 sẽ bắt đầu sau:</h2>
                         <h1 id="countdown">0 ngày</h1>
-                        <strong id="time-conut">00 giờ 00 phút 00 giây</strong>
+                        <!-- Lưu ý ID chuẩn là time-count -->
+                        <strong id="time-count">00 giờ 00 phút 00 giây</strong>
                         <hr>
                     </div>
 
@@ -601,7 +608,7 @@ async function reloadAndClearCache() {
                 <section id="section-search">
                     <div class="pomodoro-timer" id="search-engine-tool">
                         <h1>Tìm kiếm nội dung</h1>
-                        <p>Mỗi 45 lượt tìm kiếm của bạn bằng Ecosia là 1 cái cây được trồng</p>
+                        <!-- <p>Mỗi 45 lượt tìm kiếm của bạn bằng Ecosia là 1 cái cây được trồng</p> -->
                         <div class="todo-container">
                             <input type="text" id="search-input" placeholder="Tìm kiếm nội dung...">
                             <button id="search-btn">Tìm kiếm</button>
@@ -744,6 +751,44 @@ async function reloadAndClearCache() {
         <!-- Kết thúc Work-mode -->
     </div>
 
+    <!-- ===== SVG filter bẻ cong ánh sáng (tách kênh RGB nhẹ) ===== -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+        <filter id="refract" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse" x="0" y="0" width="78" height="60">
+            <feImage id="refractMap" x="0" y="0" width="78" height="60" preserveAspectRatio="none" result="map"/>
+            <feDisplacementMap in="SourceGraphic" in2="map" scale="10" xChannelSelector="R" yChannelSelector="B" result="dR"/>
+            <feColorMatrix in="dR" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="r"/>
+            <feDisplacementMap in="SourceGraphic" in2="map" scale="13" xChannelSelector="R" yChannelSelector="B" result="dG"/>
+            <feColorMatrix in="dG" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="g"/>
+            <feDisplacementMap in="SourceGraphic" in2="map" scale="16" xChannelSelector="R" yChannelSelector="B" result="dB"/>
+            <feColorMatrix in="dB" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="b"/>
+            <feBlend in="r" in2="g" mode="screen" result="rg"/>
+            <feBlend in="rg" in2="b" mode="screen" result="rgb"/>
+            <feGaussianBlur in="rgb" stdDeviation="0.6"/>
+        </filter>
+    </svg>
+
+    <nav class="dock" id="dock" role="tablist" aria-label="Menu chính">
+    <div class="dock-glass"></div>
+    <div class="lens" id="lens"></div>
+
+    <button type="button" role="tab" class="is-active" aria-selected="true" data-target="home">
+        <svg viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5a1 1 0 0 0 1 1H10v-6h4v6h3.5a1 1 0 0 0 1-1V10"/></svg>
+        Home
+    </button>
+    <button type="button" role="tab" aria-selected="false" data-target="clock">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>
+        Đồng hồ
+    </button>
+        <button type="button" role="tab" aria-selected="false" data-target="timetable">
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="3.5"/><path d="M3 10h18M8 2.5V6M16 2.5V6M8 14h2M14 14h2M8 17.5h2"/></svg>
+        TKB
+    </button>
+    <button type="button" role="tab" aria-selected="false" data-target="search">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
+        Search
+    </button>
+    </nav>
+
     <!-- Bắt đầu pet-mode -->
     <div id="pet-mode">
         <!-- Comming soon -->
@@ -873,97 +918,133 @@ async function reloadAndClearCache() {
     </style>
 
     <script>
+    /* =========================================================
+    HÀM THỐNG NHẤT: showTool(id, show, only)
+    - id   : ID của mục (có hoặc không có dấu #)
+    - show : true = hiện | false = ẩn | bỏ trống = đảo trạng thái
+    - only : true = ẩn các mục khác khi hiện (mặc định false)
+    ========================================================= */
+
+    // ID bị lệch giữa menu và HTML: thêm vào đây khi cần
+    const TOOL_ALIAS = {
+    'todo-list': 'to-do-list-tool'
+    };
+
+    // Tìm thẻ .pomodoro-timer từ một ID
+    function resolveTool(id) {
+    const key = String(id).replace(/^#/, '');
+    const elem = document.getElementById(TOOL_ALIAS[key] || key);
+    if (!elem) return null;
+    return elem.classList.contains('pomodoro-timer')
+        ? elem
+        : (elem.closest('.pomodoro-timer') || elem);
+    }
+
+    // Đặt trạng thái hiện/ẩn cho 1 phần tử
+    function setToolVisible(tool, show) {
+    const willShow = show === undefined
+        ? tool.style.display === 'none'
+        : show;
+    tool.style.display = willShow ? 'block' : 'none';
+    return willShow;
+    }
+
+    function showTool(id, show, only = false) {
+    const tool = resolveTool(id);
+    if (!tool) {
+        console.warn('Không tìm thấy ID:', id);
+        return;
+    }
+
+    // Nếu chỉ muốn hiện 1 mục: ẩn tất cả mục khác trước
+    if (only && show !== false) {
+        document.querySelectorAll('.show-then .pomodoro-timer').forEach(t => {
+        if (t !== tool) t.style.display = 'none';
+        });
+    }
+
+    const shown = setToolVisible(tool, show);
+    if (shown) tool.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // Cho phép gọi từ file khác / từ Console
+    window.showTool = showTool;
+
+    /* ========================================================= */
+
     document.addEventListener('DOMContentLoaded', () => {
-        const toolsDashboard = document.querySelector('.tools-dashboard');
-        const showThenContainer = document.querySelector('.show-then');
-        const menuLinks = document.querySelectorAll('.tool-group a[href^="#"]');
-        const allTools = document.querySelectorAll('.show-then .pomodoro-timer');
-        const allSections = document.querySelectorAll('.show-then section');
+    const toolsDashboard = document.querySelector('.tools-dashboard');
+    const showThenContainer = document.querySelector('.show-then');
+    const menuLinks = document.querySelectorAll('.tool-group a[href^="#"]');
+    const allTools = document.querySelectorAll('.show-then .pomodoro-timer');
+    const allSections = document.querySelectorAll('.show-then section');
 
-        // Xóa hash (#menu...) khỏi URL ngay khi vừa load trang lần đầu
-        if (window.location.hash) {
+    // Xóa hash khỏi URL ngay khi vừa load trang
+    if (window.location.hash) {
         history.replaceState(null, null, window.location.pathname + window.location.search);
-        }   
+    }
 
-        // Ngăn trình duyệt tự động cuộn xuống vị trí Hash khi vừa load trang
-        if ('scrollRestoration' in history) {
-            history.scrollRestoration = 'manual';
+    // Ngăn trình duyệt tự cuộn tới vị trí Hash
+    if ('scrollRestoration' in history) {
+        history.scrollRestoration = 'manual';
+    }
+
+    window.scrollTo(0, 0);
+
+    // BƯỚC 1: Ẩn tất cả công cụ ban đầu
+    showThenContainer.style.display = 'block';
+    allTools.forEach(tool => tool.style.display = 'none');
+    allSections.forEach(sec => sec.style.display = 'block');
+
+    // BƯỚC 2: Bảng điều khiển đặt ngay dưới menu
+    const zenBar = document.createElement('div');
+    zenBar.className = 'zen-control-bar';
+    zenBar.innerHTML = `
+        <span style="font-weight: 600; font-size: 0.95rem; color: #4a5568;">Giảm lược thị giác</span>
+        <button class="btn-zen-action" id="btn-toggle-menu">Thu gọn</button>
+    `;
+    toolsDashboard.parentNode.insertBefore(zenBar, toolsDashboard.nextSibling);
+
+    const btnToggleMenu = document.getElementById('btn-toggle-menu');
+
+    // BƯỚC 3: Gắn nút Đóng (×) vào từng ô công cụ
+    allTools.forEach(tool => {
+        if (tool.querySelector('.close-btn')) return;
+
+        const closeBtn = document.createElement('button');
+        closeBtn.className = 'close-btn';
+        closeBtn.innerHTML = '×';
+        closeBtn.title = 'Ẩn ô này';
+
+        closeBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setToolVisible(tool, false); // dùng được cả khi tool không có id
+        });
+
+        tool.appendChild(closeBtn);
+    });
+
+    // BƯỚC 4: Bấm menu -> gọi hàm thống nhất
+    menuLinks.forEach(link => {
+        link.addEventListener('click', (e) => {
+        e.preventDefault();
+        showTool(link.getAttribute('href'), true);
+        });
+    });
+
+    // BƯỚC 5: Nút Thu gọn / Chi tiết
+    btnToggleMenu.addEventListener('click', () => {
+        const isHidden = toolsDashboard.style.display === 'none';
+
+        if (isHidden) {
+        toolsDashboard.style.display = 'block';
+        btnToggleMenu.innerHTML = 'Thu gọn';
+        toolsDashboard.scrollIntoView({ behavior: 'smooth' });
+        } else {
+        toolsDashboard.style.display = 'none';
+        btnToggleMenu.innerHTML = 'Chi tiết';
         }
-
-        window.scrollTo(0, 0); // Đảm bảo luôn cuộn lên đầu trang khi mới vào
-
-        // BƯỚC 1: Ẩn 100% tất cả phần tử ban đầu
-        showThenContainer.style.display = 'block';
-        allTools.forEach(tool => tool.style.display = 'none');
-        allSections.forEach(sec => sec.style.display = 'block');
-
-        // BƯỚC 2: Tạo Bảng điều khiển đặt NGAY DƯỚI MENU
-        const zenBar = document.createElement('div');
-        zenBar.className = 'zen-control-bar';
-        zenBar.innerHTML = `
-            <span style="font-weight: 600; font-size: 0.95rem; color: #4a5568;">Giảm lược thị giác</span>
-            <button class="btn-zen-action" id="btn-toggle-menu">Thu gọn</button>
-        `;
-        toolsDashboard.parentNode.insertBefore(zenBar, toolsDashboard.nextSibling);
-
-        const btnToggleMenu = document.getElementById('btn-toggle-menu');
-
-        // BƯỚC 3: Gắn nút Đóng (✕) vào từng ô công cụ
-        allTools.forEach(tool => {
-            if (!tool.querySelector('.close-btn')) {
-                const closeBtn = document.createElement('button');
-                closeBtn.className = 'close-btn';
-                closeBtn.innerHTML = '×';
-                closeBtn.title = 'Ẩn ô này';
-                
-                closeBtn.addEventListener('click', (e) => {
-                    e.stopPropagation();
-                    tool.style.display = 'none';
-                });
-
-                tool.appendChild(closeBtn);
-            }
-        });
-
-        // BƯỚC 4: Bấm menu -> Hiện đúng ô công cụ (Đã fix lỗi lệch ID)
-        menuLinks.forEach(link => {
-            link.addEventListener('click', (e) => {
-                e.preventDefault();
-                const targetId = link.getAttribute('href');
-                
-                // Xử lý riêng cho 'todo-list' nếu ID menu bị lệch với HTML
-                let targetElem = document.querySelector(targetId);
-                if (!targetElem && targetId === '#todo-list') {
-                    targetElem = document.querySelector('#to-do-list-tool');
-                }
-
-                if (targetElem) {
-                    // Tìm thẻ .pomodoro-timer gần nhất chứa phần tử được click
-                    const targetTool = targetElem.classList.contains('pomodoro-timer') 
-                        ? targetElem 
-                        : targetElem.closest('.pomodoro-timer');
-
-                    if (targetTool) {
-                        targetTool.style.display = 'block';
-                        targetTool.scrollIntoView({ behavior: 'smooth' });
-                    }
-                }
-            });
-        });
-
-        // BƯỚC 5: Xử lý nút Hide / Trở về Menu
-        btnToggleMenu.addEventListener('click', () => {
-            const isHidden = toolsDashboard.style.display === 'none';
-
-            if (isHidden) {
-                toolsDashboard.style.display = 'block';
-                btnToggleMenu.innerHTML = 'Thu gọn';
-                toolsDashboard.scrollIntoView({ behavior: 'smooth' });
-            } else {
-                toolsDashboard.style.display = 'none';
-                btnToggleMenu.innerHTML = 'Chi tiết';
-            }
-        });
+    });
     });
     </script>
 

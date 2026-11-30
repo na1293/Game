@@ -1,16 +1,33 @@
-html, body {
-    /* ✅ Đã sửa: Cho phép vuốt trượt lên xuống thoải mái, nhưng vẫn chặn zoom to nhỏ */
-    touch-action: pan-y; 
-    
-    /* Mấy dòng chặn copy bên dưới giữ nguyên nha */
-    -webkit-user-select: none;
-    -ms-user-select: none;
-    user-select: none;
-    -webkit-touch-callout: none;
-    
-    /* ✅ Đã sửa: Bỏ cái 'overflow: hidden' cũ đi nếu app của bồ có nội dung dài cần cuộn */
-    width: 100%;
-    /* overflow: hidden; <- XÓA HOẶC COMMENT DÒNG NÀY ĐI BỒ NHÉ */
+:root {
+  --text-color: #1d1d1f;
+}
+
+html {
+  width: 100%;
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+body {
+  width: 100%;
+  min-height: 100vh;
+  /* display: flex; */
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 20px 120px;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+  line-height: 1.6;
+  color: var(--text-color);
+
+  /* Nền sáng chuẩn sang cho Liquid Glass: Bạc ánh ngọc trai + Khối sáng mềm */
+  background-color: #e4e8f0;
+  background-image: 
+    radial-gradient(90% 60% at 15% 10%, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0) 70%),
+    radial-gradient(80% 60% at 85% 20%, rgba(198, 212, 238, 0.65) 0%, rgba(198, 212, 238, 0) 70%),
+    radial-gradient(75% 55% at 50% 95%, rgba(210, 220, 235, 0.7) 0%, rgba(210, 220, 235, 0) 70%);
 }
 
 /* --- ĐIỀU CHỈNH NGOẠI LỆ (GÓC NHÌN THỰC TẾ) --- */

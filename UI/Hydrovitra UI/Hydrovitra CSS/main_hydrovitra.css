@@ -1,0 +1,107 @@
+  .dock, .dock * { box-sizing: border-box; }
+
+  /* ===== DOCK ===== */
+  .dock {
+    --item-w: 78px;
+    position: fixed;
+    left: 0; right: 0;
+    bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+    width: max-content;
+    margin: 0 auto;
+    padding: 8px;
+    display: flex;
+    gap: 2px;
+    border-radius: 999px;
+    touch-action: none;           /* cho phép kéo ngang mượt trên cảm ứng */
+    user-select: none;
+    -webkit-user-select: none;
+    cursor: grab;
+    z-index: 100;
+  }
+  .dock.pressed { cursor: grabbing; }
+
+  /* Lớp kính nền của dock (tách riêng để quả cầu vẫn "nhìn xuyên" được nền trang) */
+  .dock-glass {
+    position: absolute; inset: 0;
+    border-radius: inherit;
+    background: rgba(255,255,255,.1);
+    -webkit-backdrop-filter: blur(8px) saturate(170%);
+            backdrop-filter: blur(8px) saturate(170%);
+    border: 1px solid rgba(255,255,255,.26);
+    box-shadow:
+      0 12px 32px rgba(0,0,0,.28),
+      inset 0 1px 1px rgba(255,255,255,.6),     /* viền sáng mảnh mép trên */
+      inset 0 -1px 1px rgba(255,255,255,.14);
+    pointer-events: none;
+  }
+  /* Ánh phản chiếu nhẹ ở mép trên */
+  .dock-glass::after {
+    content: "";
+    position: absolute;
+    left: 10%; right: 10%; top: 1px; height: 42%;
+    border-radius: 999px 999px 60% 60% / 999px 999px 100% 100%;
+    background: linear-gradient(180deg, rgba(255,255,255,.34), rgba(255,255,255,0));
+  }
+
+  .dock button {
+    position: relative; z-index: 1;
+    border: 0; background: none; margin: 0; font-family: inherit; cursor: inherit; appearance: none;
+    width: var(--item-w);
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    padding: 10px 0 9px;
+    border-radius: 999px;
+    color: #0a0a0a;                 /* thẻ màu đen */
+    font-size: 11px; font-weight: 500; letter-spacing: .01em;
+    -webkit-tap-highlight-color: transparent;
+    transition: color .2s ease, transform .3s cubic-bezier(.3,1.6,.5,1);
+  }
+  .dock svg {
+    width: 26px; height: 26px; fill: none; stroke: currentColor;
+    stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round;
+  }
+  .dock button:hover { color: #000; transform: translateY(-3px); }
+  .dock button.is-active {        /* thẻ nào được quả cầu trỏ tới thì thành xanh nước */
+    color: #00b7ff; font-weight: 600;
+  }
+  .dock button.is-active svg { filter: drop-shadow(0 0 6px rgba(0,183,255,.55)); }
+  .dock button:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
+
+  /* ===== QUẢ CẦU LIQUID GLASS (lens) ===== */
+  .lens {
+    position: absolute; left: 0; top: 0;
+    z-index: 2;
+    border-radius: 999px;
+    pointer-events: none;
+    will-change: transform;
+    background: rgba(255,255,255,.02);
+    border: 1px solid rgba(255,255,255,.32);
+    box-shadow:
+      inset 0 1px 1.5px rgba(255,255,255,.7),
+      inset 0 -1px 2px rgba(255,255,255,.25),
+      inset 0 0 12px rgba(255,255,255,.06),
+      0 3px 10px rgba(0,0,0,.12);
+    /* Mặc định (lúc nghỉ, và Safari/Firefox): kính mờ, không bẻ cong */
+    -webkit-backdrop-filter: saturate(1.15);
+            backdrop-filter: saturate(1.15);
+    transition: box-shadow .3s ease, background .3s ease;
+  }
+  .lens::after {                    /* vệt sáng phản chiếu trên quả cầu */
+    content: ""; position: absolute;
+    left: 14%; right: 14%; top: 4%; height: 38%;
+    border-radius: 999px;
+    background: linear-gradient(180deg, rgba(255,255,255,.5), rgba(255,255,255,0));
+    opacity: .3;
+  }
+  .dock.pressed .lens {
+    background: rgba(255,255,255,0);
+    box-shadow:
+      inset 0 1px 2px rgba(255,255,255,.8),
+      inset 0 -1px 3px rgba(255,255,255,.3),
+      inset 0 0 14px rgba(255,255,255,.08),
+      0 10px 26px rgba(0,0,0,.2);
+    /* Chỉ khi đang chạm/kéo mới bẻ cong ánh sáng bằng SVG filter (Chromium). Trình duyệt không hỗ trợ sẽ bỏ qua dòng này. */
+    backdrop-filter: url(#refract) saturate(1.15);
+  }
+
+  @media (max-width: 400px) { .dock { --item-w: 68px; } }
+  @media (prefers-reduced-motion: reduce) { .dock button { transition: none; } }

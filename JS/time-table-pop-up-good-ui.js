@@ -29,11 +29,18 @@ document.addEventListener("DOMContentLoaded", () => {
         btn.addEventListener("click", (e) => {
             e.preventDefault();
             updateSchedule(getCurrentSelectedDay());
-            if (popupOverlay) {
-                popupOverlay.style.display = "flex";
-            }
+
+            showTimeTable();
         });
     });
+
+    // Đưa ra toàn cục
+    window.openTimeTablePopup = function() {
+        updateSchedule(getCurrentSelectedDay());
+        if (popupOverlay) {
+            popupOverlay.style.display = "flex";
+        }
+    };
 
     const prevBtn = document.getElementById("prev-day-btn");
     const nextBtn = document.getElementById("next-day-btn");

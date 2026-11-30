@@ -349,24 +349,68 @@ document.addEventListener('visibilitychange', () => {
 });
 
 // Đếm ngược mốc thời gian lớn THPTQG 2027
-let targetDate = new Date('2027-06-12T00:00:00');
+const targetDate = new Date('2027-06-12T00:00:00');
+const countdownEl = document.getElementById("countdown");
+const timeCountEl = document.getElementById("time-count"); // Đã sửa đúng ID time-count
+
 function updateCountdown() {
-    let now = new Date();
-    let timeDifference = targetDate - now;
-    let days = Math.floor(timeDifference / (1000 * 60 * 60 * 24));
-    let hours = Math.floor((timeDifference % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-    let minutes = Math.floor((timeDifference % (1000 * 60 * 60)) / (1000 * 60));
-    let seconds = Math.floor((timeDifference % (1000 * 60)) / 1000);
+    const now = new Date();
+    const timeDifference = targetDate - now;
 
-    if(document.getElementById("countdown")) document.getElementById("countdown").innerHTML = days + " ngày";
-    if(document.getElementById("time-conut")) document.getElementById("time-conut").innerHTML = hours + " giờ " + minutes + " phút " + seconds + " giây ";
-
+    // 1. Khi đã đến ngày thi
     if (timeDifference <= 0) {
         clearInterval(interval);
-        if(document.getElementById("countdown")) document.getElementById("countdown").innerHTML = "Đã đến ngày trọng đại rồi! 🎉";
+        if (countdownEl) countdownEl.innerHTML = "Đã đến ngày trọng đại rồi! 🎉";
+        if (timeCountEl) timeCountEl.innerHTML = "00 giờ 00 phút 00 giây";
+        return;
     }
+
+    // 2. Tính Năm - Tháng - Ngày chính xác theo lịch
+    let years = targetDate.getFullYear() - now.getFullYear();
+    let months = targetDate.getMonth() - now.getMonth();
+    let days = targetDate.getDate() - now.getDate();
+
+    // Điều chỉnh nếu giờ hiện tại đã qua mốc 00:00:00
+    if (
+        now.getHours() > targetDate.getHours() ||
+        (now.getHours() === targetDate.getHours() && now.getMinutes() > targetDate.getMinutes()) ||
+        (now.getHours() === targetDate.getHours() && now.getMinutes() === targetDate.getMinutes() && now.getSeconds() > targetDate.getSeconds())
+    ) {
+        days--;
+    }
+
+    // Mượn ngày của tháng trước nếu days < 0
+    if (days < 0) {
+        months--;
+        const prevMonthDays = new Date(targetDate.getFullYear(), targetDate.getMonth(), 0).getDate();
+        days += prevMonthDays;
+    }
+
+    // Mượn 12 tháng nếu months < 0
+    if (months < 0) {
+        years--;
+        months += 12;
+    }
+
+    // 3. Tính Giờ - Phút - Giây còn lại trong ngày (định dạng 2 chữ số)
+    const hours = String(Math.floor((timeDifference % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60))).padStart(2, '0');
+    const minutes = String(Math.floor((timeDifference % (1000 * 60 * 60)) / (1000 * 60))).padStart(2, '0');
+    const seconds = String(Math.floor((timeDifference % (1000 * 60)) / 1000)).padStart(2, '0');
+
+    // 4. Cập nhật giao diện
+    let dateText = "";
+    if (years > 0) dateText += `${years} năm `;
+    if (months > 0 || years > 0) dateText += `${months} tháng `;
+    dateText += `${days} ngày`;
+
+    if (countdownEl) countdownEl.innerHTML = dateText;
+    if (timeCountEl) timeCountEl.innerHTML = `${hours} giờ ${minutes} phút ${seconds} giây`;
 }
-let interval = setInterval(updateCountdown, 1000);
+
+// Chạy ngay lập tức khi tải trang
+updateCountdown();
+const interval = setInterval(updateCountdown, 1000);
+
 
 // === 🛏️ CẬP NHẬT TIMESAY ===
 function timesay() {
