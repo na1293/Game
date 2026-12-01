@@ -8,7 +8,7 @@ function performSearch() {
     let selectedTool = searchTool.value;
 
     if (!query) { 
-        alert('Vui lòng nhập nội dung tìm kiếm! 🔍');
+        showPopup('Thông báo', 'Vui lòng nhập nội dung tìm kiếm');
         return;
     }
 
@@ -16,8 +16,8 @@ function performSearch() {
     // ... (Giữ nguyên logic if/else của cưng ở đây)
     
     // Ví dụ mẫu cho 1 trường hợp
-    if (selectedTool === 'coccoc.com') {
-        searchUrl = `https://coccoc.com/search?query=${encodeURIComponent(query)}`;
+    if (selectedTool === 'chat.openai.com') {
+        searchUrl = `https://chatgpt.com/?q=Hãy+Giải+Thích+Thuật+Ngữ+Sau+Một+Cách+Dễ+Hiểu+Step-by-step+"""${encodeURIComponent(query)}"""`;
     } else {
         searchUrl = `https://${selectedTool}/search?q=${encodeURIComponent(query)}`;
     }

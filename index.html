@@ -10,6 +10,7 @@
     <link rel="stylesheet" href="css/app.css">
     <link rel="stylesheet" href="css/main_app.css">
     <link rel="stylesheet" href="css/update.css">
+    <link rel="stylesheet" href="css/pop-up.css">
 
     <link rel="stylesheet" href="UI/Hydrovitra UI/Hydrovitra CSS/main_hydrovitra.css">
 
@@ -546,7 +547,7 @@ async function reloadAndClearCache() {
 
                     <div class="pomodoro-timer" id="pomodoro-timer-tool">
                         <h2>⏱️ Đồng Hồ Pomodoro</h2>
-                        <p>(<a href="#music-tool-section-nav">Phát âm thanh</a> để app chạy nền)</p>
+                        <p>(<a onclick="showTool('music-play', true);" style="color: green">Phát âm thanh</a> để app chạy nền)</p>
                         <p id="setting-link">(Tùy chỉnh thời gian <a onclick="setting_pomodoro();" style="color: green; cursor: pointer;">tại đây</a>.)</p>
                         <p id="timer-display">25:00</p>
                         <button id="start-btn" onclick="playsoundsth();">Bắt đầu học</button>
@@ -579,8 +580,8 @@ async function reloadAndClearCache() {
                             <option value="Music/funny.mp3">Nhạc Vui Vẻ</option>
                         </select>
 
-                        <button id="btn-play-music">✅ Phát</button>
-                        <button id="btn-stop-music">😒 Dừng</button>
+                        <button id="btn-play-music">Phát</button>
+                        <button id="btn-stop-music">Dừng</button>
                     </div>
                             
                     <div class="pomodoro-timer" id="pomodoro-happy">
@@ -614,10 +615,11 @@ async function reloadAndClearCache() {
                             <button id="search-btn">Tìm kiếm</button>
                         </div>
                         <select id="search-tool" class="select_ui">
-                            <option value="search.brave.com">Brave (Nên chọn)</option>
-                            <option value="google.com">Google (Tốt nhất) - Tìm kiếm toàn cầu</option>
-                            <option value="ecosia.org">Ecosia (Trồng cây xanh) - Tìm kiếm và bảo vệ Môi trường</option>
-                            <option value="coccoc.com">Cốc Cốc - Made in Vietnam</option>
+                            <!-- <option value="search.brave.com">Brave (Nên chọn)</option> -->
+                            <option value="google.com">Google Search</option>
+                            <option value="chat.openai.com">ChatGPT</option>
+                            <!-- <option value="ecosia.org">Ecosia (Trồng cây xanh) - Tìm kiếm và bảo vệ Môi trường</option> -->
+                            <!-- <option value="coccoc.com">Cốc Cốc - Made in Vietnam</option> -->
                             <option value="oxfordlearnersdictionaries">Từ điển Oxford</option>
                             <option value="cambridge">Từ điển Cambridge</option>
                         </select>

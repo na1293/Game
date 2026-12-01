@@ -17,6 +17,10 @@
     -webkit-user-select: none;
     cursor: grab;
     z-index: 100;
+    
+    /* background: rgba(255, 255, 255, 0.2);  Màu nền trong suốt (bắt buộc phải có độ mờ) */
+    /* backdrop-filter: blur(12px);           Làm mờ các chi tiết nằm phía sau */
+    -webkit-backdrop-filter: blur(12px);   /* Hỗ trợ trình duyệt Safari / iOS */
   }
   .dock.pressed { cursor: grabbing; }
 
@@ -67,12 +71,14 @@
   .dock button:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
 
   /* ===== QUẢ CẦU LIQUID GLASS (lens) ===== */
+  /* ===== QUẢ CẦU LIQUID GLASS (lens) ===== */
   .lens {
     position: absolute; left: 0; top: 0;
     z-index: 2;
     border-radius: 999px;
     pointer-events: none;
-    will-change: transform;
+    will-change: transform, scale; /* Tối ưu hiệu năng khi phóng to */
+    scale: 1; /* Kích thước mặc định */
     background: rgba(255,255,255,.02);
     border: 1px solid rgba(255,255,255,.32);
     box-shadow:
@@ -80,27 +86,29 @@
       inset 0 -1px 2px rgba(255,255,255,.25),
       inset 0 0 12px rgba(255,255,255,.06),
       0 3px 10px rgba(0,0,0,.12);
-    /* Mặc định (lúc nghỉ, và Safari/Firefox): kính mờ, không bẻ cong */
     -webkit-backdrop-filter: saturate(1.15);
             backdrop-filter: saturate(1.15);
-    transition: box-shadow .3s ease, background .3s ease;
+    /* Thêm hiệu ứng nảy nhẹ (cubic-bezier) cho thuộc tính scale */
+    transition: box-shadow .3s ease, background .3s ease, scale .35s cubic-bezier(.3, 1.5, .5, 1);
   }
-  .lens::after {                    /* vệt sáng phản chiếu trên quả cầu */
-    content: ""; position: absolute;
-    left: 14%; right: 14%; top: 4%; height: 38%;
-    border-radius: 999px;
-    background: linear-gradient(180deg, rgba(255,255,255,.5), rgba(255,255,255,0));
-    opacity: .3;
-  }
+
   .dock.pressed .lens {
+    scale: 1.18; /* Phóng to quả cầu lên 118% khi chạm (bạn có thể chỉnh thành 1.15 hoặc 1.25 tùy ý) */
     background: rgba(255,255,255,0);
     box-shadow:
       inset 0 1px 2px rgba(255,255,255,.8),
       inset 0 -1px 3px rgba(255,255,255,.3),
       inset 0 0 14px rgba(255,255,255,.08),
       0 10px 26px rgba(0,0,0,.2);
-    /* Chỉ khi đang chạm/kéo mới bẻ cong ánh sáng bằng SVG filter (Chromium). Trình duyệt không hỗ trợ sẽ bỏ qua dòng này. */
     backdrop-filter: url(#refract) saturate(1.15);
+  }
+
+  .lens::after {                    /* vệt sáng phản chiếu trên quả cầu */
+    content: ""; position: absolute;
+    left: 14%; right: 14%; top: 4%; height: 38%;
+    border-radius: 999px;
+    background: linear-gradient(180deg, rgba(255,255,255,.5), rgba(255,255,255,0));
+    opacity: .3;
   }
 
   @media (max-width: 767px) {
