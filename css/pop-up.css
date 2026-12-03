@@ -50,6 +50,11 @@
   -webkit-user-select: none;
           user-select: none;
   will-change: transform, opacity;
+
+    display: flex;
+  flex-direction: column;
+  max-height: 88vh;
+  max-height: 88dvh; /* mobile: tránh thanh địa chỉ che mất nút */
 }
 
 /* Trạng thái hiện trực tiếp (thay cho .popup-overlay.active) */
@@ -199,4 +204,28 @@ color: #0f172a;
 
 @media (prefers-reduced-motion: reduce) {
 .popup-content, .popup-btn { transition: none; }
+}
+
+#popup-title,
+#popup-text,
+.popup-actions {
+  flex-shrink: 0;
+}
+
+/* Vùng nội dung: cuộn được khi dài */
+#popup-input-container {
+  flex: 1 1 auto;
+  min-height: 0;               /* bắt buộc để flex item co lại và cuộn được */
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-x pan-y;   /* cho phép vuốt cuộn (popup đang để touch-action: none) */
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+#popup-input-container::-webkit-scrollbar { display: none; }
+
+/* Nút luôn nổi rõ, không bị nội dung đè */
+.popup-actions {
+  padding-top: 4px;
+  margin-top: 18px;
 }

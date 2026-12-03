@@ -1,4 +1,4 @@
-// pop-up.js - Liquid Glass + kéo biến dạng kiểu thạch (jelly) rồi tự bật về chỗ cũ
+// pop-up.js - Liquid Glass + kéo biến dạng kiểu thạch (jelly) + nhấn lõm kiểu cao su
 
 const popupHTML = `
   <div id="global-popup" class="popup-content">
@@ -16,70 +16,126 @@ const popupHTML = `
 
 const popupCSS = ``; // Không xóa dòng này, CSS được chuyển riêng sang file khác
 
-/* ===================== JELLY DRAG ===================== */
+/* ===================== JELLY + RUBBER PRESS ===================== */
 const jelly = {
   el: null,
-  dragging: false,
+  dragging: false,      // đang giữ chuột/ngón tay trên popup
   startX: 0, startY: 0,
   x: 0, y: 0,           // vị trí hiện tại (px)
   vx: 0, vy: 0,         // vận tốc (px/s)
   tx: 0, ty: 0,         // vị trí mục tiêu
+  svx: 0, svy: 0,       // vận tốc đã làm mượt (dùng cho biến dạng, tránh nhiễu)
+  p: 0, pv: 0,          // độ lõm khi nhấn (0 = bình thường, 1 = lõm hết cỡ) + vận tốc
+  px: 0, py: 0,         // vị trí nhấn, chuẩn hóa -1..1 so với tâm popup
   raf: 0,
   last: 0,
+  acc: 0,               // bộ tích lũy cho bước thời gian cố định
   justDragged: false,
-  MAX: 150              // độ kéo tối đa (càng kéo xa càng "nặng tay")
+  MAX: 150              // độ kéo tối đa
 };
+
+const STEP = 1 / 240;               // bước vật lý cố định → không phụ thuộc FPS
+const PRESS_DEPTH = 0.07;           // lõm tối đa: thu nhỏ 7%
+const PRESS_TILT = 5;               // nghiêng tối đa (độ) về phía điểm nhấn
+// Khi animate, tắt transition của transform (nếu không CSS sẽ "làm mượt" chồng lên mỗi frame → giật)
+const ANIM_TRANSITION = 'opacity 0.25s ease, visibility 0.25s';
+
+const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // Kéo càng xa càng bị cản (rubber band)
 function rubber(d) {
   return jelly.MAX * Math.tanh(d / jelly.MAX);
 }
 
-function jellyApply() {
-  const { x, y, vx, vy, el } = jelly;
-  const speed = Math.hypot(vx, vy);
-  const dist = Math.hypot(x, y);
+const r2 = (n) => Math.round(n * 100) / 100;
 
-  // Độ giãn: theo vận tốc + độ lệch → hiệu ứng thạch
-  const s = Math.min(0.22, speed / 5000 + dist / 1600);
+function jellyRender() {
+  const { x, y, svx, svy, p, px, py, el } = jelly;
 
-  // Hướng giãn: theo vận tốc, nếu gần như đứng yên thì theo độ lệch
-  const angle = speed > 30 ? Math.atan2(vy, vx) : Math.atan2(y, x);
-  const deg = (angle * 180) / Math.PI;
+  const sp = Math.hypot(svx, svy);
+  const d = Math.hypot(x, y);
+
+  // Độ giãn theo vận tốc + theo độ lệch (giữ công thức cũ)
+  let a = sp / 5000;
+  let b = d / 1600;
+  const tot = a + b;
+  if (tot > 0.22) { const f = 0.22 / tot; a *= f; b *= f; }
+
+  // Tensor giãn: không dùng atan2 → không bị "giật xoay" khi đổi hướng
+  let sxx = 0, sxy = 0, syy = 0;
+  if (sp > 1e-3) {
+    const ux = svx / sp, uy = svy / sp;
+    sxx += a * ux * ux; sxy += a * ux * uy; syy += a * uy * uy;
+  }
+  if (d > 1e-3) {
+    const ux = x / d, uy = y / d;
+    sxx += b * ux * ux; sxy += b * ux * uy; syy += b * uy * uy;
+  }
+  const tr = a + b;
+  const m11 = 1 - 0.7 * tr + 1.7 * sxx;
+  const m22 = 1 - 0.7 * tr + 1.7 * syy;
+  const m12 = 1.7 * sxy;
+
+  // Lõm: thu nhỏ + nghiêng phía bị nhấn lún xuống. p âm (overshoot) → phồng nhẹ ra như cao su
+  const sc = 1 - PRESS_DEPTH * p;
+  const rx = -py * PRESS_TILT * p;
+  const ry = px * PRESS_TILT * p;
 
   el.style.transform =
-    `translate(${x}px, ${y}px) rotate(${deg}deg) ` +
-    `scale(${1 + s}, ${1 - s * 0.7}) rotate(${-deg}deg)`;
+    `translate3d(${r2(x)}px, ${r2(y)}px, 0) ` +
+    `matrix(${m11.toFixed(4)}, ${m12.toFixed(4)}, ${m12.toFixed(4)}, ${m22.toFixed(4)}, 0, 0) ` +
+    `perspective(900px) rotateX(${rx.toFixed(3)}deg) rotateY(${ry.toFixed(3)}deg) ` +
+    `scale(${sc.toFixed(4)})`;
 }
 
-function jellyStep(now) {
-  const dt = Math.min((now - jelly.last) / 1000, 1 / 30);
-  jelly.last = now;
-
-  // Lúc kéo: lò xo cứng, ít dao động. Lúc thả: lò xo mềm, dao động như thạch.
+function jellyIntegrate(h) {
+  // Vị trí: lúc kéo lò xo cứng; lúc thả lò xo mềm → lắc như thạch
   const k = jelly.dragging ? 320 : 150;
   const c = jelly.dragging ? 24 : 9;
 
-  const steps = 4, h = dt / steps;
-  for (let i = 0; i < steps; i++) {
-    const ax = k * (jelly.tx - jelly.x) - c * jelly.vx;
-    const ay = k * (jelly.ty - jelly.y) - c * jelly.vy;
-    jelly.vx += ax * h;
-    jelly.vy += ay * h;
-    jelly.x += jelly.vx * h;
-    jelly.y += jelly.vy * h;
+  const ax = k * (jelly.tx - jelly.x) - c * jelly.vx;
+  const ay = k * (jelly.ty - jelly.y) - c * jelly.vy;
+  jelly.vx += ax * h;
+  jelly.vy += ay * h;
+  jelly.x += jelly.vx * h;
+  jelly.y += jelly.vy * h;
+
+  // Độ lõm: nhấn xuống nhanh, ít nảy; thả ra thì nảy mạnh như cao su
+  const pt = jelly.dragging ? 1 : 0;
+  const pk = jelly.dragging ? 500 : 220;
+  const pc = jelly.dragging ? 30 : 8;
+  jelly.pv += (pk * (pt - jelly.p) - pc * jelly.pv) * h;
+  jelly.p += jelly.pv * h;
+
+  // Làm mượt vận tốc cho phần biến dạng (low-pass)
+  const s = 1 - Math.exp(-h * 40);
+  jelly.svx += (jelly.vx - jelly.svx) * s;
+  jelly.svy += (jelly.vy - jelly.svy) * s;
+}
+
+function jellyStep(now) {
+  const dt = Math.min((now - jelly.last) / 1000, 1 / 20);
+  jelly.last = now;
+
+  jelly.acc += dt;
+  while (jelly.acc >= STEP) {
+    jellyIntegrate(STEP);
+    jelly.acc -= STEP;
   }
 
-  jellyApply();
+  jellyRender();
 
   const settled =
     !jelly.dragging &&
-    Math.abs(jelly.x) < 0.1 && Math.abs(jelly.y) < 0.1 &&
-    Math.abs(jelly.vx) < 2 && Math.abs(jelly.vy) < 2;
+    Math.abs(jelly.x) < 0.05 && Math.abs(jelly.y) < 0.05 &&
+    Math.abs(jelly.vx) < 1 && Math.abs(jelly.vy) < 1 &&
+    Math.abs(jelly.p) < 0.002 && Math.abs(jelly.pv) < 0.02;
 
   if (settled) {
     jelly.raf = 0;
     jelly.x = jelly.y = jelly.vx = jelly.vy = 0;
+    jelly.svx = jelly.svy = jelly.p = jelly.pv = 0;
+    jelly.el.style.transition = '';
     jelly.el.style.transform = '';   // trả về trạng thái CSS ban đầu
     return;
   }
@@ -87,8 +143,10 @@ function jellyStep(now) {
 }
 
 function jellyStart() {
-  if (jelly.raf) return;
+  if (jelly.raf || !jelly.el) return;
+  jelly.el.style.transition = ANIM_TRANSITION;
   jelly.last = performance.now();
+  jelly.acc = 0;
   jelly.raf = requestAnimationFrame(jellyStep);
 }
 
@@ -97,7 +155,9 @@ function jellyReset() {
   jelly.raf = 0;
   jelly.dragging = false;
   jelly.x = jelly.y = jelly.vx = jelly.vy = jelly.tx = jelly.ty = 0;
+  jelly.svx = jelly.svy = jelly.p = jelly.pv = jelly.acc = 0;
   if (jelly.el) {
+    jelly.el.style.transition = '';
     jelly.el.style.transform = '';
     jelly.el.classList.remove('dragging');
   }
@@ -105,15 +165,25 @@ function jellyReset() {
 
 function initJellyDrag(el) {
   jelly.el = el;
+  if (reduceMotion) return; // người dùng tắt hiệu ứng chuyển động
 
   el.addEventListener('pointerdown', (e) => {
     // Không kéo khi bấm vào input / select / nút
     if (e.target.closest('input, select, textarea, button')) return;
     if (e.button !== undefined && e.button !== 0) return;
+    // Trên cảm ứng, vuốt trong vùng nội dung là để cuộn, không phải kéo popup
+    if (e.pointerType === 'touch' && e.target.closest('#popup-input-container')) return;
+
+    // Điểm nhấn so với tâm popup → để nghiêng đúng phía bị ấn
+    const r = el.getBoundingClientRect();
+    jelly.px = Math.max(-1, Math.min(1, (e.clientX - (r.left + r.width / 2)) / (r.width / 2)));
+    jelly.py = Math.max(-1, Math.min(1, (e.clientY - (r.top + r.height / 2)) / (r.height / 2)));
 
     jelly.dragging = true;
-    jelly.startX = e.clientX;
-    jelly.startY = e.clientY;
+    jelly.startX = e.clientX - jelly.x;   // trừ độ lệch hiện tại → bấm giữa lúc đang lắc không bị nhảy
+    jelly.startY = e.clientY - jelly.y;
+    jelly.tx = jelly.x;
+    jelly.ty = jelly.y;
     el.classList.add('dragging');
     try { el.setPointerCapture(e.pointerId); } catch (_) {}
     jellyStart();
@@ -129,7 +199,7 @@ function initJellyDrag(el) {
     if (!jelly.dragging) return;
     jelly.dragging = false;
     el.classList.remove('dragging');
-    jelly.tx = 0; jelly.ty = 0;     // bật về giữa
+    jelly.tx = 0; jelly.ty = 0;     // bật về giữa, đồng thời hết lõm → nảy như cao su
     // Tránh việc thả chuột ngoài popup bị tính là click ra overlay → đóng popup
     jelly.justDragged = true;
     setTimeout(() => { jelly.justDragged = false; }, 0);
@@ -153,7 +223,7 @@ function initPopup() {
   document.body.insertAdjacentHTML('beforeend', popupHTML);
 
   const popup = document.getElementById('global-popup');
-  initJellyDrag(popup); // Kích hoạt lại hiệu ứng kéo biến dạng thạch
+  initJellyDrag(popup);
 
   // Tự động đóng khi bấm ra ngoài vùng popup
   document.addEventListener('pointerdown', (e) => {
@@ -164,7 +234,7 @@ function initPopup() {
   });
 }
 
-// Hàm đóng Popup (đã gộp gọn thành 1 hàm duy nhất)
+// Hàm đóng Popup
 window.closePopup = function () {
   const popup = document.getElementById('global-popup');
   if (popup) popup.classList.remove('active');
