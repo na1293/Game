@@ -13,5 +13,7 @@ document.getElementById('dock').addEventListener('pointerup', (e) => {
         showTool('pomodoro-timer-tool', true);
     } else if (key === "search") {
         showTool('search-engine-tool', true);
+    } else {
+        window.scrollTo(0, 0);
     }
 });

@@ -52,6 +52,7 @@
 
     <!-- 2. UI TKB & Các tiện ích khác -->
     <script src="JS/learn_app.js" defer></script>
+    <script src="JS/Pomodoro/pomodoro.js" defer></script>
     <script src="JS/notification.js" defer></script>
     <!-- Công cụ search -->
     <script src="JS/search.js" defer></script>
@@ -63,7 +64,7 @@
 
     <script src="https://cdn.jsdelivr.net/npm/lunar-javascript/lunar.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.2/Sortable.min.js"></script>
-    <!-- <script src="JS/moon.js" defer></script> -->
+    <script src="JS/moon.js" defer></script>
     <script src="JS/data_read_brth.js" defer></script>
     <!-- Tính cà chua để bán -->
     <script src="JS/tomato_month.js"></script>
@@ -229,7 +230,8 @@ async function reloadAndClearCache() {
 
 <!-- Các mục sự kiện -->
 <script src="Event/Main_event/js/main.js" defer></script>
-<link rel="stylesheet" href="Event/Main_event/css/main.css"></link>
+<link rel="stylesheet" href="Event/Main_event/css/main.css">
+<link rel="stylesheet" href="css/pomodoro.css">
 
 </head>
 
@@ -500,10 +502,10 @@ async function reloadAndClearCache() {
                     <div class="tool-group" id="music-tool-section-nav">
                         <h3><span class="group-icon">📚</span> Học tập bứt phá</h3>
                         <ul class="link-grid-ui">
+                            <li><a href="#time-table">📆 Thời khóa biểu</a></li>
                             <li><a href="#pomodoro-timer-tool"><span class="icon">⏱️</span> Đồng hồ Pomodoro</a></li>    
                             <li><a href="#music-play">🎶 Âm thanh nền</a></li>
                             <li><a href="#pomodoro-happy"><span class="icon">🍅</span>Trồng cà chua</a></li>
-                            <li><a href="#time-table">📆 Thời khóa biểu</a></li>
                             <li><a href="#countdown-thptqg"><span class="icon">🎯</span> Đếm ngược THPTQG</a></li>
                             <li><a href="#search-engine-tool"><span class="icon">🔍</span> Công cụ tìm kiếm</a></li>
                             <!-- <li><a href="#learing-tool"><span class="icon">📖</span> Công cụ học tập</a></li> -->
@@ -550,7 +552,17 @@ async function reloadAndClearCache() {
                         <h2>⏱️ Đồng Hồ Pomodoro</h2>
                         <p>(<a onclick="showTool('music-play', true);" style="color: green">Phát âm thanh</a> để app chạy nền)</p>
                         <p id="setting-link">(Tùy chỉnh thời gian <a onclick="setting_pomodoro();" style="color: green; cursor: pointer;">tại đây</a>.)</p>
-                        <p id="timer-display">25:00</p>
+
+                        <div class="pm-dial" role="slider" tabindex="0" aria-label="Chỉnh số phút"
+                            aria-valuemin="1" aria-valuemax="60" aria-valuenow="25">
+                            <svg class="pm-ring" viewBox="0 0 100 100" aria-hidden="true">
+                                <circle class="pm-fill" cx="50" cy="50" r="46"/>
+                                <circle class="pm-track" cx="50" cy="50" r="46"/>
+                                <circle class="pm-progress" cx="50" cy="50" r="46" pathLength="100"/>
+                            </svg>
+                            <p id="timer-display">25:00</p>
+                        </div>
+
                         <button id="start-btn" onclick="playsoundsth();">Bắt đầu học</button>
                         <button id="reset-btn" onclick="stopsound()">Chế độ Học</button>
                         <button id="break-btn">Chế độ Nghỉ</button>
@@ -778,14 +790,14 @@ async function reloadAndClearCache() {
         <svg viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5a1 1 0 0 0 1 1H10v-6h4v6h3.5a1 1 0 0 0 1-1V10"/></svg>
         Home
     </button>
-    <button type="button" role="tab" aria-selected="false" data-target="clock">
-        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>
-        Đồng hồ
-    </button>
+        </button>
         <button type="button" role="tab" aria-selected="false" data-target="timetable">
         <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="3.5"/><path d="M3 10h18M8 2.5V6M16 2.5V6M8 14h2M14 14h2M8 17.5h2"/></svg>
         TKB
     </button>
+    <button type="button" role="tab" aria-selected="false" data-target="clock">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>
+        Đồng hồ
     <button type="button" role="tab" aria-selected="false" data-target="search">
         <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
         Search
@@ -1014,20 +1026,46 @@ async function reloadAndClearCache() {
 
     // BƯỚC 3: Gắn nút Đóng (×) vào từng ô công cụ
     allTools.forEach(tool => {
-        if (tool.querySelector('.close-btn')) return;
+    if (tool.querySelector('.close-btn')) return;
 
-        const closeBtn = document.createElement('button');
-        closeBtn.className = 'close-btn';
-        closeBtn.innerHTML = '×';
-        closeBtn.title = 'Ẩn ô này';
+    const closeBtn = document.createElement('button');
+    closeBtn.className = 'close-btn';
+    closeBtn.innerHTML = '×';
+    closeBtn.title = 'Ẩn ô này';
 
-        closeBtn.addEventListener('click', (e) => {
+    closeBtn.addEventListener('click', (e) => {
         e.stopPropagation();
-        setToolVisible(tool, false); // dùng được cả khi tool không có id
+        if (tool.dataset.closing === '1') return; // tránh bấm đúp khi đang chạy hiệu ứng
+
+        const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (reduce || !tool.animate) {
+            setToolVisible(tool, false);
+            return;
+        }
+
+        tool.dataset.closing = '1';
+        tool.style.pointerEvents = 'none';
+
+        const anim = tool.animate([
+            { transform: 'scale(1)',               opacity: 1,   offset: 0 },
+            { transform: 'scale(1.04)',            opacity: 1,   offset: 0.25 }, // phồng nhẹ
+            { transform: 'scale(.6) translateY(8px)', opacity: 0, offset: 1 }
+        ], {
+            duration: 260,
+            easing: 'cubic-bezier(.4, 0, .2, 1)',
+            fill: 'forwards' // giữ trạng thái cuối để không bị nháy lại trước khi ẩn
         });
 
-        tool.appendChild(closeBtn);
+        anim.onfinish = () => {
+            setToolVisible(tool, false);   // ẩn thật sự
+            anim.cancel();                  // gỡ hiệu ứng để lần hiện lại không bị mờ/nhỏ
+            tool.style.pointerEvents = '';
+            delete tool.dataset.closing;
+        };
     });
+
+    tool.appendChild(closeBtn);
+});
 
     // BƯỚC 4: Bấm menu -> gọi hàm thống nhất
     menuLinks.forEach(link => {

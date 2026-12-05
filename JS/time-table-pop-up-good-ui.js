@@ -53,7 +53,8 @@ document.addEventListener("DOMContentLoaded", () => {
             lowerText.includes("không có lịch") ||
             lowerText.includes("nghỉ ngơi") ||
             lowerText.includes("chưa có dữ liệu") ||
-            lowerText.includes("trống lịch");
+            lowerText.includes("trống lịch") ||
+            lowerText.includes("không có dữ liệu")
 
         if (isOffMessage) {
             return {
