@@ -1,164 +1,129 @@
-// pomodoro-squish.js — "nhún thạch": lún khi chạm, kéo nặng tay, thả bật 2 nhịp
-// Chỉ transform + opacity. Không vòng lặp nền: lúc kéo ghi 1 lần/khung, lúc thả giao cho WAAPI.
+// pomodoro-squish.js — bản nhẹ: sáng khi chạm + nghiêng khi nhấn + di nhẹ + thạch siêu nhẹ
+// Chỉ transform + opacity. Không vòng lặp nền; lúc di chuyển ghi tối đa 1 lần/khung.
 
 (function () {
   const SELECTOR = '.pomodoro-timer:not(.tools-dashboard)';
-  const HOLD_DELAY = 0;     
-  const SCROLL_CANCEL = 8;    // vuốt sớm → hủy để cuộn trang
-  const MAX = 110;            // quãng kéo tối đa (cao su)
-  const PRESS_SCALE = 0.94;   // độ lún khi giữ
-  const STRETCH = 0.07;       // độ dãn tối đa theo hướng kéo
-  const LIFT_OPACITY = 0.75;
-  const CLICK_GUARD = 4;
+  const PRESS_SCALE = 0.97;   // độ lún khi nhấn
+  const TILT = 7;             // độ nghiêng tối đa (deg)
+  const MAX_MOVE = 12;        // quãng di tối đa (px) — "di nhẹ"
+  const FOLLOW = 0.25;        // card đi theo ngón bao nhiêu phần (0..1)
+  const CLICK_GUARD = 6;      // di quá ngưỡng này thì không tính là click
+  const GLOW_OPACITY = 0.14;  // độ sáng khi chạm
+  const JELLY = 'cubic-bezier(.34,1.35,.5,1)'; // overshoot rất nhẹ
   const IGNORE = 'input, select, textarea, button, a, label, [onclick], [contenteditable="true"]';
-  const REST = 'translate3d(0,0,0) matrix(1,0,0,1,0,0) scale(1)';
+  const REST = 'perspective(600px) translate3d(0,0,0) rotateX(0deg) rotateY(0deg) scale(1)';
 
   const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const rubber = (d) => MAX * Math.tanh(d / MAX);
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const rubber = (d) => MAX_MOVE * Math.tanh(d / MAX_MOVE);
   const r2 = (n) => Math.round(n * 100) / 100;
-  const r3 = (n) => Math.round(n * 1000) / 1000;
 
   if (!document.getElementById('pomodoro-squish-style')) {
     const style = document.createElement('style');
     style.id = 'pomodoro-squish-style';
     style.textContent = `
-      ${SELECTOR} { touch-action: pan-y; transition: opacity .18s ease; }
-      ${SELECTOR}.squish-lift {
-        touch-action: none;
+      ${SELECTOR} {
+        touch-action: pan-y;
+        -webkit-tap-highlight-color: transparent;
+      }
+      ${SELECTOR}.squish-active {
+        transition: transform .1s ease-out;
+        will-change: transform;
         user-select: none;
         -webkit-user-select: none;
-        will-change: transform, opacity;
-        opacity: ${LIFT_OPACITY};
       }
     `;
     document.head.appendChild(style);
   }
 
-  // Dãn nhẹ theo hướng lệch khỏi gốc, bóp lại vuông góc
-  function pose(x, y, sc) {
-    const d = Math.hypot(x, y);
-    const k = Math.min(d / MAX * STRETCH, STRETCH);
-    let m11 = 1, m12 = 0, m22 = 1;
-    if (d > 0.5) {
-      const ux = x / d, uy = y / d;
-      m11 = 1 - 0.7 * k + 1.7 * k * ux * ux;
-      m22 = 1 - 0.7 * k + 1.7 * k * uy * uy;
-      m12 = 1.7 * k * ux * uy;
-    }
-    return `translate3d(${r2(x)}px,${r2(y)}px,0) matrix(${r3(m11)},${r3(m12)},${r3(m12)},${r3(m22)},0,0) scale(${r3(sc)})`;
+  function pose(x, y, rx, ry, sc) {
+    return `perspective(600px) translate3d(${r2(x)}px,${r2(y)}px,0) ` +
+           `rotateX(${r2(rx)}deg) rotateY(${r2(ry)}deg) scale(${sc})`;
+  }
+
+  // Lớp sáng tại điểm chạm, tự cắt theo bo góc của card
+  function makeGlow(el, e) {
+    const r = el.getBoundingClientRect();
+    const layer = document.createElement('span');
+    layer.style.cssText =
+      'position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;' +
+      `background:radial-gradient(circle at ${e.clientX - r.left}px ${e.clientY - r.top}px,` +
+      'currentColor,transparent 65%);';
+    el.appendChild(layer);
+    layer.animate([{ opacity: 0 }, { opacity: GLOW_OPACITY }],
+      { duration: 150, easing: 'ease-out', fill: 'forwards' });
+    return layer;
   }
 
   function createSquish(el) {
-    const s = {
-      holding: false, holdTimer: 0, pointerId: null,
-      downX: 0, downY: 0, startX: 0, startY: 0,
-      dragging: false,
-      x: 0, y: 0,
-      moved: 0, raf: 0,
-      anim: null
-    };
+    if (getComputedStyle(el).position === 'static') el.style.position = 'relative';
+
+    const s = { down: false, pointerId: null, downX: 0, downY: 0, moved: 0, raf: 0, ev: null, glow: null, anim: null };
 
     function paint() {
       s.raf = 0;
-      if (s.dragging) el.style.transform = pose(s.x, s.y, PRESS_SCALE);
+      if (!s.down || !s.ev) return;
+      const e = s.ev;
+      const r = el.getBoundingClientRect();
+      const nx = clamp((e.clientX - r.left) / r.width - 0.5, -0.6, 0.6);
+      const ny = clamp((e.clientY - r.top) / r.height - 0.5, -0.6, 0.6);
+      const x = rubber((e.clientX - s.downX) * FOLLOW);
+      const y = rubber((e.clientY - s.downY) * FOLLOW);
+      el.style.transform = pose(x, y, -ny * TILT, nx * TILT, PRESS_SCALE);
     }
 
-    // Thả: tính trước lò xo (vị trí + độ lún), WAAPI chạy trên GPU
     function release() {
-      cancelHold();
-      if (!s.dragging) return;
-      s.dragging = false;
+      if (!s.down) return;
+      s.down = false;
       if (s.raf) { cancelAnimationFrame(s.raf); s.raf = 0; }
-      el.classList.remove('squish-lift');
 
-      const H = 1 / 120, EVERY = 6;            // mẫu mỗi 1/20s
-      let x = s.x, y = s.y, vx = 0, vy = 0;
-      let q = PRESS_SCALE - 1, qv = 0;          // lệch scale so với 1
-      const frames = [pose(x, y, 1 + q)];
-      let still = 0;
-
-      for (let i = 1; i <= 100; i++) {          // tối đa ~0.85s
-        vx += (170 * -x - 10 * vx) * H;
-        vy += (170 * -y - 10 * vy) * H;
-        x += vx * H; y += vy * H;
-        qv += (200 * -q - 9 * qv) * H;
-        q += qv * H;
-        if (i % EVERY === 0) {
-          frames.push(pose(x, y, 1 + q));
-          const rest = Math.abs(x) < 0.3 && Math.abs(y) < 0.3 &&
-                       Math.abs(vx) < 5 && Math.abs(vy) < 5 &&
-                       Math.abs(q) < 0.004 && Math.abs(qv) < 0.1;
-          still = rest ? still + 1 : 0;
-          if (still >= 1) break;
-        }
+      // Tắt glow
+      if (s.glow) {
+        const g = s.glow;
+        s.glow = null;
+        g.animate([{ opacity: GLOW_OPACITY }, { opacity: 0 }], { duration: 350, easing: 'ease-out' })
+          .onfinish = () => g.remove();
+        g.style.opacity = '0';
       }
-      frames.push(REST);
 
-      s.x = s.y = 0;
+      // Thạch siêu nhẹ: 1 keyframe, overshoot nhỏ
+      const from = el.style.transform || REST;
+      el.classList.remove('squish-active');
       el.style.transform = '';
-      const anim = el.animate(frames.map((t) => ({ transform: t })),
-        { duration: (frames.length - 1) * 50, easing: 'linear' });
+      const anim = el.animate([{ transform: from }, { transform: REST }],
+        { duration: 380, easing: JELLY });
       s.anim = anim;
       anim.onfinish = () => { if (s.anim === anim) s.anim = null; };
     }
 
-    function activate(clientX, clientY) {
-      s.holding = false;
-
-      if (s.anim) {                             // bắt lại nếu đang bật dở
-        try {
-          const m = new DOMMatrix(getComputedStyle(el).transform);
-          s.x = m.m41; s.y = m.m42;
-        } catch (_) {}
-        s.anim.cancel();
-        s.anim = null;
-      }
-
-      s.dragging = true;
-      s.moved = CLICK_GUARD + 1;
-      s.startX = clientX - s.x;
-      s.startY = clientY - s.y;
-
-      if (navigator.vibrate) try { navigator.vibrate(10); } catch (_) {}
-      el.classList.add('squish-lift');
-      try { if (s.pointerId !== null) el.setPointerCapture(s.pointerId); } catch (_) {}
-
-      // Lún xuống mượt (WAAPI), kết thúc khớp với transform inline
-      const pressed = pose(s.x, s.y, PRESS_SCALE);
-      el.style.transform = pressed;
-      el.animate([{ transform: pose(s.x, s.y, 1) }, { transform: pressed }],
-        { duration: 140, easing: 'cubic-bezier(.2,.8,.3,1)' });
-    }
-
-    function cancelHold() {
-      s.holding = false;
-      clearTimeout(s.holdTimer);
-    }
-
     el.addEventListener('pointerdown', (e) => {
+      if (s.down) return;
       if (e.target.closest(IGNORE)) return;
       if (e.button !== undefined && e.button !== 0) return;
       if (e.target.closest(SELECTOR) !== el) return;
 
-      cancelHold();
-      s.holding = true;
+      if (s.anim) { s.anim.cancel(); s.anim = null; }
+
+      s.down = true;
       s.pointerId = e.pointerId;
       s.downX = e.clientX;
       s.downY = e.clientY;
       s.moved = 0;
-      s.holdTimer = setTimeout(() => { if (s.holding) activate(s.downX, s.downY); }, HOLD_DELAY);
+      s.ev = e;
+
+      s.glow = makeGlow(el, e);
+      el.classList.add('squish-active');
+      paint(); // nhấn: lún + nghiêng theo điểm chạm (ghi 1 lần)
     });
 
     el.addEventListener('pointermove', (e) => {
-      if (s.holding && !s.dragging) {
-        const dx = e.clientX - s.downX, dy = e.clientY - s.downY;
-        if (dx * dx + dy * dy > SCROLL_CANCEL * SCROLL_CANCEL) cancelHold();
-        return;
+      if (!s.down || e.pointerId !== s.pointerId) return;
+      s.ev = e;
+      s.moved = Math.max(s.moved, Math.hypot(e.clientX - s.downX, e.clientY - s.downY));
+      if (s.moved > 2 && !s.raf) {
+        try { el.setPointerCapture(s.pointerId); } catch (_) {}
+        s.raf = requestAnimationFrame(paint);
       }
-      if (!s.dragging) return;
-      s.x = rubber(e.clientX - s.startX);
-      s.y = rubber(e.clientY - s.startY);
-      if (!s.raf) s.raf = requestAnimationFrame(paint);
     }, { passive: true });
 
     el.addEventListener('pointerup', release);
