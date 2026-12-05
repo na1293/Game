@@ -424,3 +424,74 @@ document.addEventListener('DOMContentLoaded', function() {
     updateFilterOptions();
     renderData();
 });
+
+(function () {
+    var $ = function (id) { return document.getElementById(id); };
+    var sheet = $('add-sheet'), scrim = $('sheet-scrim'), fab = $('fab-add'), snack = $('snackbar');
+    var snackTimer;
+
+    function openSheet() {
+        sheet.classList.add('open');
+        scrim.classList.add('open');
+        fab.classList.add('hidden');
+        sheet.setAttribute('aria-hidden', 'false');
+        setTimeout(function () { $('reader-name').focus(); }, 300);
+    }
+    function closeSheet() {
+        sheet.classList.remove('open');
+        scrim.classList.remove('open');
+        fab.classList.remove('hidden');
+        sheet.setAttribute('aria-hidden', 'true');
+        fab.focus({ preventScroll: true });
+    }
+    function showSnack(msg) {
+        snack.textContent = msg;
+        snack.classList.add('show');
+        clearTimeout(snackTimer);
+        snackTimer = setTimeout(function () { snack.classList.remove('show'); }, 2600);
+    }
+
+    fab.addEventListener('click', openSheet);
+    scrim.addEventListener('click', closeSheet);
+    $('sheet-close').addEventListener('click', closeSheet);
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && sheet.classList.contains('open')) closeSheet();
+    });
+
+    // Màu chủ đạo động (Dynamic Color): mỗi lần bấm chuyển sang tông kế tiếp
+    var HUES = [262, 200, 150, 30, 340];
+    var hueIdx = 0;
+    try {
+        var saved = parseInt(localStorage.getItem('md_hue_idx'), 10);
+        if (saved >= 0 && saved < HUES.length) hueIdx = saved;
+    } catch (e) {}
+    function applyHue() { document.documentElement.style.setProperty('--h', HUES[hueIdx]); }
+    applyHue();
+    $('theme-btn').addEventListener('click', function () {
+        hueIdx = (hueIdx + 1) % HUES.length;
+        applyHue();
+        try { localStorage.setItem('md_hue_idx', hueIdx); } catch (e) {}
+    });
+
+    // book.js nạp bằng defer → chạy xong trước DOMContentLoaded nên bọc hàm ở đây là an toàn
+    document.addEventListener('DOMContentLoaded', function () {
+        var original = window.addBookRecord;
+        if (typeof original === 'function') {
+            window.addBookRecord = function () {
+                var result = original.apply(this, arguments);
+                Promise.resolve(result).then(function () {
+                    // Thêm thành công (ô tên sách đã được xóa) thì đóng sheet
+                    if (!$('book-title').value.trim()) {
+                        closeSheet();
+                        showSnack('Đã thêm sách');
+                    }
+                });
+                return result;
+            };
+        }
+        // Lọc ngay khi đổi hồ sơ, không cần bấm nút "Lọc"
+        $('reader-filter-select').addEventListener('change', function () {
+            if (typeof window.renderData === 'function') window.renderData();
+        });
+    });
+})();

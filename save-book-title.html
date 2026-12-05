@@ -2,16 +2,22 @@
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#f7f5fb">
     <title>Sổ Tay Đọc Sách</title>
-    
+
     <!-- Các khai báo chuẩn theo đúng yêu cầu -->
     <link rel="stylesheet" href="css/main_app.css">
     <link rel="stylesheet" href="css/app.css">
     <!-- <link rel="stylesheet" href="css/styles.css"> -->
     <script src="JS/System_JS/pop-up.js" defer></script>
-    <script src="Book_save_prj_JS/book.js" defer></script>
-    <!-- <script src="css/app.css"></script> -->
+    <script src="Book_save_prj_JS/book.js" defer></script>    
+
+    <!-- Font Material You -->
+     <link rel="stylesheet" href="css/pop-up.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 </head>
 
 <style>
@@ -117,35 +123,421 @@
 }
 </style>
 
+<!-- ===================================================================
+     MATERIAL YOU (Material Design 3) — lớp ghi đè, đặt SAU CSS cũ
+     Đổi màu chủ đạo: chỉ cần đổi --h (0–360), toàn bộ bảng màu tự đổi theo
+     =================================================================== -->
+<style>
+:root {
+    --h: 262;
+
+    --md-primary: hsl(var(--h) 45% 40%);
+    --md-on-primary: #ffffff;
+    --md-primary-container: hsl(var(--h) 100% 90%);
+    --md-on-primary-container: hsl(var(--h) 60% 15%);
+    --md-secondary-container: hsl(var(--h) 30% 88%);
+    --md-on-secondary-container: hsl(var(--h) 30% 14%);
+    --md-surface: hsl(var(--h) 25% 98%);
+    --md-surface-container: hsl(var(--h) 20% 94%);
+    --md-surface-container-high: hsl(var(--h) 18% 91%);
+    --md-surface-container-highest: hsl(var(--h) 16% 88%);
+    --md-on-surface: hsl(var(--h) 15% 10%);
+    --md-on-surface-variant: hsl(var(--h) 12% 30%);
+    --md-outline: hsl(var(--h) 8% 48%);
+    --md-outline-variant: hsl(var(--h) 14% 80%);
+    --md-error: #b3261e;
+    --md-error-container: #f9dedc;
+    --md-on-error-container: #410e0b;
+    --md-scrim: rgba(0, 0, 0, .4);
+
+    --md-ease: cubic-bezier(.2, 0, 0, 1);
+    --md-font: "Roboto", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --md-primary: hsl(var(--h) 90% 80%);
+        --md-on-primary: hsl(var(--h) 60% 20%);
+        --md-primary-container: hsl(var(--h) 40% 30%);
+        --md-on-primary-container: hsl(var(--h) 100% 90%);
+        --md-secondary-container: hsl(var(--h) 18% 30%);
+        --md-on-secondary-container: hsl(var(--h) 30% 90%);
+        --md-surface: hsl(var(--h) 15% 8%);
+        --md-surface-container: hsl(var(--h) 12% 12%);
+        --md-surface-container-high: hsl(var(--h) 10% 16%);
+        --md-surface-container-highest: hsl(var(--h) 10% 20%);
+        --md-on-surface: hsl(var(--h) 15% 90%);
+        --md-on-surface-variant: hsl(var(--h) 15% 78%);
+        --md-outline: hsl(var(--h) 8% 60%);
+        --md-outline-variant: hsl(var(--h) 10% 30%);
+        --md-error: #f2b8b5;
+        --md-error-container: #8c1d18;
+        --md-on-error-container: #f9dedc;
+        --md-scrim: rgba(0, 0, 0, .6);
+    }
+}
+
+/* ---------- Nền & chữ ---------- */
+html body {
+    background: var(--md-surface) !important;
+    color: var(--md-on-surface);
+    font-family: var(--md-font);
+    -webkit-font-smoothing: antialiased;
+}
+
+html body .container {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: calc(12px + env(safe-area-inset-top, 0px)) 16px calc(140px + env(safe-area-inset-bottom, 0px)) !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+/* ---------- Top app bar (kiểu Large) ---------- */
+html body .container > header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 12px;
+    text-align: left;
+    background: transparent !important;
+    box-shadow: none !important;
+    padding: 4px 0 20px !important;
+    margin: 0 !important;
+}
+
+html body .container > header h1 {
+    order: 2;
+    flex: 1 1 100%;
+    margin: 20px 0 0;
+    font-size: clamp(1.75rem, 7vw, 2.25rem);
+    line-height: 1.2;
+    font-weight: 400;
+    color: var(--md-on-surface) !important;
+    -webkit-text-fill-color: currentColor !important;
+    background: none !important;
+    text-align: left;
+}
+
+html body .container > header .event_news_style {
+    order: 3;
+    flex: 1 1 100%;
+    margin: 0;
+    padding: 0 !important;
+    background: none !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    font-size: .95rem;
+    letter-spacing: .01em;
+    color: var(--md-on-surface-variant) !important;
+    text-align: left;
+}
+
+html body .container > header > button:not(.theme-btn) {
+    order: 1;
+}
+
+.theme-btn {
+    order: 1;
+    margin-left: auto !important;
+    width: 48px;
+    height: 48px;
+    padding: 0 !important;
+    display: inline-grid;
+    place-items: center;
+}
+
+.theme-btn svg { width: 24px; height: 24px; fill: currentColor; }
+
+/* ---------- Nút: pill, state layer ---------- */
+html body button {
+    position: relative;
+    font-family: var(--md-font);
+    font-size: .875rem;
+    font-weight: 500;
+    letter-spacing: .01em;
+    min-height: 40px;
+    padding: 10px 24px;
+    border: 0 !important;
+    border-radius: 999px !important;
+    background: var(--md-secondary-container) !important;
+    color: var(--md-on-secondary-container) !important;
+    box-shadow: none !important;
+    cursor: pointer;
+    overflow: hidden;
+    transition: box-shadow .2s var(--md-ease), transform .1s var(--md-ease);
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* State layer: hover 8%, pressed 12% */
+html body button::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: currentColor;
+    opacity: 0;
+    transition: opacity .15s linear;
+    pointer-events: none;
+}
+html body button:hover::after { opacity: .08; }
+html body button:active::after { opacity: .12; }
+html body button:active { transform: scale(.98); }
+html body button:focus-visible { outline: 3px solid var(--md-primary); outline-offset: 2px; }
+
+/* Filled */
+html body #add-btn,
+html body .btn-filled,
+html body #btn-filter {
+    background: var(--md-primary) !important;
+    color: var(--md-on-primary) !important;
+}
+html body #add-btn:hover,
+html body .btn-filled:hover,
+html body #btn-filter:hover { box-shadow: 0 1px 3px rgba(0,0,0,.3) !important; }
+
+/* Tonal (mặc định) & Outlined */
+html body .btn-outlined {
+    background: transparent !important;
+    color: var(--md-primary) !important;
+    box-shadow: inset 0 0 0 1px var(--md-outline) !important;
+}
+
+/* ---------- Thẻ (card) dùng tonal elevation ---------- */
+html body .pomodoro-timer {
+    background: var(--md-surface-container) !important;
+    color: var(--md-on-surface);
+    border: 0 !important;
+    border-radius: 28px !important;
+    box-shadow: none !important;
+    padding: 20px !important;
+    margin: 0 0 12px !important;
+    backdrop-filter: none !important;
+}
+
+html body .pomodoro-timer h2 {
+    margin: 0 0 4px;
+    font-size: 1.375rem;
+    font-weight: 400;
+    line-height: 1.3;
+    color: var(--md-on-surface) !important;
+    -webkit-text-fill-color: currentColor !important;
+    background: none !important;
+}
+
+/* ---------- Ô nhập: Outlined text field ---------- */
+html body input[type="text"],
+html body input[type="number"],
+html body select.select_ui {
+    width: 100%;
+    box-sizing: border-box;
+    min-height: 56px;
+    padding: 14px 16px;
+    font: 400 1rem var(--md-font);
+    color: var(--md-on-surface);
+    background: transparent !important;
+    border: 1px solid var(--md-outline) !important;
+    border-radius: 16px !important;
+    box-shadow: none !important;
+    outline: none;
+    transition: border-color .15s linear, box-shadow .15s linear;
+}
+
+html body input::placeholder { color: var(--md-on-surface-variant); opacity: .8; }
+
+html body input[type="text"]:focus,
+html body input[type="number"]:focus,
+html body select.select_ui:focus {
+    border-color: var(--md-primary) !important;
+    box-shadow: inset 0 0 0 1px var(--md-primary) !important;
+}
+
+html body select.select_ui option { background: var(--md-surface); color: var(--md-on-surface); }
+
+.input-form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-top: 16px;
+}
+.input-form-group > p { display: none; }           /* bỏ dấu "." phân cách cũ */
+.input-form-group > button { align-self: flex-end; }
+
+/* ---------- Nhóm nút file ---------- */
+html body .mobile-btn-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+}
+html body .mobile-btn-group button { flex: 1 1 140px; }
+
+/* ---------- Danh sách sách ---------- */
+html body .reader-card-header {
+    border-bottom: 1px solid var(--md-outline-variant) !important;
+    padding-bottom: 12px;
+    margin-bottom: 8px;
+    color: var(--md-on-surface);
+}
+html body .reader-card-header h3 { font-size: 1.125rem; font-weight: 500; color: var(--md-primary); }
+
+html body .book-item {
+    background: var(--md-surface-container-high) !important;
+    border: 0 !important;
+    border-radius: 20px !important;
+    padding: 14px 16px !important;
+    margin-bottom: 8px !important;
+    box-shadow: none !important;
+    transform: none !important;
+    transition: background .2s var(--md-ease);
+}
+html body .book-item:hover { background: var(--md-surface-container-highest) !important; }
+
+html body .book-info strong { color: var(--md-on-surface) !important; font-size: 1rem; font-weight: 500; }
+html body .book-info { color: var(--md-on-surface-variant); font-size: .875rem; }
+
+html body .book-actions .btn-edit-item {
+    background: var(--md-secondary-container) !important;
+    color: var(--md-on-secondary-container) !important;
+    padding: 8px 16px !important;
+    font-size: .875rem !important;
+    border-radius: 999px !important;
+}
+html body .book-actions .del-btn-todo {
+    background: var(--md-error-container) !important;
+    color: var(--md-on-error-container) !important;
+    padding: 8px 16px !important;
+    border-radius: 999px !important;
+}
+
+/* Trạng thái trống */
+#reader-list-container:empty::before {
+    content: "Chưa có cuốn sách nào. Nhấn nút + để thêm sách đầu tiên.";
+    display: block;
+    padding: 24px 8px;
+    text-align: center;
+    color: var(--md-on-surface-variant);
+    font-size: .95rem;
+}
+
+/* ---------- FAB siêu to ---------- */
+.fab-add {
+    position: fixed;
+    right: calc(20px + env(safe-area-inset-right, 0px));
+    bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+    z-index: 50;
+    width: 96px;
+    height: 96px;
+    min-height: 0;
+    padding: 0 !important;
+    display: grid;
+    place-items: center;
+    border-radius: 28px !important;                /* Large FAB của M3 */
+    background: var(--md-primary-container) !important;
+    color: var(--md-on-primary-container) !important;
+    box-shadow: 0 3px 8px 3px rgba(0,0,0,.18), 0 1px 3px rgba(0,0,0,.3) !important;
+    transition: transform .3s var(--md-ease), opacity .2s linear, box-shadow .2s var(--md-ease);
+}
+.fab-add svg { width: 48px; height: 48px; fill: currentColor; }
+.fab-add:hover { box-shadow: 0 6px 12px 4px rgba(0,0,0,.2), 0 2px 4px rgba(0,0,0,.3) !important; }
+.fab-add.hidden { transform: scale(0); opacity: 0; pointer-events: none; }
+
+/* ---------- Bottom sheet thêm sách ---------- */
+.sheet-scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: var(--md-scrim);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity .3s linear, visibility 0s .3s;
+}
+.sheet-scrim.open { opacity: 1; visibility: visible; transition: opacity .3s linear; }
+
+.sheet {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 70;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 640px;
+    margin: 0 auto;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 12px 24px calc(28px + env(safe-area-inset-bottom, 0px));
+    background: var(--md-surface-container-high);
+    color: var(--md-on-surface);
+    border-radius: 28px 28px 0 0;
+    box-shadow: 0 -2px 12px rgba(0,0,0,.15);
+    transform: translateY(100%);
+    visibility: hidden;
+    transition: transform .35s var(--md-ease), visibility 0s .35s;
+}
+.sheet.open { transform: none; visibility: visible; transition: transform .35s var(--md-ease); }
+
+.sheet-handle {
+    width: 32px;
+    height: 4px;
+    margin: 0 auto 16px;
+    border-radius: 2px;
+    background: var(--md-outline);
+    opacity: .4;
+}
+.sheet-head { display: flex; align-items: center; justify-content: space-between; }
+.sheet-head h2 { margin: 0; font-size: 1.5rem; font-weight: 400; color: var(--md-on-surface); }
+.sheet-close { width: 48px; height: 48px; padding: 0 !important; display: grid; place-items: center; }
+.sheet-close svg { width: 24px; height: 24px; fill: currentColor; }
+
+/* ---------- Snackbar ---------- */
+.snackbar {
+    position: fixed;
+    left: 16px;
+    right: 16px;
+    bottom: calc(132px + env(safe-area-inset-bottom, 0px));
+    z-index: 80;
+    max-width: 420px;
+    margin: 0 auto;
+    padding: 14px 16px;
+    border-radius: 12px;
+    background: var(--md-on-surface);
+    color: var(--md-surface);
+    font-size: .875rem;
+    opacity: 0;
+    transform: translateY(8px);
+    pointer-events: none;
+    transition: opacity .2s linear, transform .2s var(--md-ease);
+}
+.snackbar.show { opacity: 1; transform: none; }
+
+@media (min-width: 720px) {
+    .sheet { bottom: 24px; border-radius: 28px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition-duration: .01ms !important; }
+}
+</style>
+
 <body>
     <div class="container">
         <header>
             <h1>Sổ Tay Theo Dõi Đọc Sách</h1>
             <div class="event_news_style">Quản lý hồ sơ đọc sách</div>
-            <button onclick="window.location.href='index.html'">Quay lại</button>
+            <button class="btn-tonal" onclick="window.location.href='index.html'">Quay lại</button>
+            <button class="theme-btn" id="theme-btn" type="button" aria-label="Đổi màu chủ đạo">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0 0 18c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.3-.5-.8-.5-1.2 0-1.1.9-2 2-2h2.3c2.1 0 3.7-1.6 3.7-3.7C21 6.9 17 3 12 3zM6.5 12a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3-4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3 4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></svg>
+            </button>
         </header>
-
-        <!-- Khối 1: Nhập dữ liệu sách mới -->
-        <div class="pomodoro-timer">
-            <h2>Thêm Sách Mới</h2>
-            <div class="input-form-group">
-                <input type="text" id="reader-name" placeholder="Tên người đọc..." />
-                <p>.</p>
-                <input type="text" id="book-title" placeholder="Tên sách..." />
-                <p>.</p>
-                <input type="number" id="book-pages" placeholder="Số trang..." min="1" />
-                <button id="add-btn" onclick="addBookRecord()">Thêm Lưu Trữ</button>
-            </div>
-        </div>
 
         <!-- Khối 2: Lọc danh sách theo hồ sơ dạng Dropdown (Kiểu YouTube) -->
         <div class="pomodoro-timer">
             <h2>Chọn Hồ Sơ Người Đọc</h2>
-            <div style="margin-top: 10px; display: flex; gap: 10px; align-items: center;">
+            <div style="margin-top: 16px; display: flex; gap: 10px; align-items: center;">
                 <select id="reader-filter-select" class="select_ui" style="flex: 1;">
                     <option value="ALL">Hiện tất cả hồ sơ</option>
                 </select>
-                <button id="btn-filter" onclick="renderData()" style="padding: 8px 16px; margin: 0; white-space: nowrap;">Lọc</button>
+                <button id="btn-filter" onclick="renderData()" style="white-space: nowrap;">Lọc</button>
             </div>
         </div>
 
@@ -153,9 +545,9 @@
         <div class="pomodoro-timer">
             <h2>Lưu và Quản Lý File</h2>
             <div class="mobile-btn-group">
-                <button onclick="saveOverFile()" style="background: var(--primary-gradient); color: white;" onclick="alert('Hãy chắc chắn rằng file bạn chọn từ nguồn chính thức')">Lưu & Ghi Đè File</button>
-                <button onclick="exportJSON()" style="background: #4a5568; color: white;">Tải File Mới</button>
-                <button onclick="document.getElementById('import-file').click()" style="background: #718096; color: white;" onclick="alert('Hãy chắc chắn rằng file bạn chọn từ nguồn chính thức')">Nhập File</button>
+                <button class="btn-filled" onclick="alert('Hãy chắc chắn rằng file bạn chọn từ nguồn chính thức'); saveOverFile()">Lưu &amp; Ghi Đè File</button>
+                <button class="btn-tonal" onclick="exportJSON()">Tải File Mới</button>
+                <button class="btn-outlined" onclick="alert('Hãy chắc chắn rằng file bạn chọn từ nguồn chính thức'); document.getElementById('import-file').click()">Nhập File</button>
                 <input type="file" id="import-file" accept=".json" style="display: none;" onchange="importJSON(event)">
             </div>
         </div>
@@ -163,10 +555,35 @@
         <!-- Khối 4: Hiển thị hồ sơ đã lọc -->
         <div class="pomodoro-timer" style="text-align: left;">
             <h2 style="justify-content: flex-start;">Danh Sách Hồ Sơ</h2>
-            <div id="reader-list-container" style="margin-top: 15px;">
-                <!-- Nội dung được sinh ra từ Javascript -->
-            </div>
+            <div id="reader-list-container" style="margin-top: 15px;"></div>
         </div>
     </div>
+
+    <!-- Khối 1 (cũ): Nhập dữ liệu sách mới → chuyển thành Bottom Sheet, mở bằng nút + -->
+    <div class="sheet-scrim" id="sheet-scrim"></div>
+    <section class="sheet" id="add-sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" aria-hidden="true">
+        <div class="sheet-handle"></div>
+        <div class="sheet-head">
+            <h2 id="sheet-title">Thêm Sách Mới</h2>
+            <button class="sheet-close" id="sheet-close" type="button" aria-label="Đóng">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+            </button>
+        </div>
+        <div class="input-form-group">
+            <input type="text" id="reader-name" placeholder="Tên người đọc..." />
+            <p>.</p>
+            <input type="text" id="book-title" placeholder="Tên sách..." />
+            <p>.</p>
+            <input type="number" id="book-pages" placeholder="Số trang..." min="1" />
+            <button id="add-btn" onclick="addBookRecord()">Thêm Lưu Trữ</button>
+        </div>
+    </section>
+
+    <!-- FAB siêu to -->
+    <button class="fab-add" id="fab-add" type="button" aria-label="Thêm sách mới">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6z"/></svg>
+    </button>
+
+    <div class="snackbar" id="snackbar" role="status" aria-live="polite"></div>
 </body>
 </html>

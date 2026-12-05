@@ -11,6 +11,7 @@
     <link rel="stylesheet" href="css/main_app.css">
     <link rel="stylesheet" href="css/update.css">
     <link rel="stylesheet" href="css/pop-up.css">
+    <link rel="stylesheet" href="css/search_sheet.css">
 
     <link rel="stylesheet" href="UI/Hydrovitra UI/Hydrovitra CSS/main_hydrovitra.css">
 
@@ -967,21 +968,21 @@ async function reloadAndClearCache() {
     }
 
     function showTool(id, show, only = false) {
-    const tool = resolveTool(id);
-    if (!tool) {
-        console.warn('Không tìm thấy ID:', id);
-        return;
-    }
+        const tool = resolveTool(id);
+        if (!tool) {
+            console.warn('Không tìm thấy ID:', id);
+            return;
+        }
 
-    // Nếu chỉ muốn hiện 1 mục: ẩn tất cả mục khác trước
-    if (only && show !== false) {
-        document.querySelectorAll('.show-then .pomodoro-timer').forEach(t => {
-        if (t !== tool) t.style.display = 'none';
-        });
-    }
+        // Nếu chỉ muốn hiện 1 mục: ẩn tất cả mục khác trước
+        if (only && show !== false) {
+            document.querySelectorAll('.show-then .pomodoro-timer').forEach(t => {
+            if (t !== tool) t.style.display = 'none';
+            });
+        }
 
-    const shown = setToolVisible(tool, show);
-    if (shown) tool.scrollIntoView({ behavior: 'smooth' });
+        const shown = setToolVisible(tool, show);
+        if (shown) tool.scrollIntoView({ behavior: 'smooth' });
     }
 
     // Cho phép gọi từ file khác / từ Console

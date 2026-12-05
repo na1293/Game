@@ -35,3 +35,20 @@ searchInput.addEventListener('keydown', function(event) {
         performSearch();
     }
 });
+
+// ===== Đóng sheet tìm kiếm =====
+const SEARCH_TOOL_ID = 'search-engine-tool'; // ĐỔI thành đúng ID bạn truyền vào showTool()
+
+function closeSearchSheet() {
+    showTool(SEARCH_TOOL_ID, false);
+}
+
+document.querySelector('#search-engine-tool .search-sheet-close')
+    ?.addEventListener('click', closeSearchSheet);
+
+document.addEventListener('keydown', function (e) {
+    const sheet = document.getElementById('search-engine-tool');
+    if (e.key === 'Escape' && sheet && getComputedStyle(sheet).display !== 'none') {
+        closeSearchSheet();
+    }
+});
