@@ -402,7 +402,7 @@ ul {
 }
 
 .can-le {
-    background-color: var(--card-bg); /* Ăn theo màu trắng của App */
+    /* background-color: var(--card-bg); Ăn theo màu trắng của App */
     padding: 25px 20px;
     border-radius: 20px; /* Bo góc 20px đồng bộ với các card khác */
     box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04);
@@ -426,11 +426,30 @@ ul {
 
 /* Hiệu ứng đánh dòng màu vàng (Highlight) mềm mại, không chói mắt */
 .can-le .highlight {
-    background-color: #fef08a; /* Màu vàng pastel hiện đại */
+
     padding: 2px 6px;
     border-radius: 6px; /* Bo nhẹ góc của nét highlight nhìn cho mượt */
     font-weight: 600;
     color: #1a202c;
+}
+
+/* Mặc định (Light mode): chữ đen */
+.highlight {
+  color: #000000 !important;
+}
+
+/* Khi bật Dark mode (hỗ trợ hầu hết các cách viết phổ biến) */
+.dark .highlight,
+.dark-mode .highlight,
+[data-theme="dark"] .highlight,
+[data-bs-theme="dark"] .highlight {
+  color: #ffffff !important;
+}
+
+@media (prefers-color-scheme: dark) {
+  .highlight {
+    color: #ffffff !important;
+  }
 }
 
 /* --- CSS Responsive cho Mobile --- */

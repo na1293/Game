@@ -239,7 +239,7 @@ function renderData() {
         });
     }
 
-    container.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    // container.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 // --- 5. CHỈNH SỬA & XÓA SÁCH (Giới hạn tên sách <= 18, trang <= 4 ký tự) ---

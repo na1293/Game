@@ -8,7 +8,7 @@ document.getElementById('dock').addEventListener('pointerup', (e) => {
     if (key === "timetable") {
         setTimeout(() => {
             window.openTimeTablePopup?.();
-        }, 500);
+        }, 100);
     } else if (key === "clock") {
         showTool('pomodoro-timer-tool', true);
     } else if (key === "search") {
