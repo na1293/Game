@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Từ Vựng Cấp Tốc</title>
+
+<link rel="stylesheet" href="flash-card-app/vocab-sprint.css">
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/main_app.css">
+<link rel="stylesheet" href="css/pop-up.css">
+
+<script src="flash-card-app/vocab-sprint.js" defer></script>
+<script src="JS/System_JS/pop-up.js" defer></script>
+</head>
+<body>
+<div class="container" id="container">
+  <header>
+    <button id="btn-back" hidden aria-label="Quay lại">←</button>
+    <h1 id="app-title">Học từ vựng</h1>
+    <button id="btn-download-pwa" onclick="window.location = 'index.html'">Xem thêm<main></main></button>
+  </header>
+
+  <!-- HOME -->
+  <section class="vc-screen" id="screen-home">
+    <div class="pomodoro-timer">
+      <h2>Bộ từ của bạn</h2>
+      <p class="vc-msg" id="deck-info">Chưa có bộ từ nào.</p>
+      <input type="url" id="gist-url" placeholder="Dán link Gist hoặc link raw .json" autocomplete="off">
+      <div class="vc-row" style="margin-top:8px">
+        <button class="vc-primary" id="btn-gist">Tải từ Gist</button>
+        <button id="btn-file">Chọn file JSON</button>
+      </div>
+      <input type="file" id="file-input" accept=".json,application/json" hidden>
+      <p class="vc-msg" id="load-msg"></p>
+      <select id="filter-type" style="margin-top:8px" aria-label="Lọc theo loại">
+        <option value="all">Tất cả loại</option>
+      </select>
+    </div>
+
+    <div class="pomodoro-timer">
+      <h2>Học qua flashcard</h2>
+      <p class="vc-msg">Lật thẻ, tự đánh dấu đã nhớ hay chưa.</p>
+      <button class="vc-primary vc-full" data-go="flashcard">Học</button>
+    </div>
+    <div class="pomodoro-timer">
+      <h2>Học qua quiz</h2>
+      <p class="vc-msg">Chọn nghĩa đúng trong 4 đáp án.</p>
+      <button class="vc-primary vc-full" data-go="quiz">Học</button>
+    </div>
+    <div class="pomodoro-timer">
+      <h2>Kiểm tra bằng cách nhập từ</h2>
+      <p class="vc-msg">Đọc nghĩa, gõ lại từ tiếng Anh.</p>
+      <button class="vc-primary vc-full" data-go="typing">Học</button>
+    </div>
+  </section>
+
+  <!-- CÁC MÀN HỌC -->
+  <section class="vc-screen" id="screen-flashcard" hidden><div id="flashcard-box"></div></section>
+  <section class="vc-screen" id="screen-quiz" hidden><div id="quiz-box"></div></section>
+  <section class="vc-screen" id="screen-typing" hidden><div id="typing-box"></div></section>
+</div>
+
+<dialog id="vc-dlg" class="vc-dialog"><p id="vc-dlg-text"></p><button class="vc-primary" id="vc-dlg-ok">OK</button></dialog>
+</body>
+</html>

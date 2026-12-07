@@ -108,6 +108,14 @@ const pwaDetailsHTML = `
         <img src="img/3.jpg" alt="Xem trước 3" style="width: 100%; height: 100%; object-fit: cover; display: block;">
       </div>
 
+      <div style="flex: 0 0 130px; height: 210px; border-radius: 10px; overflow: hidden; border: 1px solid #cbd5e1; background: #f1f5f9; scroll-snap-align: start;">
+        <img src="img/4.jpg" alt="Xem trước 3" style="width: 100%; height: 100%; object-fit: cover; display: block;">
+      </div>
+
+      <div style="flex: 0 0 130px; height: 210px; border-radius: 10px; overflow: hidden; border: 1px solid #cbd5e1; background: #f1f5f9; scroll-snap-align: start;">
+        <img src="img/5.jpg" alt="Xem trước 3" style="width: 100%; height: 100%; object-fit: cover; display: block;">
+      </div>
+
     </div>
 
   </div>

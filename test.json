@@ -1,0 +1,623 @@
+[
+  {
+    "id": 1,
+    "type": "vocabulary",
+    "front": "member states",
+    "phonetic": "",
+    "back": "các quốc gia thành viên",
+    "example": "",
+    "note": "Cụm danh từ (N + N), dùng để chỉ các nước thuộc một tổ chức (như ASEAN, UN)."
+  },
+  {
+    "id": 2,
+    "type": "vocabulary",
+    "front": "legal agreement",
+    "phonetic": "",
+    "back": "thỏa thuận pháp lý",
+    "example": "",
+    "note": "Cụm danh từ (Adj + N), thường đi với động từ 'sign' hoặc 'reach'."
+  },
+  {
+    "id": 3,
+    "type": "vocabulary",
+    "front": "offer scholarships (for sb)",
+    "phonetic": "",
+    "back": "cấp / trao học bổng (cho ai)",
+    "example": "",
+    "note": "Cấu trúc: offer + something + for/to + someone."
+  },
+  {
+    "id": 4,
+    "type": "vocabulary",
+    "front": "hold a summit",
+    "phonetic": "",
+    "back": "tổ chức hội nghị thượng đỉnh",
+    "example": "",
+    "note": "Collocation: dùng 'hold' (tổ chức) đi với 'summit' (hội nghị cấp cao)."
+  },
+  {
+    "id": 5,
+    "type": "vocabulary",
+    "front": "under the Chairmanship of",
+    "phonetic": "",
+    "back": "dưới sự chủ trì của",
+    "example": "",
+    "note": "Cụm giới từ cố định, theo sau là tên quốc gia hoặc người đứng đầu."
+  },
+  {
+    "id": 6,
+    "type": "vocabulary",
+    "front": "enter into force",
+    "phonetic": "",
+    "back": "chính thức có hiệu lực",
+    "example": "",
+    "note": "Thường dùng cho luật, hiệp định, thỏa thuận bắt đầu được áp dụng."
+  },
+  {
+    "id": 7,
+    "type": "vocabulary",
+    "front": "be responsible for",
+    "phonetic": "",
+    "back": "chịu trách nhiệm về",
+    "example": "",
+    "note": "Cấu trúc: be responsible for + N / V-ing."
+  },
+  {
+    "id": 8,
+    "type": "vocabulary",
+    "front": "achieve high ranks",
+    "phonetic": "",
+    "back": "đạt thứ hạng cao",
+    "example": "",
+    "note": "Collocation: dùng động từ 'achieve' (đạt được) đi với 'ranks' (thứ hạng)."
+  },
+  {
+    "id": 9,
+    "type": "vocabulary",
+    "front": "leave empty-handed",
+    "phonetic": "",
+    "back": "ra về tay trắng",
+    "example": "",
+    "note": "Idiom: 'empty-handed' đóng vai trò bổ ngữ chỉ trạng thái khi rời đi."
+  },
+  {
+    "id": 10,
+    "type": "vocabulary",
+    "front": "populous country",
+    "phonetic": "",
+    "back": "quốc gia đông dân",
+    "example": "",
+    "note": "Lưu ý tính từ 'populous' (đông dân), tránh nhầm với 'popular' (phổ biến)."
+  },
+  {
+    "id": 11,
+    "type": "vocabulary",
+    "front": "be satisfied with",
+    "phonetic": "",
+    "back": "hài lòng với",
+    "example": "",
+    "note": "Cấu trúc: be satisfied with + N / V-ing."
+  },
+  {
+    "id": 12,
+    "type": "vocabulary",
+    "front": "grow fast in all areas",
+    "phonetic": "",
+    "back": "phát triển nhanh chóng trên mọi lĩnh vực",
+    "example": "",
+    "note": "Giới từ 'in' đi với 'areas' (trong các lĩnh vực)."
+  },
+  {
+    "id": 13,
+    "type": "vocabulary",
+    "front": "stand for",
+    "phonetic": "",
+    "back": "viết tắt của / đại diện cho",
+    "example": "",
+    "note": "Phrasal verb: thường dùng để giải thích các từ viết tắt (VD: ASEAN)."
+  },
+  {
+    "id": 14,
+    "type": "vocabulary",
+    "front": "consist of",
+    "phonetic": "",
+    "back": "bao gồm",
+    "example": "",
+    "note": "Không chia ở thể bị động (luôn dùng chủ động: A consists of B)."
+  },
+  {
+    "id": 15,
+    "type": "vocabulary",
+    "front": "in accordance with",
+    "phonetic": "",
+    "back": "tuân theo, phù hợp với",
+    "example": "",
+    "note": "Cụm giới từ trang trọng, thường dùng trong văn bản luật, quy định."
+  },
+  {
+    "id": 16,
+    "type": "vocabulary",
+    "front": "focus on",
+    "phonetic": "",
+    "back": "tập trung vào",
+    "example": "",
+    "note": "Cấu trúc: focus on + N / V-ing (đồng nghĩa: concentrate on)."
+  },
+  {
+    "id": 17,
+    "type": "vocabulary",
+    "front": "cooperation mechanisms",
+    "phonetic": "",
+    "back": "các cơ chế hợp tác",
+    "example": "",
+    "note": "Cụm danh từ (N + N), danh từ chính là 'mechanisms' (số nhiều)."
+  },
+  {
+    "id": 18,
+    "type": "vocabulary",
+    "front": "account for",
+    "phonetic": "",
+    "back": "chiếm (tỷ lệ, phần trăm)",
+    "example": "",
+    "note": "Phrasal verb: thường theo sau bởi số liệu phần trăm (%) hoặc phân số."
+  },
+  {
+    "id": 19,
+    "type": "vocabulary",
+    "front": "gross domestic product (GDP)",
+    "phonetic": "",
+    "back": "tổng sản phẩm quốc nội",
+    "example": "",
+    "note": "Thuật ngữ kinh tế vĩ mô, viết tắt là GDP."
+  },
+  {
+    "id": 20,
+    "type": "vocabulary",
+    "front": "grow by + %",
+    "phonetic": "",
+    "back": "tăng thêm bao nhiêu phần trăm",
+    "example": "",
+    "note": "Dùng giới từ 'by' để chỉ mức độ chênh lệch/tăng thêm."
+  },
+  {
+    "id": 21,
+    "type": "vocabulary",
+    "front": "integrate in / into the community",
+    "phonetic": "",
+    "back": "hòa nhập vào cộng đồng",
+    "example": "",
+    "note": "Động từ 'integrate' đi với giới từ 'in' hoặc 'into'."
+  },
+  {
+    "id": 22,
+    "type": "vocabulary",
+    "front": "set up (an organization)",
+    "phonetic": "",
+    "back": "thành lập (một tổ chức)",
+    "example": "",
+    "note": "Phrasal verb: đồng nghĩa với 'establish' hoặc 'found'."
+  },
+  {
+    "id": 23,
+    "type": "vocabulary",
+    "front": "disadvantaged children",
+    "phonetic": "",
+    "back": "trẻ em có hoàn cảnh khó khăn",
+    "example": "",
+    "note": "Tính từ 'disadvantaged' (thiệt thòi) bổ nghĩa cho 'children'."
+  },
+  {
+    "id": 24,
+    "type": "vocabulary",
+    "front": "medals standing",
+    "phonetic": "",
+    "back": "bảng tổng sắp huy chương",
+    "example": "",
+    "note": "Từ vựng chủ đề thể thao khu vực (như SEA Games)."
+  },
+  {
+    "id": 25,
+    "type": "vocabulary",
+    "front": "exchange program",
+    "phonetic": "",
+    "back": "chương trình giao lưu / trao đổi",
+    "example": "",
+    "note": "Thường dùng cho học sinh, sinh viên hoặc giao lưu văn hóa."
+  },
+  {
+    "id": 26,
+    "type": "vocabulary",
+    "front": "immerse oneself in",
+    "phonetic": "",
+    "back": "đắm mình vào, hòa mình vào",
+    "example": "",
+    "note": "Dùng đại từ phản thân (myself, yourself, themselves...) + in + N."
+  },
+  {
+    "id": 27,
+    "type": "vocabulary",
+    "front": "preserve national heritage",
+    "phonetic": "",
+    "back": "bảo tồn di sản quốc gia",
+    "example": "",
+    "note": "Collocation: 'preserve' (bảo tồn, giữ gìn nguyên vẹn) + 'heritage'."
+  },
+  {
+    "id": 28,
+    "type": "vocabulary",
+    "front": "success story",
+    "phonetic": "",
+    "back": "câu chuyện thành công / tấm gương thành công",
+    "example": "",
+    "note": "Cụm danh từ (N + N), dùng 'success' thay vì tính từ 'successful'."
+  },
+  {
+    "id": 29,
+    "type": "vocabulary",
+    "front": "transition economies",
+    "phonetic": "",
+    "back": "các nền kinh tế đang chuyển đổi",
+    "example": "",
+    "note": "Chỉ các quốc gia chuyển từ kinh tế kế hoạch hóa sang kinh tế thị trường."
+  },
+  {
+    "id": 30,
+    "type": "vocabulary",
+    "front": "critical shortage of",
+    "phonetic": "",
+    "back": "sự thiếu hụt trầm trọng cái gì",
+    "example": "",
+    "note": "Cấu trúc: a critical shortage of + N (đếm được số nhiều hoặc không đếm được)."
+  },
+  {
+    "id": 31,
+    "type": "vocabulary",
+    "front": "disaster-stricken areas",
+    "phonetic": "",
+    "back": "những vùng bị thiên tai tàn phá",
+    "example": "",
+    "note": "Tính từ ghép: N + stricken (bị ảnh hưởng nặng nề bởi cái gì)."
+  },
+  {
+    "id": 32,
+    "type": "vocabulary",
+    "front": "involve oneself in",
+    "phonetic": "",
+    "back": "tham gia vào",
+    "example": "",
+    "note": "Dùng đại từ phản thân + in + N/V-ing (tương đương 'participate in')."
+  },
+  {
+    "id": 33,
+    "type": "vocabulary",
+    "front": "voluntary social activities",
+    "phonetic": "",
+    "back": "các hoạt động xã hội tình nguyện",
+    "example": "",
+    "note": "Trật tự tính từ: voluntary (tính chất) + social (phạm vi) + activities."
+  },
+  {
+    "id": 34,
+    "type": "vocabulary",
+    "front": "administer support to",
+    "phonetic": "",
+    "back": "cung cấp / trao sự hỗ trợ cho",
+    "example": "",
+    "note": "Từ vựng trang trọng: administer + support/aid + to + đối tượng nhận."
+  },
+  {
+    "id": 35,
+    "type": "vocabulary",
+    "front": "natural disasters",
+    "phonetic": "",
+    "back": "thiên tai",
+    "example": "",
+    "note": "Cụm danh từ (Adj + N), bao gồm bão, lũ lụt, động đất..."
+  },
+  {
+    "id": 36,
+    "type": "vocabulary",
+    "front": "develop and adopt proposals",
+    "phonetic": "",
+    "back": "xây dựng và thông qua các đề xuất",
+    "example": "",
+    "note": "Động từ 'adopt' ở ngữ cảnh này mang nghĩa 'chính thức thông qua'."
+  },
+  {
+    "id": 37,
+    "type": "vocabulary",
+    "front": "have deep respect for",
+    "phonetic": "",
+    "back": "có lòng kính trọng sâu sắc đối với",
+    "example": "",
+    "note": "Cấu trúc: have respect for + someone/something."
+  },
+  {
+    "id": 38,
+    "type": "vocabulary",
+    "front": "international organisations",
+    "phonetic": "",
+    "back": "các tổ chức quốc tế",
+    "example": "",
+    "note": "Lưu ý: 'organisations' viết theo Anh-Anh (Anh-Mỹ là 'organizations')."
+  },
+  {
+    "id": 39,
+    "type": "vocabulary",
+    "front": "foreign investors",
+    "phonetic": "",
+    "back": "các nhà đầu tư nước ngoài",
+    "example": "",
+    "note": "Thường đi kèm động từ 'attract' (thu hút nhà đầu tư nước ngoài)."
+  },
+  {
+    "id": 40,
+    "type": "vocabulary",
+    "front": "promote economic growth",
+    "phonetic": "",
+    "back": "thúc đẩy tăng trưởng kinh tế",
+    "example": "",
+    "note": "Collocation phổ biến: promote + growth/development."
+  },
+  {
+    "id": 41,
+    "type": "vocabulary",
+    "front": "peacekeeping activities",
+    "phonetic": "",
+    "back": "các hoạt động gìn giữ hòa bình",
+    "example": "",
+    "note": "Danh từ ghép 'peacekeeping' (gìn giữ hòa bình) đóng vai trò bổ nghĩa."
+  },
+  {
+    "id": 42,
+    "type": "vocabulary",
+    "front": "global community",
+    "phonetic": "",
+    "back": "cộng đồng toàn cầu",
+"example": "",
+"note": "Đồng nghĩa với 'international community' (cộng đồng quốc tế)."
+},
+{
+"id": 43,
+"type": "vocabulary",
+"front": "enter new global markets",
+"phonetic": "",
+"back": "thâm nhập các thị trường toàn cầu mới",
+"example": "",
+"note": "Động từ 'enter' đi trực tiếp với tân ngữ, không cần giới từ 'into'."
+},
+{
+"id": 44,
+"type": "vocabulary",
+"front": "economic benefits",
+"phonetic": "",
+"back": "lợi ích kinh tế",
+"example": "",
+"note": "Lưu ý: 'economic' (thuộc về kinh tế), khác với 'economical' (tiết kiệm)."
+},
+{
+"id": 45,
+"type": "vocabulary",
+"front": "live at peace with one another",
+"phonetic": "",
+"back": "chung sống hòa bình với nhau",
+"example": "",
+"note": "Cụm giới từ 'at peace' (trong hòa bình); 'one another' dùng cho từ 3 đối tượng trở lên."
+},
+{
+"id": 46,
+"type": "vocabulary",
+"front": "harmonious environment",
+"phonetic": "",
+"back": "môi trường hòa thuận / hài hòa",
+"example": "",
+"note": "Tính từ 'harmonious' (hài hòa, hòa thuận) xuất phát từ danh từ 'harmony'."
+},
+{
+"id": 47,
+"type": "vocabulary",
+"front": "acceleration of economic growth",
+"phonetic": "",
+"back": "sự thúc đẩy tăng trưởng kinh tế",
+"example": "",
+"note": "Cụm danh từ hóa, thường dùng trong các văn kiện, mục tiêu của ASEAN."
+},
+{
+"id": 48,
+"type": "vocabulary",
+"front": "social progress",
+"phonetic": "",
+"back": "tiến bộ xã hội",
+"example": "",
+"note": "Danh từ 'progress' (sự tiến bộ) là danh từ không đếm được."
+},
+{
+"id": 49,
+"type": "vocabulary",
+"front": "cultural development",
+"phonetic": "",
+"back": "phát triển văn hóa",
+"example": "",
+"note": "Cụm danh từ (Adj + N), một trong ba trụ cột hợp tác của ASEAN."
+},
+{
+"id": 50,
+"type": "vocabulary",
+"front": "regional peace",
+"phonetic": "",
+"back": "hòa bình khu vực",
+"example": "",
+"note": "Thường đi với động từ 'maintain' hoặc 'promote' (duy trì/thúc đẩy)."
+},
+{
+"id": 51,
+"type": "vocabulary",
+"front": "political and security cooperation",
+"phonetic": "",
+"back": "hợp tác chính trị và an ninh",
+"example": "",
+"note": "Cụm danh từ chỉ trụ cột Cộng đồng Chính trị - An ninh ASEAN (APSC)."
+},
+{
+"id": 52,
+"type": "vocabulary",
+"front": "have a population of",
+"phonetic": "",
+"back": "có dân số là",
+"example": "",
+"note": "Cấu trúc: Tên quốc gia/khu vực + have/has a population of + con số."
+},
+{
+"id": 53,
+"type": "vocabulary",
+"front": "be admitted to",
+"phonetic": "",
+"back": "được kết nạp vào",
+"example": "",
+"note": "Cấu trúc bị động: be admitted to + tên tổ chức/câu lạc bộ."
+},
+{
+"id": 54,
+"type": "vocabulary",
+"front": "ethnic tensions",
+"phonetic": "",
+"back": "căng thẳng sắc tộc",
+"example": "",
+"note": "Tính từ 'ethnic' (thuộc về dân tộc/sắc tộc) + 'tensions' (sự căng thẳng)."
+},
+{
+"id": 55,
+"type": "vocabulary",
+"front": "lead to a civil war",
+"phonetic": "",
+"back": "dẫn đến nội chiến",
+"example": "",
+"note": "Cấu trúc chỉ nguyên nhân - kết quả: lead to + N."
+},
+{
+"id": 56,
+"type": "vocabulary",
+"front": "peace and justice",
+"phonetic": "",
+"back": "hòa bình và công lý",
+"example": "",
+"note": "Cặp danh từ thường đi liền nhau trong các tuyên bố quốc tế."
+},
+{
+"id": 57,
+"type": "vocabulary",
+"front": "industrial enterprises",
+"phonetic": "",
+"back": "các doanh nghiệp công nghiệp",
+"example": "",
+"note": "Danh từ 'enterprise' đồng nghĩa trang trọng với 'company' hoặc 'business'."
+},
+{
+"id": 58,
+"type": "vocabulary",
+"front": "free trade area",
+"phonetic": "",
+"back": "khu vực mậu dịch tự do",
+"example": "",
+"note": "Viết tắt phổ biến: FTA (VD: AFTA - Khu vực Mậu dịch Tự do ASEAN)."
+},
+{
+"id": 59,
+"type": "vocabulary",
+"front": "eliminate tariffs and quotas",
+"phonetic": "",
+"back": "xóa bỏ thuế quan và hạn ngạch",
+"example": "",
+"note": "Động từ 'eliminate' (loại bỏ hoàn toàn) + thuật ngữ thương mại."
+},
+{
+"id": 60,
+"type": "vocabulary",
+"front": "enhance the competitiveness",
+"phonetic": "",
+"back": "nâng cao năng lực cạnh tranh",
+"example": "",
+"note": "Động từ 'enhance' (nâng cao, cải thiện chất lượng/giá trị)."
+},
+{
+"id": 61,
+"type": "vocabulary",
+"front": "direct investment",
+"phonetic": "",
+"back": "đầu tư trực tiếp",
+"example": "",
+"note": "Thường gặp trong cụm FDI (Foreign Direct Investment - Đầu tư trực tiếp nước ngoài)."
+},
+{
+"id": 62,
+"type": "vocabulary",
+"front": "establish a community",
+"phonetic": "",
+"back": "thiết lập một cộng đồng",
+"example": "",
+"note": "Động từ 'establish' mang sắc thái trang trọng hơn 'set up'."
+},
+{
+"id": 63,
+"type": "vocabulary",
+"front": "promote regional cooperation",
+"phonetic": "",
+"back": "thúc đẩy hợp tác khu vực",
+"example": "",
+"note": "Collocation trọng tâm của chủ đề ASEAN."
+},
+{
+"id": 64,
+"type": "vocabulary",
+"front": "in the spirit of equality and partnership",
+"phonetic": "",
+"back": "trên tinh thần bình đẳng và đối tác",
+"example": "",
+"note": "Cụm giới từ cố định 'in the spirit of...' (trên tinh thần của...)."
+},
+{
+"id": 65,
+"type": "vocabulary",
+"front": "exported product",
+"phonetic": "",
+"back": "sản phẩm xuất khẩu",
+"example": "",
+"note": "Quá khứ phân từ 'exported' (được xuất khẩu) đóng vai trò tính từ."
+},
+{
+"id": 66,
+"type": "vocabulary",
+"front": "conduct an internal investigation",
+"phonetic": "",
+"back": "tiến hành điều tra nội bộ",
+"example": "",
+"note": "Collocation: dùng động từ 'conduct' (tiến hành) đi với 'investigation'."
+},
+{
+"id": 67,
+"type": "vocabulary",
+"front": "strengthen cultural ties",
+"phonetic": "",
+"back": "thắt chặt mối quan hệ văn hóa",
+"example": "",
+"note": "Collocation: 'strengthen ties' (củng cố/thắt chặt mối quan hệ gắn kết)."
+},
+{
+"id": 68,
+"type": "vocabulary",
+"front": "inflation of grades",
+"phonetic": "",
+"back": "tình trạng lạm phát điểm số",
+"example": "",
+"note": "Chỉ hiện tượng điểm số được chấm cao hơn thực chất năng lực học sinh."
+},
+{
+"id": 69,
+"type": "vocabulary",
+"front": "higher education",
+"phonetic": "",
+"back": "giáo dục đại học",
+"example": "",
+"note": "Chỉ bậc học sau trung học phổ thông (cao đẳng, đại học, sau đại học)."
+}
+]
