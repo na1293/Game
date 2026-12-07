@@ -156,3 +156,18 @@
 @media (prefers-reduced-motion: reduce) {
   .vc-screen *, .vc-dialog { animation: none !important; transition: none !important; }
 }
+
+/* Áp dụng cho thẻ cha .vc-fc và toàn bộ phần tử bên trong */
+.vc-fc,
+.vc-fc * {
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Tắt khung viền focus khi click chuột hoặc chạm trên điện thoại */
+.vc-fc:focus,
+.vc-fc:focus-visible,
+.vc-fc:active {
+  outline: none;
+}

@@ -55,7 +55,7 @@ async function fetchGist(url) {
   let m = url.match(/gist\.github\.com\/(?:[^/]+\/)?([0-9a-f]{20,})/i);
   if (m && !/gist\.githubusercontent\.com/.test(url)) {
     const res = await fetch('https://api.github.com/gists/' + m[1]);
-    if (!res.ok) throw new Error('Không mở được Gist (mã ' + res.status + '). Gist phải ở chế độ public.');
+    if (!res.ok) throw new Error('Lỗi 404. Không tìm thấy dự án.');
     const g = await res.json();
     const files = Object.values(g.files || {});
     const f = files.find(f => /\.json$/i.test(f.filename)) || files[0];
@@ -64,7 +64,7 @@ async function fetchGist(url) {
     return JSON.parse(f.content);
   }
   const res = await fetch(url);
-  if (!res.ok) throw new Error('Không tải được link (mã ' + res.status + ').');
+  if (!res.ok) throw new Error('Không tải được');
   return JSON.parse(await res.text());
 }
 
@@ -84,14 +84,14 @@ $('#btn-gist').addEventListener('click', async () => {
   const url = $('#gist-url').value;
   if (!url.trim()) return msg('Hãy dán link Gist trước.', 'err');
   msg('Đang tải...');
-  try { const n = setDeck(await fetchGist(url), url); msg(`Đã nạp ${n} thẻ từ Gist.`, 'ok'); }
-  catch (e) { msg(e instanceof SyntaxError ? 'Nội dung không phải JSON hợp lệ.' : e.message, 'err'); }
+  try { const n = setDeck(await fetchGist(url), url); msg(`Đã nạp ${n} thẻ từ vựng.`, 'ok'); }
+  catch (e) { msg(e instanceof SyntaxError ? 'Nội dung không phải tệp hợp lệ.' : e.message, 'err'); }
 });
 $('#btn-file').addEventListener('click', () => $('#file-input').click());
 $('#file-input').addEventListener('change', async e => {
   const f = e.target.files[0]; if (!f) return;
   try { const n = setDeck(JSON.parse(await f.text()), f.name); msg(`Đã nạp ${n} thẻ từ ${f.name}.`, 'ok'); }
-  catch (err) { msg(err instanceof SyntaxError ? 'File không phải JSON hợp lệ.' : err.message, 'err'); }
+  catch (err) { msg(err instanceof SyntaxError ? 'File không phải hợp lệ.' : err.message, 'err'); }
   e.target.value = '';
 });
 $('#btn-sample')?.addEventListener('click', () => { const n = setDeck(SAMPLE, 'sample'); msg(`Đã nạp ${n} thẻ mẫu.`, 'ok'); });
@@ -195,10 +195,10 @@ function initFlashcard(box, cards) {
       h('div', { class: 'vc-tools' },
         h('button', { onclick: () => { hint.hidden = !hint.hidden; if (flipped) flip(); } }, 'Gợi ý'),
         h('button', { onclick: () => { known.delete(c.id); if (!flipped) flip(); } }, 'Tôi không biết'),
-        h('button', { onclick: e => copyText(cardText(c, 'full'), e.currentTarget) }, 'Sao chép')),
-      h('div', { class: 'vc-row', style: 'margin-top:8px' },
         h('button', { onclick: () => go(-1), disabled: i === 0 }, '<< Trước '),
-        h('button', { onclick: () => go(1), disabled: i === list.length - 1 }, ' Sau >>')));
+        h('button', { onclick: () => go(1), disabled: i === list.length - 1 }, ' Sau >>'),
+        h('button', { onclick: e => copyText(cardText(c, 'full'), e.currentTarget) }, 'Sao chép')),
+        h('div', { class: 'vc-row', style: 'margin-top:8px' },));
         h('button', { onclick: () => { if (!busy) { list = shuffle(list); i = 0; dir = 0; draw(); } } }, 'Xáo trộn'),
     dir = 0;
   }
@@ -222,9 +222,11 @@ function initQuiz(box, cards) {
     const b5050 = h('button', { onclick: use5050, disabled: left5050 <= 0 }, `50/50 (${left5050})`);
     const bHint = h('button', { onclick: () => { hintBox.textContent = c.note || NO_NOTE; hintBox.hidden = false; bHint.disabled = true; } }, 'Gợi ý');
     const bDunno = h('button', { onclick: () => { if (locked) return; locked = true; wrong.push(c); reveal('Không sao, hãy nhớ đáp án này nhé.'); } }, 'Tôi không biết');
+
     function use5050() {
       if (locked || used5050 || left5050 <= 0) return;
       shuffle(btns.filter(b => !b.disabled && b.textContent !== c.back)).slice(0, 2).forEach(b => { b.disabled = true; b.classList.add('vc-gone'); });
+
       used5050 = true; left5050--; b5050.textContent = `50/50 (${left5050})`; b5050.disabled = true;
     }
     function reveal(text) {
@@ -309,7 +311,7 @@ function initTyping(box, cards) {
 /* ========= Khởi động ========= */
 const src = loadSaved();
 refreshHome();
-if (src) msg(`Đã khôi phục bộ từ đã lưu (${src === 'sample' ? 'bộ mẫu' : src}).`);
+if (src) msg(`Đã khôi phục bộ từ đã lưu`);
 
 /* Link Gist trên URL: index.html#https://gist.github.com/user/id
  * Chỉ điền sẵn vào ô nhập, KHÔNG tự tải: chờ người dùng bấm "Tải từ Gist". */
