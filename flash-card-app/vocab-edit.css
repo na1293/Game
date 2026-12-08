@@ -1,0 +1,83 @@
+/* Màn "Bộ thẻ của tôi" */
+.de.pomodoro-timer { text-align: left; padding: 20px 16px; }
+.de h2 { text-align: center; margin: 0 0 16px; }
+.de p { margin: 0 0 8px; line-height: 1.5; }
+.de .de-small {
+  font-size: .8rem; line-height: 1.45; padding: 10px 12px; margin-bottom: 14px;
+  border-radius: 10px; background: rgba(245,158,11,.14);
+}
+
+/* Ô nhập */
+.de label { display: block; font-size: .85rem; font-weight: 600; }
+.de input:not([type=file]), .de textarea {
+  display: block; width: 100%; box-sizing: border-box; margin: 6px 0 14px; padding: 12px 14px;
+  font: inherit; font-weight: 400; font-size: 16px; color: inherit; text-align: left;
+  background: rgba(37,99,235,.06); border: 1.5px solid rgba(37,99,235,.18); border-radius: 12px;
+}
+.de input:focus, .de textarea:focus { outline: none; border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,.18); }
+.de textarea { height: 150px; resize: vertical; font-family: ui-monospace, Consolas, monospace; font-size: 16px; line-height: 1.4; }
+
+/* Nút */
+.de button { min-height: 46px; margin: 0; padding: 10px 16px; border-radius: 12px; font-weight: 600; }
+.de-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 4px; }
+.de-row button { flex: 1 1 0; white-space: nowrap; }
+.de-row .vc-primary { flex-basis: 100%; }
+
+/* Khối mở rộng */
+.de details { margin: 14px 0; padding: 0 12px; border: 1.5px solid rgba(37,99,235,.18); border-radius: 14px; }
+.de details[open] { padding-bottom: 12px; }
+.de summary { cursor: pointer; padding: 14px 0; font-weight: 600; }
+.de details > button { width: 100%; }
+.de details > label { margin-top: 4px; }
+
+/* Xem trước */
+.de details > div:not(:empty) { margin-top: 14px; }
+.de ul { list-style: none; margin: 0; padding: 0; }
+.de li { padding: 10px 12px; margin-bottom: 6px; border-radius: 10px; background: rgba(37,99,235,.06); font-size: .9rem; overflow-wrap: anywhere; }
+
+/* Danh sách thẻ */
+.de-card { display: flex; align-items: center; gap: 6px; padding: 12px; margin-bottom: 8px; border-radius: 14px; background: rgba(37,99,235,.06); }
+.de-card > div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.de-card b + div { font-size: .85rem; opacity: .75; margin-top: 2px; }
+.de .de-card button { width: auto; min-height: 44px; padding: 8px 12px; font-size: .85rem; }
+.de .de-card button:last-child { color: #dc2626; }
+
+/* Nhắc sao lưu ở trang chủ */
+#backup-banner:not([hidden]) {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  margin: 8px 0 12px; padding: 4px 6px 4px 14px; font-size: .82rem; text-align: left;
+  border: 1px solid rgba(37,99,235,.16); border-radius: 999px; background: rgba(37,99,235,.05);
+}
+#backup-banner button {
+  flex: none; width: auto; min-height: 36px; margin: 0; padding: 6px 12px;
+  font-size: .82rem; font-weight: 600; color: #2563eb;
+  background: transparent; border: 0; border-radius: 999px; box-shadow: none;
+}
+#backup-banner button:hover, #backup-banner button:focus-visible { background: rgba(37,99,235,.12); }
+
+.de .de-clear { display: block; width: 100%; margin-top: 8px; color: #fff; background: #dc2626; border: 0; }
+.de .de-clear:hover, .de .de-clear:focus-visible { background: #b91c1c; }
+.de .de-three button { flex: 1 1 100%; }
+
+/* Màu nút: dùng #editor-box để không bị CSS chung ghi đè */
+#editor-box .de button { color: #1e3a8a; background: #dbeafe; border: 1.5px solid #60a5fa; }
+#editor-box .de button:hover, #editor-box .de button:focus-visible { background: #bfdbfe; }
+#editor-box .de button.vc-primary { color: #fff; background: #2563eb; border-color: #2563eb; }
+#editor-box .de button.vc-primary:hover, #editor-box .de button.vc-primary:focus-visible { background: #1d4ed8; }
+#editor-box .de button.de-clear,
+#editor-box .de .de-card button:last-child { color: #fff; background: #dc2626; border-color: #dc2626; }
+#editor-box .de button.de-clear:hover,
+#editor-box .de .de-card button:last-child:hover { background: #b91c1c; }
+
+/* Nút + kiểu Material You */
+button#fab-add {
+  position: fixed; z-index: 5; right: 16px; bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  display: flex; align-items: center; justify-content: center;
+  width: 60px; height: 60px; min-height: 0; margin: 0; padding: 0 0 4px;
+  font-size: 34px; font-weight: 300; line-height: 1; color: #0b2a6f; background: #c7dbff;
+  border: 0; border-radius: 18px; box-shadow: 0 4px 12px rgba(30,58,138,.3); cursor: pointer;
+}
+button#fab-add:hover, button#fab-add:focus-visible { background: #b2ccff; }
+button#fab-add:active { border-radius: 28px; }
+button#fab-add[hidden] { display: none; }
+#screen-home, #screen-editor { padding-bottom: 88px; }

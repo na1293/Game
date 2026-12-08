@@ -71,7 +71,8 @@ const TITLES = {
   home: 'Học từ vựng', 
   flashcard: 'Học qua Flashcard', 
   quiz: 'Bộ câu hỏi', 
-  typing: 'Tự luận' };
+  typing: 'Tự luận',
+  editor: 'Bộ thẻ của tôi' };
 
 // Câu hiển thị khi thẻ không có ghi chú
 const NO_NOTE = 'Thẻ này chưa có ghi chú.';
@@ -109,14 +110,39 @@ function normalize(raw) {
   return out;
 }
 
-// Nạp bộ từ mới, lưu vào trình duyệt, cập nhật trang chủ. Trả về số thẻ
-function setDeck(raw, source) {
-  deck = normalize(raw);
-  try { localStorage.setItem('vocab-deck', JSON.stringify({ deck, source })); }
-  catch (e) { /* bỏ qua nếu storage bị chặn */ }
+// Lưu bộ từ (giữ bản trước để hoàn tác). Trả về false nếu trình duyệt không cho lưu
+function commit(next, source) {
+  const prev = deck;
+  deck = next.map((c, i) => ({ ...c, id: i + 1 })); // id luôn duy nhất
+  let ok = true;
+  try {
+    localStorage.setItem('vocab-deck-prev', JSON.stringify(prev));
+    localStorage.setItem('vocab-deck', JSON.stringify({ deck, source }));
+  } catch (e) { ok = false; }
   refreshHome();
+  document.dispatchEvent(new Event('deckchange'));
+  return ok;
+}
+
+// Nạp bộ từ mới. Trả về số thẻ
+function setDeck(raw, source) {
+  const next = normalize(raw);
+  if (deck.length && !confirm('Thay toàn bộ thẻ hiện có? Có thể Hoàn tác trong "Bộ thẻ của tôi".'))
+    throw new Error('Đã giữ nguyên bộ thẻ cũ.');
+  if (!commit(next, source)) alert('Trình duyệt không cho lưu. Thẻ sẽ mất khi đóng trang.');
   return deck.length;
 }
+
+const readPrev = () => {
+  try { return JSON.parse(localStorage.getItem('vocab-deck-prev')) || []; } catch (e) { return []; }
+};
+// Cổng cho deck-editor.js
+window.VocabDeck = {
+  get: () => deck.map(c => ({ ...c })),
+  save: cards => commit(cards.length ? normalize(cards) : [], 'editor'),
+  hasPrevious: () => readPrev().length > 0,
+  undo: () => commit(readPrev(), 'editor')
+};
 
 // Khôi phục bộ từ đã lưu. Trả về nguồn của bộ từ, hoặc null
 function loadSaved() {
@@ -235,7 +261,7 @@ function showScreen(name) {
 
   if (name !== 'home') {
     const cards = currentCards();
-    const need = name === 'quiz' ? 4 : 1; // số thẻ tối thiểu
+    const need = name === 'quiz' ? 4 : name === 'editor' ? 0 : 1; // số thẻ tối thiểu
     const box = $('#' + name + '-box');
     if (cards.length < need) {
       box.replaceChildren(h('div', { class: 'pomodoro-timer' },
@@ -245,7 +271,7 @@ function showScreen(name) {
           : 'Hãy nạp bộ từ ở trang chủ trước.')));
       return;
     }
-    cleanup = { flashcard: initFlashcard, quiz: initQuiz, typing: initTyping }[name](box, cards) || null;
+    cleanup = { flashcard: initFlashcard, quiz: initQuiz, typing: initTyping, editor: window.initEditor }[name](box, cards) || null;
   }
 }
 

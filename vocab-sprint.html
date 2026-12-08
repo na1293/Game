@@ -9,11 +9,72 @@
 <link rel="stylesheet" href="css/app.css">
 <link rel="stylesheet" href="css/main_app.css">
 <link rel="stylesheet" href="css/pop-up.css">
+<link rel="stylesheet" href="flash-card-app/vocab-edit.css">
+<link rel="stylesheet" href="css/update.css">
 
+<script src="JS/update.js" defer></script>
 <script src="flash-card-app/vocab-sprint.js" defer></script>
 <script src="JS/System_JS/pop-up.js" defer></script>
+<script src="flash-card-app/vocab-edit.js" defer></script>
 </head>
 <body>
+
+<div id="update-banner" class="update-banner" style="display: none;">
+  <div class="update-banner-inner">
+            <div class="update-banner-info">
+            <span class="update-dot"></span>
+            <span id="banner-ver" class="banner-badge">0.1.0</span>
+            <span id="banner-title" class="banner-text">Đã có bản cập nhật mới</span>
+            </div>
+            <div class="update-banner-actions">
+            <button id="btn-open-update-popup" type="button" class="btn-banner-view">Cập nhật</button>
+            <button id="btn-close-banner" type="button" class="btn-banner-close" title="Đóng">&times;</button>
+            </div>
+        </div>
+</div>
+
+<div class="update-overlay" id="update-overlay" style="display: none;">
+    <div class="update-popup">
+        <div class="update-header">
+            <div class="update-title-group">
+                <div>
+                    <h2 id="title-update-popup">Cập nhật mới</h2>
+                    <p id="date-update-popup">26/11/2026</p>
+                </div>
+            </div>
+        <p id="ver-update">v0.1.0</p>
+        </div>
+
+        <div id="ver-content"></div>
+
+        <div class="update-actions">
+        <!-- Nút 1: Hành động chính -->
+        <button id="btn-update-now">Cập nhật</button>
+
+        <!-- Khu vực Tùy chọn mở rộng -->
+        <div class="update-more-wrapper" id="update-more-wrapper">
+            <button id="btn-toggle-more" type="button" class="btn-more-toggle">
+            <span>Tùy chọn mở rộng</span>
+            <svg class="chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+            </button>
+
+            <div class="update-more-menu" id="update-more-menu" style="display: none;">
+            <!-- Nút 2: Nhắc sau 24h -->
+            <button id="btn-remind-later" type="button" class="btn-more-item">
+                Nhắc tôi sau 24 giờ
+            </button>
+            <!-- Nút 3: Bỏ qua vĩnh viễn bản này -->
+            <a href="#" id="btn-skip-forever" class="btn-more-item btn-danger">
+                Bỏ qua bản cập nhật này
+            </a>
+            </div>
+        </div>
+        </div>
+    </div>
+</div>
+
 <div class="container" id="container">
   <header>
     <button id="btn-back" hidden aria-label="Quay lại">←</button>
@@ -26,12 +87,14 @@
     <div class="pomodoro-timer">
       <h2>Bộ từ của bạn</h2>
       <p class="vc-msg" id="deck-info">Chưa có bộ từ nào.</p>
+      <p class="vc-msg" id="backup-banner" hidden></p>
+      <button class="vc-primary vc-full" data-go="editor" style="margin-bottom:8px">Tạo và sửa thẻ</button>
       <input type="url" id="gist-url" placeholder="Dán link Gist bài học" autocomplete="off">
       <div class="vc-row" style="margin-top:8px">
         <button class="vc-primary" id="btn-gist">Tải từ Gist</button>
         <button id="btn-file">Tải lên bài học</button>
       </div>
-      <input type="file" id="file-input" accept=".json,application/json" hidden>
+      <input type="file" id="file-input" accept=".json,.txt,application/json,text/plain" hidden>
       <p class="vc-msg" id="load-msg"></p>
       <select id="filter-type" style="margin-top:8px" aria-label="Lọc theo loại">
         <option value="all">Tất cả loại</option>
@@ -59,6 +122,7 @@
   <section class="vc-screen" id="screen-flashcard" hidden><div id="flashcard-box"></div></section>
   <section class="vc-screen" id="screen-quiz" hidden><div id="quiz-box"></div></section>
   <section class="vc-screen" id="screen-typing" hidden><div id="typing-box"></div></section>
+  <section class="vc-screen" id="screen-editor" hidden><div id="editor-box"></div></section>
 </div>
 
 <dialog id="vc-dlg" class="vc-dialog"><p id="vc-dlg-text"></p><button class="vc-primary" id="vc-dlg-ok">OK</button></dialog>
