@@ -171,3 +171,12 @@
 .vc-fc:active {
   outline: none;
 }
+
+hr.divider-bold {
+  border: none;
+  height: 3px;
+  background-color: #374151; /* Xám đậm nổi bật trên nền trắng */
+  margin: 32px 0;            /* Khoảng cách trên dưới rộng để tách biệt khối */
+  border-radius: 2px;
+}
+
