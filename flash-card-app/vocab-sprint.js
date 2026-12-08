@@ -331,7 +331,7 @@ async function copyText(text, btn) {
   }
   const old = btn.dataset.label || btn.textContent;
   btn.dataset.label = old;
-  btn.textContent = ok ? 'Đã sao chép' : 'Không sao chép được';
+  btn.textContent = ok ? 'Đã sao chép!' : 'Không sao chép được';
   setTimeout(() => btn.textContent = old, 1300);
 }
 

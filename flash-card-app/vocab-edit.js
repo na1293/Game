@@ -1,8 +1,13 @@
 /* Bộ thẻ của tôi: tạo, sửa, nhập JSON, sao lưu, khôi phục */
 (() => {
 'use strict';
-const KEY = 'vocab-backup';
 const FIELDS = ['type', 'front', 'phonetic', 'back', 'example', 'note'];
+
+/* Phát hiện webview (trình duyệt nhúng trong app khác) */
+const UA = navigator.userAgent;
+const WEBVIEW = /Zalo|FBAN|FBAV|FB_IAB|Instagram|Line\/|TikTok|musical_ly|Bytedance|; wv\)/i.test(UA)
+  || (/iPhone|iPad|iPod/.test(UA) && !/Safari/.test(UA));
+const WEBVIEW_MSG = 'Hãy mở trang này bằng trình duyệt ngoài (Chrome hoặc Safari) để có trải nghiệm tốt nhất.';
 
 const PROMPT = `# VAI TRÒ & MỤC TIÊU
 Bạn là trợ lý chuyên tạo dữ liệu Flashcard (từ vựng & ngữ pháp) chuẩn định dạng JSON cho ứng dụng web "Từ Vựng Cấp Tốc", đồng thời là người hướng dẫn sử dụng các tính năng trên hệ sinh thái ứng dụng này.
@@ -39,7 +44,7 @@ Hệ thống gồm 2 trang web liên kết với nhau và chạy trực tiếp t
      2) Tải lên từ file có sẵn trong máy của người dùng.
      3) Người dùng tự tạo trực tiếp trên web.
    - **Cách nhập JSON từ AI:** Nhấn vào nút **Menu** trên trang -> chọn nút **"Nhập JSON từ AI"** (nằm trong menu) -> dán mã JSON và xác nhận.
-   - **Cách thêm thẻ thủ công & Sao lưu:** Nhấn vào **dấu cộng (+)** ở góc dưới màn hình -> chọn mục **"Tạo và sửa thẻ"** (hoặc nút màu xanh **"Thêm thẻ"**). Nhấn **"Lưu và thêm tiếp"** để tạo liên tục, hoặc **"Lưu"** để hoàn tất. Tại mục **"Tạo và sửa thẻ"**, luôn nhắc người dùng bấm nút **"Sao lưu"** để xuất file JSON về máy giữ làm kỷ niệm/dự phòng.
+   - **Cách thêm thẻ thủ công:** Nhấn vào **dấu cộng (+)** ở góc dưới màn hình -> chọn mục **"Tạo và sửa thẻ"** (hoặc nút màu xanh **"Thêm thẻ"**). Nhấn **"Lưu và thêm tiếp"** để tạo liên tục, hoặc **"Lưu"** để hoàn tất.
    - **Lưu ý:** Trang này **KHÔNG** có nút cập nhật phiên bản ứng dụng.
 
 2. **Trang chủ ứng dụng tập trung (\`index.html\`):**
@@ -65,16 +70,8 @@ function h(tag, props = {}, ...kids) {
   return el;
 }
 const btn = (label, onclick, cls = '') => h('button', { type: 'button', class: cls, onclick }, label);
-const sig = c => JSON.stringify(FIELDS.map(f => c[f] || ''));
 
-/* ---- Sao lưu ---- */
-function unsaved() {
-  let old = [];
-  try { old = JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) {}
-  const set = new Set(old);
-  return api().get().filter(c => !set.has(sig(c))).length;
-}
-
+/* ---- Sao lưu: luôn lưu thành file (không dùng chia sẻ) ---- */
 async function backup(button) {
   const cards = api().get();
   if (!cards.length) return;
@@ -88,22 +85,17 @@ async function backup(button) {
         const w = await (await showSaveFilePicker({ suggestedName: name })).createWritable();
         await w.write(file); await w.close(); done = true;
       } catch (e) { if (e.name === 'AbortError') return; }
-    } else if (navigator.canShare?.({ files: [file] })) {
-      try { await navigator.share({ files: [file] }); done = true; }
-      catch (e) { if (e.name === 'AbortError') return; }
     }
     if (!done) {
       const a = h('a', { href: URL.createObjectURL(file), download: name });
       document.body.append(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(a.href), 10000);
     }
-    try { localStorage.setItem(KEY, JSON.stringify(cards.map(sig))); } catch (e) {}
-    refresh();
   } catch (e) { button.textContent = 'Chưa lưu được, thử lại'; }
 }
 
 function save(cards) {
-  if (!api().save(cards)) showPopup('App không lưu dữ liệu. Hãy sao lưu ngay, nếu không thẻ sẽ mất khi đóng trang.');
+  api().save(cards);
   navigator.storage?.persist?.().catch(() => {});
 }
 
@@ -156,6 +148,7 @@ function run(mode, text, out) {
 
 /* ---- Form thêm / sửa ---- */
 function form(index) {
+  if (WEBVIEW) return list();
   const all = api().get(), card = all[index] || { type: 'vocabulary' };
   const inputs = {};
   const field = (name, label) => h('label', {}, label,
@@ -184,7 +177,11 @@ function form(index) {
 
 /* ---- Danh sách ---- */
 function list() {
-  const all = api().get(), n = unsaved();
+  if (WEBVIEW) {
+    box.replaceChildren(h('div', { class: 'pomodoro-timer de' }, h('p', { class: 'vc-msg' }, WEBVIEW_MSG)));
+    return;
+  }
+  const all = api().get();
   const rows = h('div');
   const draw = () => rows.replaceChildren(...all.map((c, i) => [c, i])
     .filter(([c]) => (c.front + ' ' + c.back).toLowerCase().includes(query.toLowerCase()))
@@ -217,16 +214,13 @@ function list() {
     out);
 
   box.replaceChildren(h('div', { class: 'pomodoro-timer de' },
-    h('p', {}, all.length ? `${all.length} thẻ, ${n ? n + ' thẻ chưa sao lưu' : 'đã sao lưu'}.` : 'Chưa có thẻ. Tạo mới, nhập JSON hoặc khôi phục.'),
-    h('p', { class: 'de-small' }, 'Dữ liệu có thể mất. Xin hãy sao lưu.'),
-    /Zalo|FBAN|FBAV|Instagram/i.test(navigator.userAgent) && h('p', { class: 'vc-msg vc-err' }, 'Bạn đang mở trong ứng dụng khác. Hãy mở bằng Chrome hoặc Safari để không lạc mất thẻ.'),
+    h('p', {}, all.length ? `${all.length} thẻ.` : 'Chưa có thẻ. Tạo mới, nhập JSON hoặc khôi phục.'),
     h('div', { class: 'de-row' },
       btn('Thêm thẻ', () => form(), 'vc-primary'),
       all.length > 0 && btn('Sao lưu', e => backup(e.currentTarget)),
       btn('Khôi phục', () => file.click())),
     all.length > 0 && btn('Xóa tất cả', () => {
-      const warn = n ? ` Còn ${n} thẻ chưa sao lưu.` : '';
-      if (confirm(`CẢNH BÁO: Xóa toàn bộ ${all.length} thẻ?${warn} Không hoàn tác được.`)) { query = ''; save([]); list(); }
+      if (confirm(`CẢNH BÁO: Xóa toàn bộ ${all.length} thẻ? Không hoàn tác được.`)) { query = ''; save([]); list(); }
     }, 'de-clear'),
     file, importBox,
     all.length > 0 && h('input', { type: 'search', placeholder: 'Tìm thẻ', 'aria-label': 'Tìm thẻ', value: query,
@@ -235,18 +229,64 @@ function list() {
   draw();
 }
 
-/* ---- Trang chủ: nhắc sao lưu ---- */
+/* ---- Trang chủ ---- */
 const banner = document.getElementById('backup-banner');
+if (banner) { banner.hidden = true; banner.remove(); } // bỏ banner nhắc sao lưu
+
 function refresh() {
-  const n = unsaved();
-  banner.hidden = !n;
-  banner.replaceChildren(`${n} thẻ chưa sao lưu `, btn('Lưu ngay', e => backup(e.currentTarget)));
   if (box && box.querySelector('.de-card') && !document.getElementById('screen-editor').hidden) list();
 }
 
-/* ---- Nút + nổi ở góc (trang chủ và danh sách thẻ) ---- */
 const home = document.getElementById('screen-home');
 const editor = document.getElementById('screen-editor');
+
+/* Webview: ẩn nút tạo thẻ, chỉ nhắc mở bằng trình duyệt ngoài */
+if (WEBVIEW) {
+  const goEditor = home.querySelector('[data-go="editor"]');
+  if (goEditor) goEditor.style.display = 'none';
+  const info = document.getElementById('deck-info');
+  if (info) info.after(h('p', { class: 'vc-msg' }, WEBVIEW_MSG));
+}
+
+/* ---- Link Gist: nút sao chép + làm sạch URL bị dính chồng ---- */
+const gistInput = document.getElementById('gist-url');
+const gistBtn = document.getElementById('btn-gist');
+
+// "https://a.com/x.html#https://gist.github.com/..." -> chỉ lấy link Gist
+function cleanUrl(v) {
+  const parts = String(v || '').trim().split(/(?=https?:\/\/)/)
+    .map(s => s.replace(/#+$/, '').trim()).filter(Boolean);
+  const gists = parts.filter(p => /gist\.github\.com/i.test(p));
+  return gists.length ? gists[gists.length - 1] : (parts[parts.length - 1] || String(v || '').trim());
+}
+const NO_LINK = () => showPopup('Chưa có liên kết', 'Bạn thử dán liên kết GIST vào nhé', 'Đã hiểu');
+if (gistInput) {
+  const fix = () => { const c = cleanUrl(gistInput.value); if (c !== gistInput.value) gistInput.value = c; };
+  gistInput.addEventListener('input', fix);
+  gistInput.addEventListener('change', fix);
+  // Chạy trước handler tải Gist: làm sạch URL, nếu trống thì báo bằng popup
+  gistBtn?.addEventListener('click', e => {
+    fix();
+    if (!gistInput.value.trim()) { e.stopImmediatePropagation(); NO_LINK(); }
+  }, true);
+}
+if (gistBtn && gistInput) {
+  const LABEL = 'Sao chép link Gist';
+  const copyBtn = btn(LABEL, async e => {
+    const b = e.currentTarget;
+    const url = cleanUrl(gistInput.value);
+    if (!url) return NO_LINK();
+    gistInput.value = url;
+    try { await navigator.clipboard.writeText(url); b.textContent = 'Đã sao chép'; }
+    catch (x) { gistInput.select(); b.textContent = 'Hãy copy từ ô link'; }
+    setTimeout(() => { b.textContent = LABEL; }, 2000);
+  });
+  copyBtn.classList.add('vc-full');
+  copyBtn.style.marginTop = '8px';
+  (gistBtn.parentElement || gistBtn).after(copyBtn);
+}
+
+/* ---- Nút + nổi ở góc (trang chủ và danh sách thẻ) ---- */
 const ADD = ['Tạo thủ công', 'Nhập từ file', 'Nhập từ AI'];
 function addBy(choice) {
   if (choice === ADD[0]) form();
@@ -266,7 +306,7 @@ fab.id = 'fab-add';
 fab.setAttribute('aria-label', 'Thêm thẻ');
 document.body.append(fab);
 const toggleFab = () => {
-  fab.hidden = !(!home.hidden || (!editor.hidden && !editor.querySelector('h2'))); // ẩn khi đang nhập form
+  fab.hidden = WEBVIEW || !(!home.hidden || (!editor.hidden && !editor.querySelector('h2'))); // ẩn trong webview và khi đang nhập form
 };
 const watch = new MutationObserver(toggleFab);
 document.querySelectorAll('.vc-screen').forEach(el => watch.observe(el, { attributes: true, attributeFilter: ['hidden'] }));
