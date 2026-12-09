@@ -180,3 +180,31 @@ hr.divider-bold {
   border-radius: 2px;
 }
 
+
+/* ===== Chống tràn chữ khi dữ liệu dài ===== */
+#container .vc-screen, #container .vc-screen button { overflow-wrap: anywhere; }
+.vc-opts { grid-template-columns: minmax(0, 1fr); }
+
+/* Flashcard tự cao thêm theo mặt dài hơn, thay vì cố định chiều cao */
+.vc-fc { height: auto; min-height: clamp(240px, 46vh, 340px); }
+.vc-fc-in { display: grid; grid-template-columns: minmax(0, 1fr); height: auto; min-height: inherit; }
+.vc-face { position: relative; grid-area: 1 / 1; min-width: 0; }
+.vc-face:not(.vc-back) { padding-top: 56px; } /* chừa chỗ cho nút loa */
+.vc-face > * { max-width: 100%; }
+
+/* ===== Bảng kết quả dính đáy (Quiz, Ghép từ) ===== */
+.vc-fb:has(.vc-sheet) { animation: none; } /* transform làm lệch position: fixed */
+#container .vc-screen:has(.vc-sheet) { padding-bottom: 46vh; } /* cuộn qua được bảng */
+.vc-sheet {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; box-sizing: border-box; max-width: 520px; margin: 0 auto;
+  padding: 16px 16px calc(16px + env(safe-area-inset-bottom, 0px)); border-radius: 20px 20px 0 0;
+  box-shadow: 0 -4px 18px rgba(15, 23, 42, .15); line-height: 1.5; overflow-wrap: anywhere;
+}
+.vc-sheet-body { max-height: 28vh; overflow-y: auto; margin-bottom: 12px; }
+.vc-sheet-body > strong { display: block; font-size: 1.15rem; }
+.vc-sheet-ok { background: #dcfce7; color: #166534; }
+.vc-sheet-bad { background: #fee2e2; color: #991b1b; }
+.vc-sheet .vc-note { color: inherit; }
+#container .vc-screen .vc-sheet > button.vc-primary { width: 100%; }
+#container .vc-screen .vc-sheet-ok > button.vc-primary { background: var(--vc-ok); border-color: var(--vc-ok); }
+#container .vc-screen .vc-sheet-bad > button.vc-primary { background: var(--vc-bad); border-color: var(--vc-bad); }

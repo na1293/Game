@@ -485,15 +485,18 @@ function initQuiz(box, cards) {
     }
 
     // Hiện đáp án đúng và nút sang câu tiếp
-    function reveal(text) {
+    function reveal(text, ok = false) {
       revealed = true;
       [...btns, b5050, bHint, bDunno].forEach(b => b.disabled = true);
       btns.forEach(b => { if (b.textContent === c.back) b.classList.add('vc-right'); });
-      fb.replaceChildren(
-        h('div', {}, text),
-        c.example && h('div', { class: 'vc-ex' }, c.example),
-        h('button', { class: 'vc-primary', style: 'width:100%;margin-top:12px', onclick: () => { i++; i < qs.length ? draw() : finish(); } },
-          i === qs.length - 1 ? 'Xem kết quả' : 'Câu tiếp'));
+      // Bảng kết quả dính đáy màn hình, gồm lời nhắn và nút sang câu
+      fb.replaceChildren(h('div', { class: 'vc-sheet ' + (ok ? 'vc-sheet-ok' : 'vc-sheet-bad') },
+        h('div', { class: 'vc-sheet-body', role: 'status' },
+          h('strong', {}, text),
+          !ok && h('div', {}, 'Đáp án: ' + c.back),
+          c.example && h('div', { class: 'vc-ex' }, c.example)),
+        h('button', { class: 'vc-primary', onclick: () => { i++; i < qs.length ? draw() : finish(); } },
+          i === qs.length - 1 ? 'Xem kết quả' : 'Câu tiếp theo')));
     }
 
     // Xử lý khi chọn đáp án. showPopup không định nghĩa trong file này
@@ -503,8 +506,8 @@ function initQuiz(box, cards) {
       if (locked) return;
       locked = true;
       if (o === c.back) {
-        if (tries === 0) { score++; reveal('Chính xác!'); }
-        else { wrong.push(c); reveal('Đúng rồi, nhưng vì đã thử lại nên không được tính điểm.'); }
+        if (tries === 0) { score++; reveal('Chính xác!', true); }
+        else { wrong.push(c); reveal('Đúng rồi, nhưng vì đã thử lại nên không được tính điểm.', true); }
         return;
       }
       tries++;
@@ -513,7 +516,7 @@ function initQuiz(box, cards) {
       if (tries >= MAX_TRIES) {
         await showPopup('Sai rồi! Bạn đã hết lượt thử lại.');
         wrong.push(c);
-        reveal('Đáp án đúng đã được đánh dấu.');
+        reveal('Chưa đúng.');
       } else {
         await showPopup(`Chưa đúng! Bạn còn ${MAX_TRIES - tries} lần thử lại.`);
         locked = false;
