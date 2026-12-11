@@ -1,0 +1,1030 @@
+{
+  "title": "Đề cương Anh",
+  "description": "Bài kiểm tra cấu trúc V-ing / to V theo đề cương (gồm đoạn văn đọc hiểu và câu hỏi riêng lẻ, mỗi câu 4 đáp án).",
+  "timeLimitSec": 3600,
+  "standaloneQuestions": [
+    {
+      "id": "sq-1",
+      "topic": "Ngữ pháp",
+      "question": "be likely đi với...",
+      "options": [
+        "to V",
+        "V-ing",
+        "V (bare)",
+        "being + V3/ed"
+      ],
+      "answerIndex": 0,
+      "hint": "Học thuộc từ đi má",
+      "explanation": "Cấu trúc chuẩn trong đề cương là 'be likely + to V' (có khả năng làm gì)."
+    },
+    {
+      "id": "sq-2",
+      "topic": "Ngữ pháp",
+      "question": "deny đi với...",
+      "options": [
+        "V-ing",
+        "to V",
+        "to + V (bare)",
+        "ought to + V"
+      ],
+      "answerIndex": 0,
+      "hint": "Phủ nhận đã làm gì thì thường đi với V-ing.",
+      "explanation": "Cấu trúc chuẩn là 'deny + V-ing' (phủ nhận đã làm gì)."
+    },
+    {
+      "id": "sq-3",
+      "topic": "Ngữ pháp",
+      "question": "would you mind đi với...",
+      "options": [
+        "V-ing",
+        "to V",
+        "V (bare)",
+        "having + V3/ed"
+      ],
+      "answerIndex": 0,
+      "hint": "Câu hỏi lịch sự nhờ vả quen thuộc.",
+      "explanation": "Cấu trúc chuẩn là 'would you mind + V-ing' (bạn có phiền làm gì không)."
+    },
+    {
+      "id": "sq-4",
+      "topic": "Ngữ pháp",
+      "question": "make + sb đi với...",
+      "options": [
+        "V (bare)",
+        "to V",
+        "V-ing",
+        "to + V-ing"
+      ],
+      "answerIndex": 0,
+      "hint": "Bắt / khiến ai làm gì — không có 'to' nhé.",
+      "explanation": "Cấu trúc chuẩn là 'make + sb + V (bare)' (bắt / khiến ai làm gì)."
+    },
+    {
+      "id": "sq-5",
+      "topic": "Ngữ pháp",
+      "question": "would rather đi với...",
+      "options": [
+        "V (bare)",
+        "to V",
+        "V-ing",
+        "being + V3/ed"
+      ],
+      "answerIndex": 0,
+      "hint": "Thà làm gì hơn — động từ nguyên mẫu không 'to'.",
+      "explanation": "Cấu trúc chuẩn là 'would rather + V (bare)' (thà làm gì hơn)."
+    },
+    {
+      "id": "sq-6",
+      "topic": "Ngữ pháp",
+      "question": "keep + sb + from đi với...",
+      "options": [
+        "V-ing",
+        "to V",
+        "V (bare)",
+        "to + V (bare)"
+      ],
+      "answerIndex": 0,
+      "hint": "Ngăn cản ai làm gì — sau 'from' là V-ing.",
+      "explanation": "Cấu trúc chuẩn là 'keep + sb from + V-ing' (ngăn cản ai làm gì)."
+    },
+    {
+      "id": "sq-7",
+      "topic": "Ngữ pháp",
+      "question": "prevent + sb + from đi với...",
+      "options": [
+        "V-ing",
+        "to V",
+        "V (bare)",
+        "to + V-ing"
+      ],
+      "answerIndex": 0,
+      "hint": "Giống 'keep + sb from ...' á.",
+      "explanation": "Cấu trúc chuẩn là 'prevent + sb from + V-ing' (ngăn cản ai làm gì)."
+    },
+    {
+      "id": "sq-8",
+      "topic": "Ngữ pháp",
+      "question": "get + sb đi với...",
+      "options": [
+        "to V",
+        "V (bare)",
+        "V-ing",
+        "being + V3/ed"
+      ],
+      "answerIndex": 0,
+      "hint": "Khác 'make + sb' ở chỗ có 'to' trước động từ.",
+      "explanation": "Cấu trúc chuẩn là 'get + sb + to V' (nhờ / thuyết phục ai làm gì)."
+    },
+    {
+      "id": "sq-9",
+      "topic": "Ngữ pháp",
+      "question": "advise + sb đi với...",
+      "options": [
+        "to V",
+        "V-ing",
+        "V (bare)",
+        "having + V3/ed"
+      ],
+      "answerIndex": 0,
+      "hint": "Khuyên ai làm gì.",
+      "explanation": "Cấu trúc chuẩn là 'advise + sb + to V' (khuyên ai làm gì)."
+    },
+    {
+      "id": "sq-10",
+      "topic": "Ngữ pháp",
+      "question": "encourage + sb đi với...",
+      "options": [
+        "to V",
+        "V-ing",
+        "V (bare)",
+        "to + V-ing"
+      ],
+      "answerIndex": 0,
+      "hint": "Khuyến khích, động viên ai làm gì.",
+      "explanation": "Cấu trúc chuẩn là 'encourage + sb + to V' (khuyến khích, động viên ai làm gì)."
+    },
+    {
+      "id": "sq-11",
+      "topic": "Ngữ pháp",
+      "question": "help + sb đi với...",
+      "options": [
+        "(to) V",
+        "chỉ V-ing",
+        "chỉ being + V3/ed",
+        "chỉ having + V3/ed"
+      ],
+      "answerIndex": 0,
+      "hint": "Có thể dùng 'to V' hoặc nguyên mẫu không 'to'.",
+      "explanation": "Cấu trúc chuẩn là 'help + sb + (to) V' (giúp ai làm gì)."
+    },
+    {
+      "id": "sq-12",
+      "topic": "Ngữ pháp",
+      "question": "can't help đi với...",
+      "options": [
+        "V-ing",
+        "to V",
+        "V (bare)",
+        "to + V (bare)"
+      ],
+      "answerIndex": 0,
+      "hint": "Không thể nhịn được làm gì.",
+      "explanation": "Cấu trúc chuẩn là 'can't help + V-ing' (không thể nhịn được làm gì)."
+    },
+    {
+      "id": "sq-13",
+      "topic": "Ngữ pháp",
+      "question": "be worth đi với...",
+      "options": [
+        "V-ing",
+        "to V",
+        "V (bare)",
+        "to + V-ing"
+      ],
+      "answerIndex": 0,
+      "hint": "Đáng làm gì — không có 'to' trước động từ.",
+      "explanation": "Cấu trúc chuẩn là 'be worth + V-ing' (đáng làm gì)."
+    },
+    {
+      "id": "sq-14",
+      "topic": "Ngữ pháp",
+      "question": "it's no use đi với...",
+      "options": [
+        "V-ing",
+        "to V",
+        "V (bare)",
+        "to + V-ing"
+      ],
+      "answerIndex": 0,
+      "hint": "Thật vô ích khi làm gì.",
+      "explanation": "Cấu trúc chuẩn là 'it's no use + V-ing' (thật vô ích khi làm gì)."
+    },
+    {
+      "id": "sq-15",
+      "topic": "Ngữ pháp",
+      "question": "regret + having + V3/ed mang ý nghĩa gì?",
+      "options": [
+        "Hối tiếc vì đã làm gì trong quá khứ",
+        "Lấy làm tiếc phải thông báo điều gì",
+        "Có khả năng làm gì trong tương lai",
+        "Khăng khăng đòi ai làm gì"
+      ],
+      "answerIndex": 0,
+      "hint": "'Having + V3/ed' nhấn mạnh hành động đã xảy ra trước đó.",
+      "explanation": "Cấu trúc 'regret + having + V3/ed' diễn tả sự hối tiếc vì việc đã làm trong quá khứ."
+    },
+    {
+      "id": "sq-16",
+      "topic": "Ngữ pháp",
+      "question": "insist on + being + V3/ed là dạng gì?",
+      "options": [
+        "Khăng khăng được làm gì (bị động)",
+        "Khăng khăng làm gì (chủ động)",
+        "Khăng khăng việc ai đó làm gì",
+        "Có khả năng làm gì"
+      ],
+      "answerIndex": 0,
+      "hint": "Có 'being + V3/ed' là dấu hiệu của thể bị động.",
+      "explanation": "Cấu trúc 'insist on + being + V3/ed' dùng khi nhấn mạnh ý bị động (được làm gì)."
+    },
+
+    {
+    "id": "sq-17",
+    "topic": "Ngữ pháp",
+    "question": "memories of đi với...",
+    "options": [
+      "V-ing",
+      "to V",
+      "V (bare)",
+      "to + V (bare)"
+    ],
+    "answerIndex": 0,
+    "hint": "Sau giới từ 'of' thì dùng dạng gì?",
+    "explanation": "Cấu trúc chuẩn là 'memories of + V-ing' (những kỷ niệm về việc làm gì)."
+  },
+  {
+    "id": "sq-18",
+    "topic": "Ngữ pháp",
+    "question": "be afraid of đi với...",
+    "options": [
+      "V-ing",
+      "to V",
+      "V (bare)",
+      "having + V3/ed"
+    ],
+    "answerIndex": 0,
+    "hint": "Có giới từ 'of' ở cuối cụm.",
+    "explanation": "Cấu trúc chuẩn là 'be afraid of + V-ing' (sợ làm gì)."
+  },
+  {
+    "id": "sq-19",
+    "topic": "Ngữ pháp",
+    "question": "promise đi với...",
+    "options": [
+      "to V",
+      "V-ing",
+      "V (bare)",
+      "being + V3/ed"
+    ],
+    "answerIndex": 0,
+    "hint": "Hứa làm gì thì đi với 'to V'.",
+    "explanation": "Cấu trúc chuẩn là 'promise + to V' (hứa làm gì)."
+  },
+  {
+    "id": "sq-20",
+    "topic": "Ngữ pháp",
+    "question": "have problems (in) đi với...",
+    "options": [
+      "V-ing",
+      "to V",
+      "V (bare)",
+      "to + V-ing"
+    ],
+    "answerIndex": 0,
+    "hint": "Gặp rắc rối / khó khăn khi làm gì.",
+    "explanation": "Cấu trúc chuẩn là 'have problems (in) + V-ing' (gặp rắc rối / khó khăn khi làm gì)."
+  },
+  {
+    "id": "sq-21",
+    "topic": "Ngữ pháp",
+    "question": "give up đi với...",
+    "options": [
+      "V-ing",
+      "to V",
+      "V (bare)",
+      "having + V3/ed"
+    ],
+    "answerIndex": 0,
+    "hint": "Từ bỏ, bỏ (thói quen) làm gì.",
+    "explanation": "Cấu trúc chuẩn là 'give up + V-ing' (từ bỏ, bỏ thói quen làm gì)."
+  },
+  {
+    "id": "sq-22",
+    "topic": "Ngữ pháp",
+    "question": "insist on + sb đi với...",
+    "options": [
+      "V-ing",
+      "to V",
+      "V (bare)",
+      "to + V (bare)"
+    ],
+    "answerIndex": 0,
+    "hint": "Khăng khăng đòi ai làm gì.",
+    "explanation": "Cấu trúc chuẩn là 'insist on + sb + V-ing' (khăng khăng đòi ai làm gì)."
+  },
+  {
+    "id": "sq-23",
+    "topic": "Ngữ pháp",
+    "question": "expect đi với...",
+    "options": [
+      "to V",
+      "V-ing",
+      "V (bare)",
+      "being + V3/ed"
+    ],
+    "answerIndex": 0,
+    "hint": "Mong đợi, kỳ vọng làm gì.",
+    "explanation": "Cấu trúc chuẩn là 'expect + to V' (mong đợi, kỳ vọng làm gì)."
+  },
+  {
+    "id": "sq-24",
+    "topic": "Ngữ pháp",
+    "question": "pretend đi với...",
+    "options": [
+      "to V",
+      "V-ing",
+      "V (bare)",
+      "to + V-ing"
+    ],
+    "answerIndex": 0,
+    "hint": "Giả vờ làm gì.",
+    "explanation": "Cấu trúc chuẩn là 'pretend + to V' (giả vờ làm gì)."
+  },
+  {
+    "id": "sq-25",
+    "topic": "Ngữ pháp",
+    "question": "like đi với...",
+    "options": [
+      "to V / V-ing",
+      "chỉ V (bare)",
+      "chỉ being + V3/ed",
+      "chỉ having + V3/ed"
+    ],
+    "answerIndex": 0,
+    "hint": "Thích làm gì — dùng được cả hai dạng.",
+    "explanation": "Cấu trúc chuẩn là 'like + to V / V-ing' (thích làm gì)."
+  },
+  {
+    "id": "sq-26",
+    "topic": "Ngữ pháp",
+    "question": "learn đi với...",
+    "options": [
+      "to V",
+      "V-ing",
+      "V (bare)",
+      "being + V3/ed"
+    ],
+    "answerIndex": 0,
+    "hint": "Học cách làm gì.",
+    "explanation": "Cấu trúc chuẩn là 'learn + to V' (học cách làm gì)."
+  },
+  {
+    "id": "sq-27",
+    "topic": "Ngữ pháp",
+    "question": "don't mind đi với...",
+    "options": [
+      "V-ing",
+      "to V",
+      "V (bare)",
+      "to + V-ing"
+    ],
+    "answerIndex": 0,
+    "hint": "Không ngại, không phiền làm gì.",
+    "explanation": "Cấu trúc chuẩn là 'don't mind + V-ing' (không ngại, không phiền làm gì)."
+  },
+  {
+    "id": "sq-28",
+    "topic": "Ngữ pháp",
+    "question": "refuse đi với...",
+    "options": [
+      "to V",
+      "V-ing",
+      "V (bare)",
+      "having + V3/ed"
+    ],
+    "answerIndex": 0,
+    "hint": "Từ chối làm gì.",
+    "explanation": "Cấu trúc chuẩn là 'refuse + to V' (từ chối làm gì)."
+  },
+  {
+    "id": "sq-29",
+    "topic": "Ngữ pháp",
+    "question": "enjoy đi với...",
+    "options": [
+      "V-ing",
+      "to V",
+      "V (bare)",
+      "to + V (bare)"
+    ],
+    "answerIndex": 0,
+    "hint": "Thích thú làm gì.",
+    "explanation": "Cấu trúc chuẩn là 'enjoy + V-ing' (thích thú làm gì)."
+  },
+  {
+    "id": "sq-30",
+    "topic": "Ngữ pháp",
+    "question": "spend (time/money) đi với...",
+    "options": [
+      "V-ing",
+      "to V",
+      "V (bare)",
+      "being + V3/ed"
+    ],
+    "answerIndex": 0,
+    "hint": "Dành (thời gian/tiền bạc) làm gì.",
+    "explanation": "Cấu trúc chuẩn là 'spend (time/money) + V-ing' (dành thời gian/tiền bạc làm gì)."
+  },
+  {
+    "id": "sq-31",
+    "topic": "Ngữ pháp",
+    "question": "offer đi với...",
+    "options": [
+      "to V",
+      "V-ing",
+      "V (bare)",
+      "to + V-ing"
+    ],
+    "answerIndex": 0,
+    "hint": "Đề nghị, tự nguyện làm gì.",
+    "explanation": "Cấu trúc chuẩn là 'offer + to V' (đề nghị, tự nguyện làm gì)."
+  },
+  {
+    "id": "sq-32",
+    "topic": "Ngữ pháp",
+    "question": "finish đi với...",
+    "options": [
+      "V-ing",
+      "to V",
+      "V (bare)",
+      "having + V3/ed"
+    ],
+    "answerIndex": 0,
+    "hint": "Hoàn thành làm gì.",
+    "explanation": "Cấu trúc chuẩn là 'finish + V-ing' (hoàn thành làm gì)."
+  },
+  {
+    "id": "sq-33",
+    "topic": "Ngữ pháp",
+    "question": "remember + V-ing khác remember + to V ở điểm nào?",
+    "options": [
+      "remember + V-ing là nhớ đã làm gì (sự việc đã xảy ra)",
+      "remember + V-ing là nhớ phải làm gì (chưa làm)",
+      "Cả hai đều chỉ việc chưa làm",
+      "Cả hai đều chỉ động từ nguyên mẫu"
+    ],
+    "answerIndex": 0,
+    "hint": "V-ing gắn với hành động đã trải qua.",
+    "explanation": "'Remember + V-ing' nghĩa là nhớ đã làm gì (sự việc đã xảy ra), còn 'remember + to V' là nhớ phải làm gì (chưa làm)."
+  },
+  {
+    "id": "sq-34",
+    "topic": "Ngữ pháp",
+    "question": "regret + to V mang ý nghĩa gì?",
+    "options": [
+      "Lấy làm tiếc phải làm gì / thông báo điều gì",
+      "Hối tiếc vì đã làm gì trong quá khứ",
+      "Khăng khăng đòi ai làm gì",
+      "Chán ngấy việc làm gì"
+    ],
+    "answerIndex": 0,
+    "hint": "Thường dùng khi báo tin không vui.",
+    "explanation": "Cấu trúc chuẩn là 'regret + to V' (lấy làm tiếc phải làm gì / thông báo điều gì)."
+  },
+  {
+    "id": "sq-35",
+    "topic": "Ngữ pháp",
+    "question": "be bad at đi với...",
+    "options": [
+      "V-ing",
+      "to V",
+      "V (bare)",
+      "to + V (bare)"
+    ],
+    "answerIndex": 0,
+    "hint": "Kém, dở làm gì — sau giới từ 'at'.",
+    "explanation": "Cấu trúc chuẩn là 'be bad at + V-ing' (kém, dở làm gì)."
+  },
+  {
+    "id": "sq-36",
+    "topic": "Ngữ pháp",
+    "question": "be incapable of đi với...",
+    "options": [
+      "V-ing",
+      "to V",
+      "V (bare)",
+      "having + V3/ed"
+    ],
+    "answerIndex": 0,
+    "hint": "Không có khả năng làm gì — sau 'of'.",
+    "explanation": "Cấu trúc chuẩn là 'be incapable of + V-ing' (không có khả năng làm gì)."
+  },
+  {
+    "id": "sq-37",
+    "topic": "Ngữ pháp",
+    "question": "ought đi với...",
+    "options": [
+      "to V",
+      "V-ing",
+      "V (bare)",
+      "being + V3/ed"
+    ],
+    "answerIndex": 0,
+    "hint": "Nên làm gì — nhớ có 'to'.",
+    "explanation": "Cấu trúc chuẩn là 'ought + to V' (nên làm gì)."
+  },
+  {
+    "id": "sq-38",
+    "topic": "Ngữ pháp",
+    "question": "be used to / get used to đi với...",
+    "options": [
+      "V-ing",
+      "to V",
+      "V (bare)",
+      "having + V3/ed"
+    ],
+    "answerIndex": 0,
+    "hint": "Quen với việc làm gì.",
+    "explanation": "Cấu trúc chuẩn là 'be used to + V-ing / get used to + V-ing' (quen với việc làm gì)."
+  },
+  {
+    "id": "sq-39",
+    "topic": "Ngữ pháp",
+    "question": "fancy đi với...",
+    "options": [
+      "V-ing",
+      "to V",
+      "V (bare)",
+      "to + V-ing"
+    ],
+    "answerIndex": 0,
+    "hint": "Thích, muốn làm gì.",
+    "explanation": "Cấu trúc chuẩn là 'fancy + V-ing' (thích, muốn làm gì)."
+  },
+  {
+    "id": "sq-40",
+    "topic": "Ngữ pháp",
+    "question": "stop đi với V-ing có nghĩa là gì?",
+    "options": [
+      "Dừng hẳn việc làm gì",
+      "Dừng lại để làm việc khác",
+      "Hứa sẽ làm gì",
+      "Trì hoãn việc làm gì"
+    ],
+    "answerIndex": 0,
+    "hint": "Ngừng hẳn hành động đang diễn ra.",
+    "explanation": "Cấu trúc chuẩn là 'stop + V-ing' (dừng hẳn việc làm gì)."
+  },
+  {
+    "id": "sq-41",
+    "topic": "Ngữ pháp",
+    "question": "resist đi với...",
+    "options": [
+      "V-ing",
+      "to V",
+      "V (bare)",
+      "to + V (bare)"
+    ],
+    "answerIndex": 0,
+    "hint": "Cưỡng lại, nhịn làm gì.",
+    "explanation": "Cấu trúc chuẩn là 'resist + V-ing' (cưỡng lại, nhịn làm gì)."
+  },
+  {
+    "id": "sq-42",
+    "topic": "Ngữ pháp",
+    "question": "be expected đi với...",
+    "options": [
+      "to V",
+      "V-ing",
+      "V (bare)",
+      "having + V3/ed"
+    ],
+    "answerIndex": 0,
+    "hint": "Được kỳ vọng / mong đợi sẽ làm gì.",
+    "explanation": "Cấu trúc chuẩn là 'be expected + to V' (được kỳ vọng / mong đợi sẽ làm gì)."
+  },
+  {
+    "id": "sq-43",
+    "topic": "Ngữ pháp",
+    "question": "waste (time/money) đi với...",
+    "options": [
+      "V-ing",
+      "to V",
+      "V (bare)",
+      "being + V3/ed"
+    ],
+    "answerIndex": 0,
+    "hint": "Lãng phí (thời gian/tiền bạc) làm gì.",
+    "explanation": "Cấu trúc chuẩn là 'waste (time/money) + V-ing' (lãng phí thời gian/tiền bạc làm gì)."
+  },
+  {
+    "id": "sq-44",
+    "topic": "Ngữ pháp",
+    "question": "go + to V dùng để chỉ gì?",
+    "options": [
+      "Đi đâu để làm gì (chỉ mục đích)",
+      "Phủ nhận đã làm gì",
+      "Chán ngấy việc làm gì",
+      "Cưỡng lại việc làm gì"
+    ],
+    "answerIndex": 0,
+    "hint": "Trả lời cho ý 'đi để làm gì'.",
+    "explanation": "Cấu trúc chuẩn là 'go + to V (chỉ mục đích)' (đi đâu để làm gì)."
+  },
+  {
+    "id": "sq-45",
+    "topic": "Ngữ pháp",
+    "question": "try + V-ing và try + to V khác nhau thế nào?",
+    "options": [
+      "try + V-ing là thử làm gì (để xem kết quả); try + to V là cố gắng làm gì",
+      "try + V-ing là cố gắng làm gì; try + to V là thử làm gì",
+      "Cả hai đều chỉ việc đã xảy ra trong quá khứ",
+      "Cả hai đều mang nghĩa hoàn toàn giống nhau"
+    ],
+    "answerIndex": 0,
+    "hint": "Một bên là 'thử nghiệm', một bên là 'nỗ lực'.",
+    "explanation": "Theo đề cương, 'try + V-ing' là thử làm gì (để xem kết quả) và 'try + to V' là cố gắng làm gì."
+  },
+  {
+    "id": "sq-46",
+    "topic": "Ngữ pháp",
+    "question": "insist on + sb's/possessive đi với...",
+    "options": [
+      "V-ing",
+      "to V",
+      "V (bare)",
+      "to + V-ing"
+    ],
+    "answerIndex": 0,
+    "hint": "Khăng khăng việc ai đó làm gì.",
+    "explanation": "Cấu trúc chuẩn là 'insist on + sb's/possessive + V-ing' (khăng khăng việc ai đó làm gì)."
+  },
+  {
+    "id": "sq-47",
+    "topic": "Ngữ pháp",
+    "question": "hope đi với dạng nào theo đề cương?",
+    "options": [
+      "to V / hope + to be + V3/ed",
+      "chỉ V-ing",
+      "chỉ V (bare)",
+      "chỉ having + V3/ed"
+    ],
+    "answerIndex": 0,
+    "hint": "Hy vọng làm gì / hy vọng được làm gì (bị động).",
+    "explanation": "Cấu trúc chuẩn là 'hope + to V / hope + to be + V3/ed' (hy vọng làm gì / hy vọng được làm gì)."
+  },
+  {
+    "id": "sq-48",
+    "topic": "Ngữ pháp",
+    "question": "be supposed đi với dạng nào theo đề cương?",
+    "options": [
+      "to V / to be + V-ing",
+      "chỉ V (bare)",
+      "chỉ having + V3/ed",
+      "chỉ being + V3/ed"
+    ],
+    "answerIndex": 0,
+    "hint": "Được cho là, dự kiến làm gì / đang làm gì.",
+    "explanation": "Cấu trúc chuẩn là 'be supposed + to V / to be + V-ing'."
+  },
+  {
+    "id": "sq-49",
+    "topic": "Ngữ pháp",
+    "question": "avoid đi với...",
+    "options": [
+      "V-ing",
+      "to V",
+      "V (bare)",
+      "to + V (bare)"
+    ],
+    "answerIndex": 0,
+    "hint": "Tránh làm gì.",
+    "explanation": "Cấu trúc chuẩn là 'avoid + V-ing' (tránh làm gì)."
+  },
+  {
+    "id": "sq-50",
+    "topic": "Ngữ pháp",
+    "question": "be skillful at đi với...",
+    "options": [
+      "V-ing",
+      "to V",
+      "V (bare)",
+      "having + V3/ed"
+    ],
+    "answerIndex": 0,
+    "hint": "Khéo léo, giỏi làm gì.",
+    "explanation": "Cấu trúc chuẩn là 'be skillful at + V-ing' (khéo léo, giỏi làm gì)."
+  },
+  {
+    "id": "sq-51",
+    "topic": "Ngữ pháp",
+    "question": "be against + sb/sth đi với...",
+    "options": [
+      "V-ing",
+      "to V",
+      "V (bare)",
+      "to + V-ing"
+    ],
+    "answerIndex": 0,
+    "hint": "Phản đối việc ai/cái gì làm gì.",
+    "explanation": "Cấu trúc chuẩn là 'be against + sb/sth + V-ing' (phản đối việc ai/cái gì làm gì)."
+  },
+  {
+    "id": "sq-52",
+    "topic": "Ngữ pháp",
+    "question": "be responsible for đi với...",
+    "options": [
+      "V-ing",
+      "to V",
+      "V (bare)",
+      "being + V3/ed"
+    ],
+    "answerIndex": 0,
+    "hint": "Chịu trách nhiệm làm gì.",
+    "explanation": "Cấu trúc chuẩn là 'be responsible for + V-ing' (chịu trách nhiệm làm gì)."
+  },
+  {
+    "id": "sq-53",
+    "topic": "Ngữ pháp",
+    "question": "consider đi với...",
+    "options": [
+      "V-ing",
+      "to V",
+      "V (bare)",
+      "to + V (bare)"
+    ],
+    "answerIndex": 0,
+    "hint": "Cân nhắc, xem xét làm gì.",
+    "explanation": "Cấu trúc chuẩn là 'consider + V-ing' (cân nhắc, xem xét làm gì)."
+  },
+  {
+    "id": "sq-54",
+    "topic": "Ngữ pháp",
+    "question": "be worried about đi với dạng nào theo đề cương?",
+    "options": [
+      "V-ing / being + V3/ed",
+      "to V",
+      "V (bare)",
+      "to + V (bare)"
+    ],
+    "answerIndex": 0,
+    "hint": "Lo lắng về việc làm gì / lo lắng bị làm sao (bị động).",
+    "explanation": "Cấu trúc chuẩn là 'be worried about + V-ing / being + V3/ed'."
+  },
+  {
+    "id": "sq-55",
+    "topic": "Ngữ pháp",
+    "question": "be tired of đi với...",
+    "options": [
+      "V-ing",
+      "to V",
+      "V (bare)",
+      "having + V3/ed"
+    ],
+    "answerIndex": 0,
+    "hint": "Chán ngấy việc làm gì.",
+    "explanation": "Cấu trúc chuẩn là 'be tired of + V-ing' (chán ngấy việc làm gì)."
+  },
+  {
+    "id": "sq-56",
+    "topic": "Ngữ pháp",
+    "question": "V-ing đứng đầu câu làm chủ ngữ đi với động từ chia thế nào?",
+    "options": [
+      "Động từ chia số ít",
+      "Động từ chia số nhiều",
+      "Luôn dùng V (bare)",
+      "Luôn dùng to V"
+    ],
+    "answerIndex": 0,
+    "hint": "Coi cả cụm V-ing như một danh từ số ít nha.",
+    "explanation": "Cấu trúc chuẩn trong đề cương là 'V-ing (làm chủ ngữ)' — động từ chính thường chia ở dạng số ít."
+  },
+  {
+    "id": "sq-57",
+    "topic": "Ngữ pháp",
+    "question": "have a hard time đi với...",
+    "options": [
+      "V-ing",
+      "to V",
+      "V (bare)",
+      "to + V (bare)"
+    ],
+    "answerIndex": 0,
+    "hint": "Gặp khó khăn khi làm gì.",
+    "explanation": "Cấu trúc chuẩn là 'have a hard time + V-ing' (gặp khó khăn khi làm gì)."
+  },
+  {
+    "id": "sq-58",
+    "topic": "Ngữ pháp",
+    "question": "keep đi với V-ing có nghĩa là gì?",
+    "options": [
+      "Tiếp tục làm gì",
+      "Ngăn cản ai làm gì",
+      "Trì hoãn làm gì",
+      "Từ bỏ làm gì"
+    ],
+    "answerIndex": 0,
+    "hint": "Khác với 'keep + sb from + V-ing' nhé.",
+    "explanation": "Cấu trúc chuẩn là 'keep + V-ing' (tiếp tục làm gì)."
+  },
+  {
+    "id": "sq-59",
+    "topic": "Ngữ pháp",
+    "question": "feel like đi với...",
+    "options": [
+      "V-ing",
+      "to V",
+      "V (bare)",
+      "having + V3/ed"
+    ],
+    "answerIndex": 0,
+    "hint": "Cảm thấy thích / muốn làm gì.",
+    "explanation": "Cấu trúc chuẩn là 'feel like + V-ing' (cảm thấy thích làm gì)."
+  },
+  {
+    "id": "sq-60",
+    "topic": "Ngữ pháp",
+    "question": "agree đi với...",
+    "options": [
+      "to V",
+      "V-ing",
+      "V (bare)",
+      "being + V3/ed"
+    ],
+    "answerIndex": 0,
+    "hint": "Đồng ý làm gì.",
+    "explanation": "Cấu trúc chuẩn là 'agree + to V' (đồng ý làm gì)."
+  },
+  {
+    "id": "sq-61",
+    "topic": "Ngữ pháp",
+    "question": "suggest đi với...",
+    "options": [
+      "V-ing",
+      "to V",
+      "V (bare)",
+      "to + V (bare)"
+    ],
+    "answerIndex": 0,
+    "hint": "Gợi ý, đề nghị làm gì.",
+    "explanation": "Cấu trúc chuẩn là 'suggest + V-ing' (gợi ý, đề nghị làm gì)."
+  },
+  {
+    "id": "sq-62",
+    "topic": "Ngữ pháp",
+    "question": "put off đi với...",
+    "options": [
+      "V-ing",
+      "to V",
+      "V (bare)",
+      "having + V3/ed"
+    ],
+    "answerIndex": 0,
+    "hint": "Trì hoãn làm gì (đừng 'put off' việc học nha 😅).",
+    "explanation": "Cấu trúc chuẩn là 'put off + V-ing' (trì hoãn làm gì)."
+  },
+  {
+    "id": "sq-63",
+    "topic": "Ngữ pháp",
+    "question": "decide đi với...",
+    "options": [
+      "to V",
+      "V-ing",
+      "V (bare)",
+      "being + V3/ed"
+    ],
+    "answerIndex": 0,
+    "hint": "Quyết định làm gì.",
+    "explanation": "Cấu trúc chuẩn là 'decide + to V' (quyết định làm gì)."
+  },
+  {
+    "id": "sq-64",
+    "topic": "Ngữ pháp",
+    "question": "forget + V-ing có nghĩa là gì?",
+    "options": [
+      "Quên đã làm gì (sự việc đã xảy ra)",
+      "Quên phải làm gì (chưa làm)",
+      "Hứa sẽ làm gì",
+      "Cân nhắc làm gì"
+    ],
+    "answerIndex": 0,
+    "hint": "Hành động đã diễn ra rồi nhưng quên mất.",
+    "explanation": "Cấu trúc chuẩn là 'forget + V-ing' (quên đã làm gì — sự việc đã xảy ra)."
+  },
+  {
+    "id": "sq-65",
+    "topic": "Ngữ pháp",
+    "question": "forget + to V có nghĩa là gì?",
+    "options": [
+      "Quên phải làm gì (chưa làm)",
+      "Quên đã làm gì (sự việc đã xảy ra)",
+      "Từ chối làm gì",
+      "Chán ngấy việc làm gì"
+    ],
+    "answerIndex": 0,
+    "hint": "Bổn phận/việc cần làm nhưng chưa thực hiện.",
+    "explanation": "Cấu trúc chuẩn là 'forget + to V' (quên phải làm gì — chưa làm)."
+  },
+  {
+    "id": "sq-66",
+    "topic": "Ngữ pháp",
+    "question": "regret + V-ing có nghĩa là gì?",
+    "options": [
+      "Hối tiếc vì đã làm gì",
+      "Lấy làm tiếc phải thông báo điều gì",
+      "Có khả năng làm gì",
+      "Khăng khăng làm gì"
+    ],
+    "answerIndex": 0,
+    "hint": "Tiếc nuối vì việc mình đã làm.",
+    "explanation": "Cấu trúc chuẩn là 'regret + V-ing' (hối tiếc vì đã làm gì)."
+  },
+  {
+    "id": "sq-67",
+    "topic": "Ngữ pháp",
+    "question": "be good at đi với...",
+    "options": [
+      "V-ing",
+      "to V",
+      "V (bare)",
+      "to + V-ing"
+    ],
+    "answerIndex": 0,
+    "hint": "Giỏi làm gì — sau giới từ 'at'.",
+    "explanation": "Cấu trúc chuẩn là 'be good at + V-ing' (giỏi làm gì)."
+  },
+  {
+    "id": "sq-68",
+    "topic": "Ngữ pháp",
+    "question": "insist on đi với...",
+    "options": [
+      "V-ing",
+      "to V",
+      "V (bare)",
+      "to + V (bare)"
+    ],
+    "answerIndex": 0,
+    "hint": "Khăng khăng làm gì — sau giới từ 'on'.",
+    "explanation": "Cấu trúc chuẩn là 'insist on + V-ing' (khăng khăng làm gì)."
+  },
+  {
+    "id": "sq-69",
+    "topic": "Ngữ pháp",
+    "question": "apologise to sb for đi với...",
+    "options": [
+      "V-ing",
+      "to V",
+      "V (bare)",
+      "having + V3/ed"
+    ],
+    "answerIndex": 0,
+    "hint": "Xin lỗi ai vì đã làm gì — sau giới từ 'for'.",
+    "explanation": "Cấu trúc chuẩn là 'apologise to sb for + V-ing' (xin lỗi ai vì đã làm gì)."
+  },
+  {
+    "id": "sq-70",
+    "topic": "Ngữ pháp",
+    "question": "look forward to đi với...",
+    "options": [
+      "V-ing",
+      "to V",
+      "V (bare)",
+      "being + V3/ed"
+    ],
+    "answerIndex": 0,
+    "hint": "Coi chừng bẫy 'to' ở đây là giới từ nhé!",
+    "explanation": "Cấu trúc chuẩn là 'look forward to + V-ing' (mong đợi, mong chờ làm gì)."
+  },
+  {
+    "id": "sq-71",
+    "topic": "Ngữ pháp",
+    "question": "V-ing đứng đầu tách bởi dấu phẩy (mệnh đề phân từ hiện tại) thường diễn tả gì?",
+    "options": [
+      "(Đang làm gì đó) nên / khi làm gì đó...",
+      "Hành động bị động bắt buộc phải xảy ra",
+      "Mục đích đi đâu để làm gì",
+      "Sự việc chưa từng xảy ra"
+    ],
+    "answerIndex": 0,
+    "hint": "Dùng để rút gọn mệnh đề chỉ nguyên nhân hoặc hành động xảy ra đồng thời.",
+    "explanation": "Cấu trúc chuẩn trong đề cương là 'V-ing (mệnh đề phân từ hiện tại)' — (đang làm gì đó) nên / khi làm gì đó..."
+  },
+  {
+    "id": "sq-72",
+    "topic": "Ngữ pháp",
+    "question": "Đâu là cặp đối lập đúng giữa 'forget + V-ing' và 'forget + to V'?",
+    "options": [
+      "forget + V-ing: quên đã làm; forget + to V: quên phải làm",
+      "forget + V-ing: quên phải làm; forget + to V: quên đã làm",
+      "Cả hai đều chỉ việc đã làm trong quá khứ",
+      "Cả hai đều đi kèm động từ nguyên mẫu không 'to'"
+    ],
+    "answerIndex": 0,
+    "hint": "So sánh nhanh để khỏi nhầm khi làm bài đục lỗ.",
+    "explanation": "'forget + V-ing' là quên đã làm gì (sự việc đã xảy ra), còn 'forget + to V' là quên phải làm gì (chưa làm)."
+  },
+  {
+    "id": "sq-73",
+    "topic": "Ngữ pháp",
+    "question": "Điểm khác nhau cốt lõi giữa 'regret + V-ing / having + V3/ed' và 'regret + to V' là gì?",
+    "options": [
+      "V-ing / having + V3/ed là hối tiếc việc đã làm; to V là lấy làm tiếc phải báo/làm gì",
+      "V-ing là lấy làm tiếc phải báo tin; to V là hối tiếc việc quá khứ",
+      "Cả hai đều chỉ hối tiếc về tương lai",
+      "Cả hai đều dùng cho thể bị động"
+    ],
+    "answerIndex": 0,
+    "hint": "Quá khứ đã làm vs lời báo tin/làm việc hiện tại.",
+    "explanation": "'regret + V-ing / having + V3/ed' diễn tả sự hối tiếc vì đã làm gì, còn 'regret + to V' là lấy làm tiếc phải làm gì / thông báo điều gì."
+  }
+  ]
+}

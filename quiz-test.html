@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bài Kiểm Tra JSON</title>
+
+<link rel="stylesheet" href="flash-card-app/vocab-sprint.css">
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/main_app.css">
+<link rel="stylesheet" href="css/pop-up.css">
+<link rel="stylesheet" href="flash-card-app/vocab-edit.css">
+<link rel="stylesheet" href="css/update.css">
+<link rel="stylesheet" href="flash-card-app/CSS/vocab-title.css">
+
+<script src="JS/update.js" defer></script>
+<script src="JS/System_JS/pop-up.js" defer></script>
+<script src="flash-card-app/quiz-test.js" defer></script>
+</head>
+<body>
+
+<div id="update-banner" class="update-banner" style="display: none;">
+  <div class="update-banner-inner">
+    <div class="update-banner-info">
+      <span class="update-dot"></span>
+      <span id="banner-ver" class="banner-badge">0.1.0</span>
+      <span id="banner-title" class="banner-text">Đã có bản cập nhật mới</span>
+    </div>
+    <div class="update-banner-actions">
+      <button id="btn-open-update-popup" type="button" class="btn-banner-view">Cập nhật</button>
+      <button id="btn-close-banner" type="button" class="btn-banner-close" title="Đóng">&times;</button>
+    </div>
+  </div>
+</div>
+
+<div class="update-overlay" id="update-overlay" style="display: none;">
+  <div class="update-popup">
+    <div class="update-header">
+      <div class="update-title-group">
+        <div>
+          <h2 id="title-update-popup">Cập nhật mới</h2>
+          <p id="date-update-popup">26/11/2026</p>
+        </div>
+      </div>
+      <p id="ver-update">v0.1.0</p>
+    </div>
+
+    <div id="ver-content"></div>
+
+    <div class="update-actions">
+      <button id="btn-update-now">Cập nhật</button>
+
+      <div class="update-more-wrapper" id="update-more-wrapper">
+        <button id="btn-toggle-more" type="button" class="btn-more-toggle">
+          <span>Tùy chọn mở rộng</span>
+          <svg class="chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </button>
+
+        <div class="update-more-menu" id="update-more-menu" style="display: none;">
+          <button id="btn-remind-later" type="button" class="btn-more-item">
+            Nhắc tôi sau 24 giờ
+          </button>
+          <a href="#" id="btn-skip-forever" class="btn-more-item btn-danger">
+            Bỏ qua bản cập nhật này
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container" id="container">
+  <header>
+    <button id="btn-back" hidden aria-label="Quay lại">←</button>
+    <h1 id="app-title">Bài Kiểm Tra JSON</h1>
+    <button id="btn-download-pwa" onclick="window.location = 'vocab-sprint.html'">Từ vựng</button>
+  </header>
+
+  <!-- TRANG CHỦ -->
+  <section class="vc-screen" id="screen-home">
+    <div class="pomodoro-timer">
+      <h2>Nạp bài kiểm tra JSON</h2>
+      <p class="vc-msg" id="deck-info">Chưa có bài kiểm tra nào.</p>
+
+      <input type="url" id="gist-url" placeholder="Dán link Gist hoặc link file .json" autocomplete="off">
+      <div class="vc-row" style="margin-top:8px">
+        <button class="vc-primary" id="btn-gist">Tải từ Gist / Link</button>
+        <button id="btn-file">Chọn file JSON</button>
+        <button onclick="window.location.href = 'json-builder.html'">Tạo đề</button>
+      </div>
+      <input type="file" id="file-input" accept=".json,.txt,application/json,text/plain" hidden>
+      <p class="vc-msg" id="load-msg"></p>
+    </div>
+
+    <div class="pomodoro-timer">
+      <h2>Tùy chọn làm bài</h2>
+      <p class="vc-msg">Lọc dạng câu hỏi và trộn thứ tự câu trước khi bắt đầu.</p>
+
+      <select id="filter-kind" style="margin-top:8px" aria-label="Lọc loại câu hỏi">
+        <option value="all">Tất cả (Đoạn văn + Câu hỏi riêng)</option>
+        <option value="passage">Chỉ câu hỏi theo đoạn văn</option>
+        <option value="standalone">Chỉ câu hỏi riêng lẻ</option>
+      </select>
+
+      <label class="vc-row" style="margin-top:10px;justify-content:flex-start;gap:8px;cursor:pointer">
+        <input type="checkbox" id="shuffle-questions" checked>
+        <span>Trộn ngẫu nhiên thứ tự câu hỏi</span>
+      </label>
+
+      <button class="vc-primary vc-full" data-go="exam" style="margin-top:12px">Bắt đầu làm bài</button>
+    </div>
+  </section>
+
+  <!-- MÀN HÌNH LÀM BÀI -->
+  <section class="vc-screen" id="screen-exam" hidden>
+    <div id="exam-box"></div>
+  </section>
+</div>
+
+<dialog id="vc-dlg" class="vc-dialog">
+  <p id="vc-dlg-text"></p>
+  <button class="vc-primary" id="vc-dlg-ok">OK</button>
+</dialog>
+
+<footer>
+  <p>Nội dung do cộng đồng, người dùng nhập và đóng góp. Xin hãy cẩn trọng.</p>
+</footer>
+</body>
+</html>

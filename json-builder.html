@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tạo Đề Kiểm Tra JSON</title>
+<style>
+  :root {
+    --bg: #f4f6fb;
+    --card: #ffffff;
+    --card-soft: #f8fafc;
+    --text: #1e293b;
+    --muted: #64748b;
+    --line: #e2e8f0;
+    --line-strong: #cbd5e1;
+    --accent: #2563eb;
+    --accent-hover: #1d4ed8;
+    --accent-soft: #eff6ff;
+    --ok-bg: #ecfdf5;
+    --ok-line: #86efac;
+    --ok-text: #166534;
+    --err-bg: #fef2f2;
+    --err-line: #fca5a5;
+    --err-text: #991b1b;
+    --warn-bg: #fffbeb;
+    --warn-line: #fcd34d;
+    --warn-text: #92400e;
+    --radius: 14px;
+    --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+  }
+
+  .wrap {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 24px 16px 56px;
+  }
+
+  header {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+
+  h1 { margin: 0; font-size: 1.35rem; font-weight: 700; color: #0f172a; }
+  h2 { margin: 0 0 4px; font-size: 1.08rem; font-weight: 700; color: #0f172a; }
+  h3 { margin: 0; font-size: 0.98rem; font-weight: 700; color: var(--accent); }
+
+  .muted { color: var(--muted); font-size: 0.88rem; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(320px, 0.92fr);
+    gap: 20px;
+    align-items: start;
+  }
+
+  @media (max-width: 920px) {
+    .grid { grid-template-columns: 1fr; }
+  }
+
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 18px;
+    box-shadow: var(--shadow);
+    margin-bottom: 16px;
+  }
+
+  .sub-card {
+    background: var(--card-soft);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 16px;
+    margin-top: 14px;
+  }
+
+  .q-card {
+    background: var(--card);
+    border: 1px solid var(--line-strong);
+    border-radius: 12px;
+    padding: 14px;
+    margin-top: 12px;
+  }
+
+  label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #334155;
+    margin: 12px 0 5px;
+  }
+
+  input[type="text"],
+  input[type="number"],
+  textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--line-strong);
+    background: #ffffff;
+    color: var(--text);
+    font: inherit;
+    font-size: 0.93rem;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+
+  input[type="text"]:focus,
+  input[type="number"]:focus,
+  textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+  }
+
+  textarea {
+    min-height: 78px;
+    resize: vertical;
+  }
+
+  .opts-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 8px;
+  }
+
+  @media (max-width: 600px) {
+    .opts-grid { grid-template-columns: 1fr; }
+  }
+
+  .opt-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--card-soft);
+    border: 1px solid var(--line-strong);
+    border-radius: 10px;
+    padding: 6px 10px;
+    transition: border-color 0.15s, background 0.15s;
+  }
+
+  .opt-box.is-correct {
+    background: var(--ok-bg);
+    border-color: #22c55e;
+  }
+
+  .opt-tag {
+    font-weight: 700;
+    font-size: 0.82rem;
+    color: var(--muted);
+    min-width: 18px;
+  }
+
+  .opt-box.is-correct .opt-tag {
+    color: var(--ok-text);
+  }
+
+  .opt-box input[type="radio"] {
+    accent-color: #16a34a;
+    width: 16px;
+    height: 16px;
+    cursor: pointer;
+    flex: none;
+  }
+
+  .opt-box input[type="text"] {
+    border: 0;
+    background: transparent;
+    padding: 5px 4px;
+    box-shadow: none;
+  }
+
+  .opt-box input[type="text"]:focus {
+    box-shadow: none;
+  }
+
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .between {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .section-footer {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px dashed var(--line-strong);
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  button {
+    border: 1px solid var(--line-strong);
+    background: #ffffff;
+    color: var(--text);
+    padding: 8px 13px;
+    border-radius: 10px;
+    font: inherit;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s, transform 0.05s;
+  }
+
+  button:hover {
+    background: #f1f5f9;
+    border-color: #94a3b8;
+  }
+
+  button:active {
+    transform: translateY(1px);
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #ffffff;
+    border-color: var(--accent);
+  }
+
+  .btn-primary:hover {
+    background: var(--accent-hover);
+    border-color: var(--accent-hover);
+  }
+
+  .btn-soft {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-color: #bfdbfe;
+  }
+
+  .btn-soft:hover {
+    background: #dbeafe;
+  }
+
+  .btn-danger {
+    background: #ffffff;
+    border-color: #fecaca;
+    color: #dc2626;
+  }
+
+  .btn-danger:hover {
+    background: var(--err-bg);
+    border-color: #fca5a5;
+  }
+
+  .sticky-col {
+    position: sticky;
+    top: 16px;
+  }
+
+  pre {
+    margin: 0;
+    background: #f8fafc;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 12px;
+    max-height: 430px;
+    overflow: auto;
+    font-size: 0.8rem;
+    color: #0f172a;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  .status {
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    font-size: 0.86rem;
+    display: none;
+  }
+
+  .status.show { display: block; }
+  .status.ok { background: var(--ok-bg); border: 1px solid var(--ok-line); color: var(--ok-text); }
+  .status.err { background: var(--err-bg); border: 1px solid var(--err-line); color: var(--err-text); }
+  .status.warn { background: var(--warn-bg); border: 1px solid var(--warn-line); color: var(--warn-text); }
+
+  .badge {
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    border: 1px solid #bfdbfe;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>📝 Tạo Đề Kiểm Tra JSON</h1>
+      <div class="muted">Soạn đoạn văn đọc hiểu và câu hỏi riêng lẻ (mỗi câu 4 đáp án: 1 đúng, 3 sai)</div>
+    </div>
+    <div class="row">
+      <button type="button" class="btn-soft" id="btn-fill-demo">✨ Đề mẫu</button>
+      <button type="button" id="btn-import-json">📂 Nhập JSON</button>
+      <button type="button" class="btn-danger" id="btn-clear-all">🗑️ Xóa hết</button>
+      <input type="file" id="json-file-input" accept=".json,application/json" hidden>
+    </div>
+  </header>
+
+  <div class="grid">
+    <!-- CỘT TRÁI -->
+    <main>
+      <section class="panel">
+        <h2>1. Thông tin chung</h2>
+        <div class="muted">Đặt tên bài kiểm tra và thời gian nếu cần</div>
+
+        <label for="exam-title">Tên bài kiểm tra</label>
+        <input type="text" id="exam-title" placeholder="VD: Kiểm tra Đọc hiểu & Ngữ pháp">
+
+        <label for="exam-desc">Mô tả ngắn</label>
+        <input type="text" id="exam-desc" placeholder="VD: Gồm đoạn văn đọc hiểu và câu hỏi riêng lẻ">
+
+        <label for="exam-time">Thời gian làm bài (giây — nhập 0 nếu không giới hạn)</label>
+        <input type="number" id="exam-time" min="0" step="10" value="0">
+      </section>
+
+      <section class="panel">
+        <h2>2. Đoạn văn & Câu hỏi đọc hiểu</h2>
+        <div class="muted">Mỗi đoạn văn có thể đi kèm nhiều câu hỏi (mỗi câu 4 đáp án)</div>
+        <div id="passages-container"></div>
+        <div class="section-footer">
+          <button type="button" class="btn-primary" id="btn-add-passage">+ Thêm đoạn văn</button>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>3. Câu hỏi riêng lẻ</h2>
+        <div class="muted">Câu hỏi độc lập, không gắn đoạn văn (mỗi câu 4 đáp án)</div>
+        <div id="standalone-container"></div>
+        <div class="section-footer">
+          <button type="button" class="btn-primary" id="btn-add-standalone">+ Thêm câu hỏi</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- CỘT PHẢI -->
+    <aside class="sticky-col">
+      <section class="panel">
+        <div class="between">
+          <h2>Xem trước JSON</h2>
+          <span class="badge" id="summary-badge">0 đoạn · 0 câu</span>
+        </div>
+        <div class="muted" style="margin-top:2px">JSON tự cập nhật theo từng ô bạn nhập</div>
+
+        <div class="row" style="margin-top:12px">
+          <button type="button" class="btn-primary" id="btn-copy-json">📋 Sao chép</button>
+          <button type="button" id="btn-download-json">⬇️ Tải .json</button>
+          <button type="button" id="btn-validate">✓ Kiểm tra</button>
+        </div>
+
+        <div id="status-box" class="status"></div>
+
+        <div style="margin-top:12px">
+          <pre id="json-preview">{}</pre>
+        </div>
+      </section>
+    </aside>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const $ = (s, r = document) => r.querySelector(s);
+
+  let uid = 1;
+  const nextId = prefix => `${prefix}-${uid++}`;
+
+  const makeQuestion = (prefix = 'q') => ({
+    id: nextId(prefix),
+    topic: '',
+    question: '',
+    options: ['', '', '', ''],
+    answerIndex: 0,
+    hint: '',
+    explanation: ''
+  });
+
+  const makePassage = () => ({
+    id: nextId('p'),
+    title: '',
+    content: '',
+    note: '',
+    questions: [makeQuestion('pq')]
+  });
+
+  const state = {
+    title: 'Bài kiểm tra tự tạo',
+    description: '',
+    timeLimitSec: 0,
+    passages: [makePassage()],
+    standaloneQuestions: [makeQuestion('sq')]
+  };
+
+  function showStatus(text, type = 'ok') {
+    const box = $('#status-box');
+    box.textContent = text;
+    box.className = `status show ${type}`;
+  }
+
+  function validateState() {
+    const errors = [];
+    if (!state.title.trim()) errors.push('Chưa nhập tên bài kiểm tra.');
+
+    state.passages.forEach((p, pIdx) => {
+      if (!p.content.trim()) {
+        errors.push(`Đoạn văn #${pIdx + 1} chưa có nội dung.`);
+      }
+      if (!p.questions.length) {
+        errors.push(`Đoạn văn #${pIdx + 1} cần ít nhất 1 câu hỏi.`);
+      }
+      p.questions.forEach((q, qIdx) => {
+        if (!q.question.trim()) {
+          errors.push(`Đoạn #${pIdx + 1} - Câu ${qIdx + 1}: chưa nhập câu hỏi.`);
+        }
+        const emptyOpts = q.options.filter(o => !o.trim()).length;
+        if (emptyOpts > 0) {
+          errors.push(`Đoạn #${pIdx + 1} - Câu ${qIdx + 1}: cần đủ 4 đáp án (thiếu ${emptyOpts}).`);
+        }
+      });
+    });
+
+    state.standaloneQuestions.forEach((q, qIdx) => {
+      if (!q.question.trim()) {
+        errors.push(`Câu riêng #${qIdx + 1}: chưa nhập câu hỏi.`);
+      }
+      const emptyOpts = q.options.filter(o => !o.trim()).length;
+      if (emptyOpts > 0) {
+        errors.push(`Câu riêng #${qIdx + 1}: cần đủ 4 đáp án (thiếu ${emptyOpts}).`);
+      }
+    });
+
+    const totalQ =
+      state.passages.reduce((acc, p) => acc + p.questions.length, 0) +
+      state.standaloneQuestions.length;
+
+    if (totalQ === 0) {
+      errors.push('Bài kiểm tra chưa có câu hỏi nào.');
+    }
+
+    return errors;
+  }
+
+  function buildOutputObject() {
+    return {
+      title: state.title.trim() || 'Bài kiểm tra tự tạo',
+      description: state.description.trim(),
+      timeLimitSec: Math.max(0, Number(state.timeLimitSec) || 0),
+      passages: state.passages.map((p, pIdx) => ({
+        id: p.id || `p-${pIdx + 1}`,
+        title: p.title.trim() || `Đoạn văn ${pIdx + 1}`,
+        content: p.content.trim(),
+        note: p.note.trim(),
+        questions: p.questions.map((q, qIdx) => ({
+          id: q.id || `pq-${pIdx + 1}-${qIdx + 1}`,
+          topic: q.topic.trim() || 'Đọc hiểu',
+          question: q.question.trim(),
+          options: q.options.map(o => o.trim()),
+          answerIndex: Number(q.answerIndex) || 0,
+          hint: q.hint.trim(),
+          explanation: q.explanation.trim()
+        }))
+      })),
+      standaloneQuestions: state.standaloneQuestions.map((q, qIdx) => ({
+        id: q.id || `sq-${qIdx + 1}`,
+        topic: q.topic.trim() || 'Câu hỏi riêng',
+        question: q.question.trim(),
+        options: q.options.map(o => o.trim()),
+        answerIndex: Number(q.answerIndex) || 0,
+        hint: q.hint.trim(),
+        explanation: q.explanation.trim()
+      }))
+    };
+  }
+
+  function syncPreviewOnly() {
+    const totalQ =
+      state.passages.reduce((acc, p) => acc + p.questions.length, 0) +
+      state.standaloneQuestions.length;
+    $('#summary-badge').textContent = `${state.passages.length} đoạn · ${totalQ} câu`;
+    $('#json-preview').textContent = JSON.stringify(buildOutputObject(), null, 2);
+  }
+
+  function scrollIntoViewSmooth(el) {
+    if (!el) return;
+    requestAnimationFrame(() => el.scrollIntoView({ behavior: 'smooth', block: 'nearest' }));
+  }
+
+  function renderQuestionEditor(q, index, labelPrefix, onDelete, canDelete) {
+    const card = document.createElement('div');
+    card.className = 'q-card';
+
+    const top = document.createElement('div');
+    top.className = 'between';
+
+    const title = document.createElement('strong');
+    title.textContent = `${labelPrefix} #${index + 1}`;
+    top.appendChild(title);
+
+    if (canDelete) {
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'btn-danger';
+      delBtn.textContent = 'Xóa câu';
+      delBtn.addEventListener('click', onDelete);
+      top.appendChild(delBtn);
+    }
+    card.appendChild(top);
+
+    const topicLbl = document.createElement('label');
+    topicLbl.textContent = 'Chủ đề (tùy chọn)';
+    const topicInp = document.createElement('input');
+    topicInp.type = 'text';
+    topicInp.placeholder = 'VD: Đọc hiểu, Từ vựng, Ngữ pháp...';
+    topicInp.value = q.topic;
+    topicInp.addEventListener('input', () => { q.topic = topicInp.value; syncPreviewOnly(); });
+    card.append(topicLbl, topicInp);
+
+    const qLbl = document.createElement('label');
+    qLbl.textContent = 'Nội dung câu hỏi';
+    const qInp = document.createElement('textarea');
+    qInp.placeholder = 'Nhập câu hỏi...';
+    qInp.value = q.question;
+    qInp.addEventListener('input', () => { q.question = qInp.value; syncPreviewOnly(); });
+    card.append(qLbl, qInp);
+
+    const optHint = document.createElement('label');
+    optHint.textContent = '4 đáp án — tích ô tròn bên cạnh đáp án ĐÚNG (3 ô còn lại là đáp án sai)';
+    card.appendChild(optHint);
+
+    const optsGrid = document.createElement('div');
+    optsGrid.className = 'opts-grid';
+    const radioGroupName = `correct-${q.id}`;
+    const boxes = [];
+
+    for (let i = 0; i < 4; i++) {
+      const isRight = Number(q.answerIndex) === i;
+      const box = document.createElement('div');
+      box.className = 'opt-box' + (isRight ? ' is-correct' : '');
+
+      const letter = document.createElement('span');
+      letter.className = 'opt-tag';
+      letter.textContent = String.fromCharCode(65 + i);
+
+      const radio = document.createElement('input');
+      radio.type = 'radio';
+      radio.name = radioGroupName;
+      radio.checked = isRight;
+      radio.title = `Đáp án ${String.fromCharCode(65 + i)} là đáp án đúng`;
+      radio.addEventListener('change', () => {
+        q.answerIndex = i;
+        boxes.forEach((b, idx) => b.classList.toggle('is-correct', idx === i));
+        syncPreviewOnly();
+      });
+
+      const inp = document.createElement('input');
+      inp.type = 'text';
+      inp.placeholder = `Nhập đáp án ${String.fromCharCode(65 + i)}`;
+      inp.value = q.options[i] || '';
+      inp.addEventListener('input', () => {
+        q.options[i] = inp.value;
+        syncPreviewOnly();
+      });
+
+      box.append(letter, radio, inp);
+      boxes.push(box);
+      optsGrid.appendChild(box);
+    }
+    card.appendChild(optsGrid);
+
+    const hintLbl = document.createElement('label');
+    hintLbl.textContent = 'Gợi ý (tùy chọn)';
+    const hintInp = document.createElement('input');
+    hintInp.type = 'text';
+    hintInp.placeholder = 'Gợi ý nhỏ khi cần nhắc bài';
+    hintInp.value = q.hint;
+    hintInp.addEventListener('input', () => { q.hint = hintInp.value; syncPreviewOnly(); });
+
+    const expLbl = document.createElement('label');
+    expLbl.textContent = 'Giải thích đáp án (tùy chọn)';
+    const expInp = document.createElement('input');
+    expInp.type = 'text';
+    expInp.placeholder = 'Giải thích ngắn vì sao đáp án này đúng';
+    expInp.value = q.explanation;
+    expInp.addEventListener('input', () => { q.explanation = expInp.value; syncPreviewOnly(); });
+
+    card.append(hintLbl, hintInp, expLbl, expInp);
+    return card;
+  }
+
+  function renderAll(focusTarget = null) {
+    $('#exam-title').value = state.title;
+    $('#exam-desc').value = state.description;
+    $('#exam-time').value = state.timeLimitSec;
+
+    const pContainer = $('#passages-container');
+    pContainer.replaceChildren();
+    const passageEls = [];
+
+    state.passages.forEach((p, pIdx) => {
+      const card = document.createElement('div');
+      card.className = 'sub-card';
+      passageEls.push(card);
+
+      const head = document.createElement('div');
+      head.className = 'between';
+
+      const h3 = document.createElement('h3');
+      h3.textContent = `Đoạn văn #${pIdx + 1}`;
+
+      const delP = document.createElement('button');
+      delP.type = 'button';
+      delP.className = 'btn-danger';
+      delP.textContent = 'Xóa đoạn';
+      delP.addEventListener('click', () => {
+        state.passages.splice(pIdx, 1);
+        renderAll();
+      });
+
+      head.append(h3, delP);
+      card.appendChild(head);
+
+      const tLbl = document.createElement('label');
+      tLbl.textContent = 'Tiêu đề đoạn văn';
+      const tInp = document.createElement('input');
+      tInp.type = 'text';
+      tInp.placeholder = 'VD: Đoạn 1 - Chuyển đổi số';
+      tInp.value = p.title;
+      tInp.addEventListener('input', () => { p.title = tInp.value; syncPreviewOnly(); });
+
+      const cLbl = document.createElement('label');
+      cLbl.textContent = 'Nội dung đoạn văn';
+      const cArea = document.createElement('textarea');
+      cArea.style.minHeight = '105px';
+      cArea.placeholder = 'Dán nội dung đoạn văn đọc hiểu vào đây...';
+      cArea.value = p.content;
+      cArea.addEventListener('input', () => { p.content = cArea.value; syncPreviewOnly(); });
+
+      const nLbl = document.createElement('label');
+      nLbl.textContent = 'Ghi chú cho đoạn văn (tùy chọn)';
+      const nInp = document.createElement('input');
+      nInp.type = 'text';
+      nInp.placeholder = 'VD: Đọc kỹ đoạn giữa';
+      nInp.value = p.note;
+      nInp.addEventListener('input', () => { p.note = nInp.value; syncPreviewOnly(); });
+
+      card.append(tLbl, tInp, cLbl, cArea, nLbl, nInp);
+
+      const pQEls = [];
+      p.questions.forEach((q, qIdx) => {
+        const qEl = renderQuestionEditor(
+          q,
+          qIdx,
+          'Câu hỏi đoạn văn',
+          () => {
+            p.questions.splice(qIdx, 1);
+            renderAll();
+          },
+          p.questions.length > 1
+        );
+        pQEls.push(qEl);
+        card.appendChild(qEl);
+      });
+
+      const addPQRow = document.createElement('div');
+      addPQRow.className = 'section-footer';
+      const addPQ = document.createElement('button');
+      addPQ.type = 'button';
+      addPQ.className = 'btn-soft';
+      addPQ.textContent = '+ Thêm câu cho đoạn văn này';
+      addPQ.addEventListener('click', () => {
+        p.questions.push(makeQuestion('pq'));
+        renderAll({ type: 'passageQ', pIdx, qIdx: p.questions.length - 1 });
+      });
+      addPQRow.appendChild(addPQ);
+      card.appendChild(addPQRow);
+
+      pContainer.appendChild(card);
+
+      if (focusTarget?.type === 'passageQ' && focusTarget.pIdx === pIdx) {
+        scrollIntoViewSmooth(pQEls[focusTarget.qIdx]);
+      }
+    });
+
+    if (focusTarget?.type === 'passage') {
+      scrollIntoViewSmooth(passageEls[focusTarget.pIdx]);
+    }
+
+    const sContainer = $('#standalone-container');
+    sContainer.replaceChildren();
+    const standaloneEls = [];
+
+    state.standaloneQuestions.forEach((q, qIdx) => {
+      const sEl = renderQuestionEditor(
+        q,
+        qIdx,
+        'Câu hỏi riêng',
+        () => {
+          state.standaloneQuestions.splice(qIdx, 1);
+          renderAll();
+        },
+        true
+      );
+      standaloneEls.push(sEl);
+      sContainer.appendChild(sEl);
+    });
+
+    if (focusTarget?.type === 'standalone') {
+      scrollIntoViewSmooth(standaloneEls[focusTarget.qIdx]);
+    }
+
+    syncPreviewOnly();
+  }
+
+  $('#exam-title').addEventListener('input', e => { state.title = e.target.value; syncPreviewOnly(); });
+  $('#exam-desc').addEventListener('input', e => { state.description = e.target.value; syncPreviewOnly(); });
+  $('#exam-time').addEventListener('input', e => { state.timeLimitSec = Number(e.target.value) || 0; syncPreviewOnly(); });
+
+  $('#btn-add-passage').addEventListener('click', () => {
+    state.passages.push(makePassage());
+    renderAll({ type: 'passage', pIdx: state.passages.length - 1 });
+  });
+
+  $('#btn-add-standalone').addEventListener('click', () => {
+    state.standaloneQuestions.push(makeQuestion('sq'));
+    renderAll({ type: 'standalone', qIdx: state.standaloneQuestions.length - 1 });
+  });
+
+  $('#btn-validate').addEventListener('click', () => {
+    const errs = validateState();
+    if (!errs.length) {
+      showStatus('Đề ổn áp! Tất cả câu hỏi đều đủ 4 đáp án và có đáp án đúng.', 'ok');
+    } else {
+      showStatus(errs.join(' · '), 'warn');
+    }
+  });
+
+  $('#btn-copy-json').addEventListener('click', async () => {
+    const text = JSON.stringify(buildOutputObject(), null, 2);
+    try {
+      await navigator.clipboard.writeText(text);
+      showStatus('Đã sao chép JSON vào bộ nhớ tạm!', 'ok');
+    } catch (_) {
+      showStatus('Không tự sao chép được, bạn copy trực tiếp từ khung xem trước nhé.', 'warn');
+    }
+  });
+
+  $('#btn-download-json').addEventListener('click', () => {
+    const errs = validateState();
+    if (errs.length) {
+      showStatus('Lưu ý: ' + errs[0], 'warn');
+    }
+    const blob = new Blob([JSON.stringify(buildOutputObject(), null, 2)], { type: 'application/json;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const slug = (state.title || 'bai-kiem-tra')
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '');
+    a.href = url;
+    a.download = `${slug || 'bai-kiem-tra'}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    showStatus(`Đã tải "${a.download}" về máy.`, 'ok');
+  });
+
+  $('#btn-import-json').addEventListener('click', () => $('#json-file-input').click());
+  $('#json-file-input').addEventListener('change', async e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    try {
+      const raw = JSON.parse(await file.text());
+      state.title = String(raw.title || 'Bài kiểm tra nhập vào');
+      state.description = String(raw.description || '');
+      state.timeLimitSec = Math.max(0, Number(raw.timeLimitSec) || 0);
+
+      state.passages = Array.isArray(raw.passages)
+        ? raw.passages.map(p => ({
+            id: String(p.id || nextId('p')),
+            title: String(p.title || ''),
+            content: String(p.content || ''),
+            note: String(p.note || ''),
+            questions: Array.isArray(p.questions) && p.questions.length
+              ? p.questions.map(q => ({
+                  id: String(q.id || nextId('pq')),
+                  topic: String(q.topic || ''),
+                  question: String(q.question || ''),
+                  options: [0, 1, 2, 3].map(i => String((q.options && q.options[i]) || '')),
+                  answerIndex: Number.isInteger(Number(q.answerIndex)) && q.answerIndex >= 0 && q.answerIndex <= 3 ? Number(q.answerIndex) : 0,
+                  hint: String(q.hint || ''),
+                  explanation: String(q.explanation || '')
+                }))
+              : [makeQuestion('pq')]
+          }))
+        : [];
+
+      state.standaloneQuestions = Array.isArray(raw.standaloneQuestions)
+        ? raw.standaloneQuestions.map(q => ({
+            id: String(q.id || nextId('sq')),
+            topic: String(q.topic || ''),
+            question: String(q.question || ''),
+            options: [0, 1, 2, 3].map(i => String((q.options && q.options[i]) || '')),
+            answerIndex: Number.isInteger(Number(q.answerIndex)) && q.answerIndex >= 0 && q.answerIndex <= 3 ? Number(q.answerIndex) : 0,
+            hint: String(q.hint || ''),
+            explanation: String(q.explanation || '')
+          }))
+        : [];
+
+      renderAll();
+      showStatus(`Đã mở "${file.name}" để sửa tiếp.`, 'ok');
+    } catch (err) {
+      showStatus('File JSON không hợp lệ: ' + err.message, 'err');
+    }
+    e.target.value = '';
+  });
+
+  $('#btn-fill-demo').addEventListener('click', () => {
+    state.title = 'Kiểm Tra Đọc Hiểu & Kiến Thức Nhanh';
+    state.description = 'Đề mẫu có đoạn văn và câu hỏi riêng lẻ.';
+    state.timeLimitSec = 600;
+    state.passages = [
+      {
+        id: nextId('p'),
+        title: 'Thói quen đọc sách mỗi ngày',
+        content: 'Đọc 15–20 phút mỗi ngày giúp mở rộng vốn từ, tăng khả năng tập trung và giảm căng thẳng trước giờ ngủ. Điều quan trọng là duy trì đều đặn thay vì dồn nhiều vào một ngày.',
+        note: 'Tìm ý nhấn mạnh tính đều đặn.',
+        questions: [
+          {
+            id: nextId('pq'),
+            topic: 'Đọc hiểu',
+            question: 'Theo đoạn văn, yếu tố nào quan trọng khi đọc sách?',
+            options: [
+              'Duy trì đều đặn mỗi ngày',
+              'Đọc thật nhanh trong 5 phút',
+              'Chỉ đọc vào cuối tuần',
+              'Không cần ghi nhớ nội dung'
+            ],
+            answerIndex: 0,
+            hint: 'Xem câu thứ hai của đoạn văn.',
+            explanation: 'Đoạn văn nêu rõ duy trì đều đặn quan trọng hơn dồn vào một ngày.'
+          }
+        ]
+      }
+    ];
+    state.standaloneQuestions = [
+      {
+        id: nextId('sq'),
+        topic: 'Tin học',
+        question: 'Định dạng nào thường dùng để trao đổi dữ liệu cấu trúc dạng key-value trên web?',
+        options: ['HTML', 'JSON', 'CSS', 'SVG'],
+        answerIndex: 1,
+        hint: 'JavaScript Object Notation.',
+        explanation: 'JSON là định dạng dữ liệu nhẹ, phổ biến để lưu trữ và truyền dữ liệu cấu trúc.'
+      }
+    ];
+    renderAll();
+    showStatus('Đã nạp đề mẫu vào form.', 'ok');
+  });
+
+  $('#btn-clear-all').addEventListener('click', () => {
+    if (!confirm('Xóa toàn bộ nội dung đang nhập?')) return;
+    state.title = '';
+    state.description = '';
+    state.timeLimitSec = 0;
+    state.passages = [];
+    state.standaloneQuestions = [];
+    renderAll();
+    showStatus('Đã xóa hết nội dung.', 'warn');
+  });
+
+  renderAll();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,765 @@
+/* =====================================================================
+ * quiz-test.js
+ *
+ * HỆ THỐNG BÀI KIỂM TRA TỪ JSON:
+ * - Hỗ trợ đoạn văn (passages) kèm danh sách câu hỏi đọc hiểu
+ * - Hỗ trợ câu hỏi riêng lẻ (standaloneQuestions)
+ * - Mỗi câu hỏi bắt buộc có 4 đáp án (1 đúng qua answerIndex, 3 sai)
+ *
+ * MỤC LỤC
+ *   1. Tiện ích chung
+ *   2. Dữ liệu bài kiểm tra (kiểm tra, chuẩn hóa, lưu, khôi phục)
+ *   3. Tải bài kiểm tra từ Gist / Link
+ *   4. Trang chủ & bộ lọc
+ *   5. Điều hướng màn hình
+ *   6. Hộp thoại & sao chép
+ *   7. Chế độ làm bài kiểm tra
+ *   8. Khởi động ứng dụng
+ * ===================================================================== */
+(() => {
+'use strict';
+
+/* =====================================================================
+ * 1. TIỆN ÍCH CHUNG
+ * ===================================================================== */
+const $ = (s, r = document) => r.querySelector(s);
+
+const shuffle = a => {
+  a = [...a];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+};
+
+function h(tag, props = {}, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (k === 'class') el.className = v;
+    else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else if (v !== false && v != null) el.setAttribute(k, v === true ? '' : v);
+  }
+  for (const c of kids.flat()) {
+    if (c != null && c !== false) {
+      el.append(c.nodeType ? c : document.createTextNode(c));
+    }
+  }
+  return el;
+}
+
+const TITLES = {
+  home: 'Bài Kiểm Tra JSON',
+  exam: 'Đang làm bài'
+};
+
+const STORAGE_KEY = 'qt-exam-data';
+const STORAGE_PREV = 'qt-exam-prev';
+
+/* =====================================================================
+ * 2. DỮ LIỆU BÀI KIỂM TRA
+ * Cấu trúc chuẩn:
+ * {
+ *   title, description, timeLimitSec,
+ *   passages: [{ id, title, content, note, questions: [{ id, topic, question, options[4], answerIndex, hint, explanation }] }],
+ *   standaloneQuestions: [{ id, topic, question, options[4], answerIndex, hint, explanation }]
+ * }
+ * ===================================================================== */
+const SAMPLE_EXAM = {
+  title: 'Kiểm Tra Đọc Hiểu & Kiến Thức Tổng Hợp',
+  description: 'Gồm đoạn văn đọc hiểu và các câu hỏi riêng lẻ (mỗi câu 4 đáp án).',
+  timeLimitSec: 0,
+  passages: [
+    {
+      id: 'p-1',
+      title: 'Ngủ đủ giấc và hiệu suất học tập',
+      content:
+        'Nhiều bạn trẻ thường thức khuya làm việc hoặc xem điện thoại rồi ngủ bù vào cuối tuần. ' +
+        'Tuy nhiên, việc thiếu ngủ kéo dài làm suy giảm khả năng ghi nhớ ngắn hạn, giảm sự tập trung ' +
+        'và khiến phản xạ chậm hơn. Duy trì giờ đi ngủ ổn định giúp não bộ củng cố thông tin đã học trong ngày.',
+      note: 'Đọc kỹ đoạn văn để tìm ý về tác hại của thiếu ngủ và lợi ích của giờ ngủ ổn định.',
+      questions: [
+        {
+          id: 'pq-1',
+          topic: 'Đọc hiểu',
+          question: 'Theo đoạn văn, việc thiếu ngủ kéo dài gây ra tác hại nào?',
+          options: [
+            'Giảm khả năng ghi nhớ ngắn hạn và tập trung',
+            'Tăng sức bền cơ bắp tức thì',
+            'Giúp não củng cố thông tin nhanh hơn',
+            'Không ảnh hưởng gì đến phản xạ'
+          ],
+          answerIndex: 0,
+          hint: 'Xem câu thứ hai của đoạn văn.',
+          explanation: 'Đoạn văn nêu rõ thiếu ngủ kéo dài làm suy giảm khả năng ghi nhớ ngắn hạn, tập trung và phản xạ.'
+        },
+        {
+          id: 'pq-2',
+          topic: 'Đọc hiểu',
+          question: 'Duy trì giờ đi ngủ ổn định mang lại lợi ích gì cho não bộ?',
+          options: [
+            'Xóa bớt thông tin thừa không cần thiết',
+            'Giúp não bộ củng cố thông tin đã học trong ngày',
+            'Thay thế hoàn toàn việc ôn tập',
+            'Giúp thức khuya mà không mệt mỏi'
+          ],
+          answerIndex: 1,
+          hint: 'Xem câu cuối cùng của đoạn văn.',
+          explanation: 'Câu cuối khẳng định duy trì giờ đi ngủ ổn định giúp não bộ củng cố thông tin đã học trong ngày.'
+        }
+      ]
+    }
+  ],
+  standaloneQuestions: [
+    {
+      id: 'sq-1',
+      topic: 'Từ vựng',
+      question: 'Từ "abandon" trong câu "They had to abandon the plan" gần nghĩa nhất với cụm nào?',
+      options: [
+        'Give up',
+        'Continue',
+        'Approve',
+        'Measure'
+      ],
+      answerIndex: 0,
+      hint: 'Nghĩa là từ bỏ, ngừng thực hiện.',
+      explanation: '"Abandon" (từ bỏ) đồng nghĩa với "give up" trong ngữ cảnh này.'
+    },
+    {
+      id: 'sq-2',
+      topic: 'Tư duy logic',
+      question: 'Nếu hôm nay là Thứ Sáu, sau 10 ngày nữa là thứ mấy?',
+      options: [
+        'Thứ Hai',
+        'Thứ Tư',
+        'Thứ Năm',
+        'Chủ Nhật'
+      ],
+      answerIndex: 0,
+      hint: '1 tuần có 7 ngày; 10 ngày = 1 tuần + 3 ngày.',
+      explanation: 'Thứ Sáu + 7 ngày là Thứ Sáu tuần sau; thêm 3 ngày nữa là Thứ Hai.'
+    }
+  ]
+};
+
+let examData = null;
+
+// Chuẩn hóa 1 câu hỏi: yêu cầu đúng 4 đáp án và answerIndex hợp lệ (0..3)
+function normalizeQuestion(q, fallbackId, passageRef = null) {
+  if (!q || typeof q !== 'object') return null;
+  const questionText = String(q.question || q.prompt || '').trim();
+  if (!questionText) return null;
+
+  if (!Array.isArray(q.options) || q.options.length !== 4) {
+    throw new Error(`Câu hỏi "${questionText.slice(0, 40)}..." phải có đúng 4 đáp án.`);
+  }
+
+  const options = q.options.map(opt => String(opt ?? '').trim());
+  if (options.some(opt => !opt)) {
+    throw new Error(`Câu hỏi "${questionText.slice(0, 40)}..." có đáp án bị trống.`);
+  }
+
+  const ansIdx = Number(q.answerIndex);
+  if (!Number.isInteger(ansIdx) || ansIdx < 0 || ansIdx > 3) {
+    throw new Error(`Câu hỏi "${questionText.slice(0, 40)}..." có answerIndex không hợp lệ (phải từ 0 đến 3).`);
+  }
+
+  return {
+    id: String(q.id || fallbackId),
+    kind: passageRef ? 'passage' : 'standalone',
+    topic: String(q.topic || (passageRef ? 'Đọc hiểu' : 'Câu hỏi riêng')),
+    question: questionText,
+    options,
+    answerIndex: ansIdx,
+    hint: String(q.hint || '').trim(),
+    explanation: String(q.explanation || '').trim(),
+    passage: passageRef
+  };
+}
+
+// Kiểm tra và chuẩn hóa toàn bộ bài kiểm tra JSON
+function normalizeExam(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+    throw new Error('File JSON bài kiểm tra phải là một object { passages, standaloneQuestions, ... }.');
+  }
+
+  const rawPassages = Array.isArray(raw.passages) ? raw.passages : [];
+  const rawStandalone = Array.isArray(raw.standaloneQuestions) ? raw.standaloneQuestions : [];
+
+  const passages = [];
+  const allQuestions = [];
+
+  rawPassages.forEach((p, pIdx) => {
+    if (!p || typeof p !== 'object') return;
+    const content = String(p.content || p.text || '').trim();
+    if (!content) {
+      throw new Error(`Đoạn văn thứ ${pIdx + 1} thiếu nội dung "content".`);
+    }
+
+    const pObj = {
+      id: String(p.id || `passage-${pIdx + 1}`),
+      title: String(p.title || `Đoạn văn ${pIdx + 1}`).trim(),
+      content,
+      note: String(p.note || '').trim()
+    };
+
+    const pQs = Array.isArray(p.questions) ? p.questions : [];
+    const normalizedPQs = pQs
+      .map((q, qIdx) => normalizeQuestion(q, `p${pIdx + 1}-q${qIdx + 1}`, pObj))
+      .filter(Boolean);
+
+    if (!normalizedPQs.length) {
+      throw new Error(`Đoạn văn "${pObj.title}" cần ít nhất 1 câu hỏi.`);
+    }
+
+    passages.push({ ...pObj, questionCount: normalizedPQs.length });
+    allQuestions.push(...normalizedPQs);
+  });
+
+  const standaloneQuestions = rawStandalone
+    .map((q, qIdx) => normalizeQuestion(q, `sq-${qIdx + 1}`, null))
+    .filter(Boolean);
+
+  allQuestions.push(...standaloneQuestions);
+
+  if (!allQuestions.length) {
+    throw new Error('Bài kiểm tra chưa có câu hỏi hợp lệ nào (cần có trong "passages" hoặc "standaloneQuestions").');
+  }
+
+  const timeLimitSec = Math.max(0, Number(raw.timeLimitSec) || 0);
+
+  return {
+    title: String(raw.title || 'Bài kiểm tra tự tạo').trim(),
+    description: String(raw.description || '').trim(),
+    timeLimitSec,
+    passages,
+    standaloneQuestions,
+    questions: allQuestions
+  };
+}
+
+function commitExam(next, source) {
+  const prev = examData;
+  examData = next;
+  let ok = true;
+  try {
+    if (prev) localStorage.setItem(STORAGE_PREV, JSON.stringify(prev));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ exam: examData, source }));
+  } catch (_) {
+    ok = false;
+  }
+  refreshHome();
+  document.dispatchEvent(new Event('examchange'));
+  return ok;
+}
+
+function setExam(raw, source) {
+  const next = normalizeExam(raw);
+  if (examData && !confirm('Thay bài kiểm tra hiện tại bằng bộ đề mới?')) {
+    throw new Error('Đã giữ nguyên bài kiểm tra cũ.');
+  }
+  if (!commitExam(next, source)) {
+    alert('Trình duyệt không cho lưu trữ cục bộ. Đề sẽ mất khi đóng trang.');
+  }
+  return next.questions.length;
+}
+
+function loadSavedExam() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (saved && saved.exam) {
+      examData = normalizeExam(saved.exam);
+      return saved.source || 'saved';
+    }
+  } catch (_) {}
+  return null;
+}
+
+function msg(text, cls = '') {
+  const el = $('#load-msg');
+  if (!el) return;
+  el.textContent = text;
+  el.className = 'vc-msg' + (cls ? ' vc-' + cls : '');
+}
+
+/* =====================================================================
+ * 3. TẢI BÀI KIỂM TRA TỪ GIST / LINK
+ * ===================================================================== */
+async function fetchExamFromUrl(url) {
+  url = url.trim();
+  const gistMatch = url.match(/gist\.github\.com\/(?:[^/]+\/)?([0-9a-f]{20,})/i);
+
+  if (gistMatch && !/gist\.githubusercontent\.com/.test(url)) {
+    const res = await fetch('https://api.github.com/gists/' + gistMatch[1]);
+    if (!res.ok) throw new Error('Không tìm thấy Gist (lỗi ' + res.status + ').');
+    const g = await res.json();
+    const files = Object.values(g.files || {});
+    const target = files.find(f => /\.json$/i.test(f.filename)) || files[0];
+    if (!target) throw new Error('Gist không có file nào.');
+    if (target.truncated) {
+      const rawRes = await fetch(target.raw_url);
+      return JSON.parse(await rawRes.text());
+    }
+    return JSON.parse(target.content);
+  }
+
+  const res = await fetch(url);
+  if (!res.ok) throw new Error('Không tải được file từ liên kết.');
+  return JSON.parse(await res.text());
+}
+
+/* =====================================================================
+ * 4. TRANG CHỦ & BỘ LỌC
+ * ===================================================================== */
+function getFilteredQuestions() {
+  if (!examData) return [];
+  const mode = $('#filter-kind')?.value || 'all';
+  if (mode === 'passage') return examData.questions.filter(q => q.kind === 'passage');
+  if (mode === 'standalone') return examData.questions.filter(q => q.kind === 'standalone');
+  return examData.questions;
+}
+
+function refreshHome() {
+  const info = $('#deck-info');
+  if (!info) return;
+
+  if (!examData) {
+    info.textContent = 'Chưa có bài kiểm tra nào. Hãy tải JSON, dán link Gist hoặc dùng đề mẫu.';
+    return;
+  }
+
+  const pCount = examData.passages.length;
+  const pQCount = examData.questions.filter(q => q.kind === 'passage').length;
+  const sQCount = examData.standaloneQuestions.length;
+
+  info.textContent =
+    `${examData.title} — Tổng ${examData.questions.length} câu ` +
+    `(${pCount} đoạn văn / ${pQCount} câu đọc hiểu, ${sQCount} câu riêng lẻ).`;
+}
+
+$('#btn-gist')?.addEventListener('click', async () => {
+  const url = ($('#gist-url')?.value || '').trim();
+  if (!url) return msg('Chưa nhập liên kết Gist hoặc file JSON.', 'err');
+  msg('Đang tải đề kiểm tra...');
+  try {
+    const raw = await fetchExamFromUrl(url);
+    const total = setExam(raw, url);
+    msg(`Đã nạp đề thành công (${total} câu hỏi).`, 'ok');
+  } catch (err) {
+    msg(err instanceof SyntaxError ? 'Nội dung không phải JSON hợp lệ.' : err.message, 'err');
+  }
+});
+
+$('#btn-file')?.addEventListener('click', () => $('#file-input')?.click());
+
+$('#file-input')?.addEventListener('change', async e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  try {
+    const raw = JSON.parse(await file.text());
+    const total = setExam(raw, file.name);
+    msg(`Đã nạp ${total} câu hỏi từ "${file.name}".`, 'ok');
+  } catch (err) {
+    msg(err instanceof SyntaxError ? 'File không đúng định dạng JSON.' : err.message, 'err');
+  }
+  e.target.value = '';
+});
+
+$('#btn-sample')?.addEventListener('click', () => {
+  try {
+    const total = setExam(SAMPLE_EXAM, 'sample');
+    msg(`Đã nạp đề mẫu (${total} câu hỏi).`, 'ok');
+  } catch (err) {
+    msg(err.message, 'err');
+  }
+});
+
+/* =====================================================================
+ * 5. ĐIỀU HƯỚNG MÀN HÌNH
+ * ===================================================================== */
+let cleanup = null;
+
+function showScreen(name) {
+  if (cleanup) {
+    cleanup();
+    cleanup = null;
+  }
+  document.querySelectorAll('.vc-screen').forEach(s => { s.hidden = true; });
+  const target = $('#screen-' + name);
+  if (target) target.hidden = false;
+
+  const backBtn = $('#btn-back');
+  if (backBtn) backBtn.hidden = name === 'home';
+
+  const titleEl = $('#app-title');
+  if (titleEl) titleEl.textContent = TITLES[name] || 'Bài Kiểm Tra JSON';
+
+  if (name === 'exam') {
+    const box = $('#exam-box');
+    const qs = getFilteredQuestions();
+    if (!examData || !qs.length) {
+      box.replaceChildren(
+        h('div', { class: 'pomodoro-timer' },
+          h('h2', {}, 'Chưa có câu hỏi phù hợp'),
+          h('p', { class: 'vc-msg' }, 'Hãy nạp file JSON hoặc đổi bộ lọc loại câu hỏi ở trang chủ.'),
+          h('button', { class: 'vc-primary', onclick: () => history.back() }, 'Quay lại')
+        )
+      );
+      return;
+    }
+    cleanup = initExam(box, qs, examData.timeLimitSec) || null;
+  }
+}
+
+document.addEventListener('click', e => {
+  const go = e.target.closest('[data-go]');
+  if (go) {
+    history.pushState({ screen: go.dataset.go }, '');
+    showScreen(go.dataset.go);
+  }
+  if (e.target.closest('#btn-back')) {
+    history.back();
+  }
+});
+
+window.addEventListener('popstate', e => {
+  showScreen(e.state?.screen || 'home');
+});
+
+/* =====================================================================
+ * 6. HỘP THOẠI & SAO CHÉP
+ * ===================================================================== */
+function alertBox(text) {
+  return new Promise(resolve => {
+    const d = $('#vc-dlg');
+    if (!d || !d.showModal) {
+      alert(text);
+      return resolve();
+    }
+    $('#vc-dlg-text').textContent = text;
+    d.showModal();
+    $('#vc-dlg-ok')?.focus();
+    d.addEventListener('close', resolve, { once: true });
+  });
+}
+
+$('#vc-dlg-ok')?.addEventListener('click', () => $('#vc-dlg')?.close());
+
+async function notify(text) {
+  if (typeof window.showPopup === 'function') {
+    await window.showPopup(text);
+  } else {
+    await alertBox(text);
+  }
+}
+
+function formatQuestionCopy(item, revealed) {
+  const lines = [];
+  if (item.passage) {
+    lines.push(`[Đoạn văn: ${item.passage.title}]`, item.passage.content, '');
+  }
+  lines.push(`Câu hỏi: ${item.question}`);
+  item.shuffledOptions.forEach((opt, idx) => {
+    lines.push(`${String.fromCharCode(65 + idx)}. ${opt.text}`);
+  });
+  if (revealed) {
+    const rightOpt = item.shuffledOptions.find(o => o.isCorrect);
+    if (rightOpt) lines.push(`Đáp án đúng: ${rightOpt.text}`);
+    if (item.explanation) lines.push(`Giải thích: ${item.explanation}`);
+  }
+  return lines.join('\n');
+}
+
+async function copyText(text, btn) {
+  let ok = false;
+  try {
+    await navigator.clipboard.writeText(text);
+    ok = true;
+  } catch (_) {
+    const ta = h('textarea', { style: 'position:fixed;opacity:0' });
+    ta.value = text;
+    document.body.append(ta);
+    ta.select();
+    try { ok = document.execCommand('copy'); } catch (_) {}
+    ta.remove();
+  }
+  const old = btn.dataset.label || btn.textContent;
+  btn.dataset.label = old;
+  btn.textContent = ok ? 'Đã sao chép!' : 'Không sao chép được';
+  setTimeout(() => { btn.textContent = old; }, 1300);
+}
+
+/* =====================================================================
+ * 7. CHẾ ĐỘ LÀM BÀI KIỂM TRA
+ * Mỗi câu: 4 đáp án (1 đúng, 3 sai), tối đa 3 lượt chọn (2 lần thử lại),
+ * hỗ trợ 50/50, gợi ý, không biết, hiển thị đoạn văn nếu có.
+ * ===================================================================== */
+function initExam(box, baseQuestions, timeLimitSec = 0) {
+  const shouldShuffle = $('#shuffle-questions')?.checked ?? true;
+  const qs = (shouldShuffle ? shuffle(baseQuestions) : [...baseQuestions]).map(q => {
+    const taggedOptions = q.options.map((text, idx) => ({
+      text,
+      isCorrect: idx === q.answerIndex
+    }));
+    return {
+      ...q,
+      shuffledOptions: shuffle(taggedOptions)
+    };
+  });
+
+  let idx = 0;
+  let score = 0;
+  let left5050 = 3;
+  const wrong = [];
+  const MAX_TRIES = 3;
+  let remainingSec = timeLimitSec > 0 ? timeLimitSec : 0;
+  let timerId = null;
+
+  const formatClock = sec => {
+    const m = Math.floor(sec / 60);
+    const s = sec % 60;
+    return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  };
+
+  if (timeLimitSec > 0) {
+    timerId = setInterval(() => {
+      remainingSec--;
+      const clockEl = $('#qt-timer');
+      if (clockEl) clockEl.textContent = `Thời gian: ${formatClock(Math.max(0, remainingSec))}`;
+      if (remainingSec <= 0) {
+        clearInterval(timerId);
+        timerId = null;
+        finish(true);
+      }
+    }, 1000);
+  }
+
+  function draw() {
+    const item = qs[idx];
+    const correctOpt = item.shuffledOptions.find(o => o.isCorrect);
+    let tries = 0;
+    let locked = false;
+    let used5050 = false;
+    let revealed = false;
+
+    const fb = h('div', { class: 'vc-fb' });
+    const hintBox = h('div', { class: 'vc-hintbox', hidden: true });
+
+    const optionButtons = item.shuffledOptions.map((opt, oIdx) => {
+      const label = `${String.fromCharCode(65 + oIdx)}. ${opt.text}`;
+      return h(
+        'button',
+        {
+          class: 'vc-opt',
+          onclick: e => handlePick(opt, e.currentTarget)
+        },
+        label
+      );
+    });
+
+    const b5050 = h(
+      'button',
+      {
+        onclick: () => {
+          if (locked || used5050 || left5050 <= 0) return;
+          const wrongBtns = optionButtons.filter((btn, i) => !btn.disabled && !item.shuffledOptions[i].isCorrect);
+          shuffle(wrongBtns).slice(0, 2).forEach(btn => {
+            btn.disabled = true;
+            btn.classList.add('vc-gone');
+          });
+          used5050 = true;
+          left5050--;
+          b5050.textContent = `50/50 (${left5050})`;
+          b5050.disabled = true;
+        },
+        disabled: left5050 <= 0
+      },
+      `50/50 (${left5050})`
+    );
+
+    const bHint = h(
+      'button',
+      {
+        onclick: () => {
+          hintBox.textContent = item.hint || 'Câu hỏi này chưa có gợi ý.';
+          hintBox.hidden = false;
+          bHint.disabled = true;
+        }
+      },
+      'Gợi ý'
+    );
+
+    const bDunno = h(
+      'button',
+      {
+        onclick: () => {
+          if (locked) return;
+          locked = true;
+          wrong.push(item);
+          reveal('Không sao, cùng xem đáp án đúng nhé.', false);
+        }
+      },
+      'Tôi không biết'
+    );
+
+    function reveal(statusText, isOk) {
+      revealed = true;
+      [...optionButtons, b5050, bHint, bDunno].forEach(b => { b.disabled = true; });
+      optionButtons.forEach((btn, i) => {
+        if (item.shuffledOptions[i].isCorrect) {
+          btn.classList.add('vc-right');
+        }
+      });
+
+      fb.replaceChildren(
+        h(
+          'div',
+          { class: 'vc-sheet ' + (isOk ? 'vc-sheet-ok' : 'vc-sheet-bad') },
+          h(
+            'div',
+            { class: 'vc-sheet-body', role: 'status' },
+            h('strong', {}, statusText),
+            !isOk && h('div', {}, 'Đáp án đúng: ' + correctOpt.text),
+            item.explanation && h('div', { class: 'vc-note', style: 'margin-top:6px' }, 'Giải thích: ' + item.explanation)
+          ),
+          h(
+            'button',
+            {
+              class: 'vc-primary',
+              onclick: () => {
+                idx++;
+                idx < qs.length ? draw() : finish(false);
+              }
+            },
+            idx === qs.length - 1 ? 'Xem kết quả' : 'Câu tiếp theo'
+          )
+        )
+      );
+    }
+
+    async function handlePick(opt, btn) {
+      if (locked) return;
+      locked = true;
+
+      if (opt.isCorrect) {
+        if (tries === 0) {
+          score++;
+          reveal('Chính xác!', true);
+        } else {
+          wrong.push(item);
+          reveal('Đúng rồi! Vì đã thử lại nên câu này không tính điểm.', true);
+        }
+        return;
+      }
+
+      tries++;
+      btn.disabled = true;
+      btn.classList.add('vc-wrong');
+
+      if (tries >= MAX_TRIES) {
+        await notify('Chưa đúng rồi! Bạn đã hết lượt thử lại cho câu này.');
+        wrong.push(item);
+        reveal('Hết lượt thử lại.', false);
+      } else {
+        await notify(`Chưa đúng! Bạn còn ${MAX_TRIES - tries} lần thử lại.`);
+        locked = false;
+      }
+    }
+
+    const passageBlock = item.passage
+      ? h(
+          'article',
+          { class: 'pomodoro-timer', style: 'margin-bottom:14px;text-align:left' },
+          h('div', { class: 'vc-tag', style: 'margin-bottom:6px' }, 'Đoạn văn đọc hiểu'),
+          h('h3', { style: 'margin:0 0 8px' }, item.passage.title),
+          h('p', { style: 'white-space:pre-line;line-height:1.6;margin:0' }, item.passage.content),
+          item.passage.note && h('p', { class: 'vc-note', style: 'margin-top:8px' }, item.passage.note)
+        )
+      : null;
+
+    box.replaceChildren(
+      h(
+        'div',
+        { class: 'vc-meta' },
+        h('span', {}, `Câu ${idx + 1}/${qs.length} · ${item.topic}`),
+        h(
+          'span',
+          {},
+          `Điểm: ${score}`,
+          timeLimitSec > 0 ? h('span', { id: 'qt-timer', style: 'margin-left:10px' }, ` · ${formatClock(Math.max(0, remainingSec))}`) : null
+        )
+      ),
+      h('div', { class: 'vc-bar' }, h('i', { style: `width:${(idx / qs.length) * 100}%` })),
+      passageBlock,
+      h('div', { class: 'vc-q' }, item.question),
+      h('div', { class: 'vc-opts' }, optionButtons),
+      h('hr', { style: 'border:0;border-top:1px solid #ccc;margin:16px 0' }),
+      h('div', { class: 'vc-tools' }, b5050, bHint, bDunno),
+      hintBox,
+      h(
+        'button',
+        {
+          class: 'vc-copy',
+          onclick: e => copyText(formatQuestionCopy(item, revealed), e.currentTarget)
+        },
+        'Sao chép câu hỏi'
+      ),
+      fb
+    );
+  }
+
+  function finish(isTimeout) {
+    if (timerId) {
+      clearInterval(timerId);
+      timerId = null;
+    }
+    box.replaceChildren(
+      h(
+        'div',
+        { class: 'pomodoro-timer vc-result' },
+        h('h2', {}, isTimeout ? 'Hết giờ làm bài!' : 'Hoàn thành bài kiểm tra'),
+        h('div', { class: 'vc-score' }, `${score}/${qs.length}`),
+        wrong.length
+          ? h(
+              'p',
+              { class: 'vc-msg' },
+              'Cần ôn lại: ' + wrong.map(w => w.question).join(' | ')
+            )
+          : h('p', { class: 'vc-msg vc-ok' }, 'Đỉnh chóp! Bạn trả lời đúng ngay lần đầu tất cả câu hỏi.'),
+        h(
+          'div',
+          { class: 'vc-row', style: 'margin-top:12px' },
+          h('button', { class: 'vc-primary', onclick: () => showScreen('exam') }, 'Làm lại'),
+          h('button', { onclick: () => history.back() }, 'Về trang chủ')
+        )
+      )
+    );
+  }
+
+  draw();
+  return () => {
+    if (timerId) clearInterval(timerId);
+  };
+}
+
+/* =====================================================================
+ * 8. KHỞI ĐỘNG
+ * ===================================================================== */
+const loadedSource = loadSavedExam();
+refreshHome();
+if (loadedSource) msg('Đã khôi phục bài kiểm tra đã lưu.', 'ok');
+
+function fillUrlFromHash() {
+  let rawHash = location.hash.slice(1);
+  try { rawHash = decodeURIComponent(rawHash); } catch (_) { return; }
+  if (!/^https?:\/\/\S+$/i.test(rawHash)) return;
+  const input = $('#gist-url');
+  if (input) {
+    input.value = rawHash;
+    msg('Đã điền sẵn link từ URL. Bấm "Tải từ Gist" để nạp đề.', 'ok');
+  }
+}
+
+fillUrlFromHash();
+window.addEventListener('hashchange', fillUrlFromHash);
+})();
