@@ -197,28 +197,85 @@ function closeTransPanel() {
 // Dịch ngay trong app (bảng trượt từ dưới lên) để người học không rời mạch đọc.
 // Lưu ý: translate.google.com không cho nhúng vào iframe/webview của trang web,
 // nên dùng điểm cuối dịch của Google để lấy bản dịch; lỗi thì có nút mở Google Dịch.
+function buildGoogleTranslateUrl(text) {
+  const cleanText = String(text ?? '').trim();
+  const safeText = cleanText.length > 1800 ? cleanText.slice(0, 1800) : cleanText;
+  return 'https://translate.google.com/?sl=auto&tl=vi&text=' + encodeURIComponent(safeText);
+}
+
+// Dùng chung cho cả nút "Mở trong Google Dịch" và khi dịch trên app lỗi
+function launchGoogleTranslate(text, outEl, { autoOpenTab = false } = {}) {
+  const cleanText = String(text ?? '').trim();
+  if (!cleanText) {
+    if (outEl) {
+      outEl.textContent = 'Không có nội dung để dịch.';
+      outEl.classList.add('is-error');
+    }
+    return;
+  }
+
+  const link = buildGoogleTranslateUrl(cleanText);
+  const tab = window.open(link, '_blank', 'noopener,noreferrer');
+
+  if (!outEl) return;
+  outEl.classList.add('is-error');
+
+  if (autoOpenTab) {
+    outEl.textContent = tab
+      ? 'Chưa dịch trực tiếp được nên đã mở Google Dịch ở tab mới kèm sẵn nội dung. Dịch xong quay lại tab này để làm tiếp.'
+      : 'Chưa dịch trực tiếp được và trình duyệt đã chặn tab mới. Bấm "Mở trong Google Dịch" bên dưới.';
+  } else {
+    outEl.textContent = tab
+      ? 'Đã mở Google Dịch ở tab mới kèm sẵn nội dung.'
+      : 'Trình duyệt đã chặn mở tab mới. Bấm "Mở trong Google Dịch" bên dưới.';
+  }
+}
+
 async function openTranslate(text) {
   closeTransPanel();
-  const link = 'https://translate.google.com/?sl=auto&tl=vi&op=translate&text=' + encodeURIComponent(text);
+
+  const cleanText = String(text ?? '').trim();
+  const link = buildGoogleTranslateUrl(cleanText);
   const out = h('div', { class: 'qt-trans-out' }, 'Đang dịch...');
+  const openBtn = h(
+    'a',
+    {
+      class: 'qt-trans-link',
+      href: link,
+      target: '_blank',
+      rel: 'noopener noreferrer',
+      onclick: e => {
+        e.preventDefault();
+        launchGoogleTranslate(cleanText, out, { autoOpenTab: false });
+      }
+    },
+    'Mở trong Google Dịch'
+  );
 
   transPanel = h('div', { class: 'qt-trans', role: 'dialog', 'aria-label': 'Bản dịch' },
     h('div', { class: 'qt-trans-head' },
       h('strong', {}, 'Dịch sang tiếng Việt'),
       h('button', { type: 'button', 'aria-label': 'Đóng', onclick: closeTransPanel }, '×')
     ),
-    h('div', { class: 'qt-trans-src' }, text),
+    h('div', { class: 'qt-trans-src' }, cleanText || '(Trống)'),
     out,
-    h('a', { class: 'qt-trans-link', href: link, target: '_blank', rel: 'noopener noreferrer' }, 'Mở trong Google Dịch')
+    openBtn
   );
   const panel = transPanel;
   document.body.append(panel);
 
+  if (!cleanText) {
+    out.textContent = 'Không có nội dung để dịch.';
+    out.classList.add('is-error');
+    return;
+  }
+
   try {
-    if (text.length > 1800) throw new Error('too long');
+    if (cleanText.length > 1800) throw new Error('too long');
     const url = 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=vi&dt=t&q=' +
-      encodeURIComponent(text);
-    // Giới hạn 4 giây để nếu lỗi vẫn kịp mở tab mới (trình duyệt chỉ cho mở tab trong vài giây sau khi bấm)
+      encodeURIComponent(cleanText);
+
+    // Giới hạn 4 giây để nếu lỗi vẫn kịp mở tab mới trong khung thời gian cho phép của trình duyệt
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), 4000);
     let res;
@@ -227,21 +284,18 @@ async function openTranslate(text) {
     } finally {
       clearTimeout(timer);
     }
+
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const data = await res.json();
     const result = (data?.[0] || []).map(part => part?.[0] || '').join('').trim();
     if (!result) throw new Error('empty');
+
+    if (transPanel !== panel) return;
+    out.classList.remove('is-error');
     out.textContent = result;
   } catch (_) {
-    // Không dịch được trong app -> tự mở Google Dịch ở tab mới kèm sẵn văn bản
-    const tab = window.open(link, '_blank');
-    if (tab) {
-      try { tab.opener = null; } catch (_) {}
-      out.textContent = 'Chưa dịch trực tiếp được nên đã mở Google Dịch ở tab mới. Dịch xong quay lại tab này để làm tiếp.';
-    } else {
-      out.textContent = 'Chưa dịch trực tiếp được, và trình duyệt đã chặn tab mới. Bấm "Mở trong Google Dịch" bên dưới.';
-    }
-    out.classList.add('is-error');
+    if (transPanel !== panel) return;
+    launchGoogleTranslate(cleanText, out, { autoOpenTab: true });
   }
 }
 

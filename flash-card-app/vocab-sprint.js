@@ -160,6 +160,92 @@ function msg(text, cls = '') {
   m.className = 'vc-msg' + (cls ? ' vc-' + cls : '');
 }
 
+/* ---------------------------------------------------------------------
+ * THẺ ĐÃ LƯU
+ * Lưu theo "id" của thẻ trong bộ từ hiện tại (dùng chung cho cả các chế độ:
+ * flashcard, điền từ, quiz, ghép từ). Khi nạp bộ từ mới, các id cũ không
+ * còn ý nghĩa nữa nên danh sách này sẽ được xóa (xem sự kiện 'deckchange').
+ * ------------------------------------------------------------------- */
+function readSaved() {
+  try { return new Set(JSON.parse(localStorage.getItem('vocab-saved')) || []); }
+  catch (e) { return new Set(); }
+}
+const savedIds = readSaved(); // tập hợp id các thẻ đã lưu
+
+function persistSaved() {
+  try { localStorage.setItem('vocab-saved', JSON.stringify([...savedIds])); } catch (e) { }
+}
+
+const isSaved = id => savedIds.has(id);
+
+// Các thẻ đã lưu, lấy từ bộ từ hiện tại (giữ nguyên thứ tự trong deck)
+const savedList = () => deck.filter(c => savedIds.has(c.id));
+
+// Chữ + kiểu hiển thị của nút Lưu theo trạng thái hiện tại (dùng chung mọi nơi)
+const SAVED_ON_STYLE = 'border-color:var(--ok, #2e7d32);color:var(--ok, #2e7d32);font-weight:600';
+function saveLabel(id, offLabel) { return isSaved(id) ? 'Đã lưu ✓' : offLabel; }
+function saveStyle(id) { return isSaved(id) ? SAVED_ON_STYLE : ''; }
+
+// Bật/tắt trạng thái lưu của 1 thẻ, cập nhật luôn nút bấm (nếu có)
+// offLabel: chữ hiển thị khi KHÔNG còn được lưu (mỗi màn hình dùng chữ khác nhau)
+// Cố ý KHÔNG đổi class (vd: gắn thêm 'vc-primary') để tránh nút đổi kích thước/tràn ra
+// khi trộn với các nút khác trong cùng hàng (lỗi UI nút Lưu bị to/tràn ở flashcard).
+function toggleSaved(card, btn, offLabel = 'Lưu') {
+  isSaved(card.id) ? savedIds.delete(card.id) : savedIds.add(card.id);
+  persistSaved();
+  if (btn) {
+    btn.textContent = saveLabel(card.id, offLabel);
+    btn.style.cssText = saveStyle(card.id);
+  }
+  updateSavedCount();
+}
+
+// Cập nhật số đếm trên nút "Làm những bài đã lưu" ở trang chủ
+function updateSavedCount() {
+  const btn = $('#btn-saved-session');
+  if (btn) btn.textContent = `Làm những bài đã lưu (${savedIds.size})`;
+}
+
+// Bộ từ mới được nạp -> id không còn khớp nghĩa cũ -> xóa danh sách đã lưu
+document.addEventListener('deckchange', () => {
+  if (!savedIds.size) return;
+  savedIds.clear();
+  persistSaved();
+  updateSavedCount();
+});
+
+// true khi đang ôn tập "bộ thẻ đã lưu" thay vì bộ từ đang chọn ở trang chủ
+let usingSaved = false;
+
+// Hiện hộp chọn cách ôn tập các thẻ đã lưu (flashcard / điền từ / quiz)
+// Dùng popup hệ thống (showPopup/showDropdownPrompt) thay vì tự dựng hộp thoại
+function openSavedChooser() {
+  if (!savedIds.size) {
+    showPopup('Chưa có thẻ đã lưu', 'Bạn chưa lưu thẻ nào. Khi học, hãy bấm nút "Lưu" để thêm thẻ vào đây.');
+    return;
+  }
+  const modeByLabel = { 'Flashcard': 'flashcard', 'Điền từ': 'typing', 'Quiz': 'quiz' };
+  showDropdownPrompt(`Chọn cách ôn tập ${savedIds.size} thẻ đã lưu`, Object.keys(modeByLabel), val => {
+    if (modeByLabel[val]) goSaved(modeByLabel[val]);
+  });
+}
+
+// Chuyển sang 1 chế độ nhưng dùng bộ thẻ đã lưu thay vì currentCards()
+function goSaved(mode) {
+  usingSaved = true;
+  history.pushState({ screen: mode, saved: true }, '');
+  showScreen(mode);
+}
+
+// Cổng dùng chung cho các màn hình ngoài như Ghép từ (vocab-tiles.js)
+window.VocabSave = {
+  isSaved,
+  label: (id, offLabel = 'Lưu') => saveLabel(id, offLabel),
+  style: id => saveStyle(id),
+  toggle: (card, btn, offLabel = 'Lưu') => toggleSaved(card, btn, offLabel),
+  list: () => savedList()
+};
+
 
 /* =====================================================================
  * 3. TẢI BỘ TỪ TỪ GIST / LINK
@@ -192,8 +278,9 @@ async function fetchGist(url) {
  * 4. TRANG CHỦ
  * ===================================================================== */
 
-// Lấy các thẻ theo bộ lọc loại đang chọn
+// Lấy các thẻ theo bộ lọc loại đang chọn, hoặc bộ thẻ đã lưu nếu usingSaved=true
 function currentCards() {
+  if (usingSaved) return savedList();
   const t = $('#filter-type').value;
   return t === 'all' ? deck : deck.filter(c => c.type === t);
 }
@@ -207,6 +294,21 @@ function refreshHome() {
   $('#deck-info').textContent = deck.length
     ? `Đang có ${deck.length} thẻ.`
     : 'Chưa có bộ từ nào. Hãy tải từ Gist, file hoặc dùng bộ mẫu.';
+
+  // Thẻ "Ôn tập thẻ đã lưu": tạo 1 lần, nằm trong 1 card pomodoro-timer giống các card khác
+  // ở trang chủ (không trôi nổi ngoài card, không dùng style width:100% rời rạc).
+  let btnSaved = $('#btn-saved-session');
+  if (!btnSaved) {
+    const home = $('#screen-home');
+    if (home) {
+      btnSaved = h('button', { id: 'btn-saved-session', class: 'vc-primary vc-full', onclick: openSavedChooser }, '');
+      home.append(h('div', { class: 'pomodoro-timer' },
+        h('h2', {}, 'Ôn tập thẻ đã lưu'),
+        h('p', { class: 'vc-msg' }, 'Xem lại những thẻ bạn đã bấm "Lưu" khi học qua flashcard, quiz hay điền từ.'),
+        btnSaved));
+    }
+  }
+  if (btnSaved) btnSaved.textContent = `Làm những bài đã lưu (${savedIds.size})`;
 }
 
 // Nút "Tải từ Gist"
@@ -264,11 +366,16 @@ function showScreen(name) {
     const need = name === 'quiz' ? 4 : name === 'editor' ? 0 : 1; // số thẻ tối thiểu
     const box = $('#' + name + '-box');
     if (cards.length < need) {
+      const notEnoughMsg = usingSaved
+        ? (name === 'quiz'
+            ? 'Quiz cần ít nhất 4 thẻ đã lưu để có đủ đáp án. Hãy lưu thêm thẻ khi học.'
+            : 'Bạn chưa lưu thẻ nào. Khi học, hãy bấm nút "Lưu" để thêm thẻ vào đây.')
+        : (name === 'quiz'
+            ? 'Quiz cần ít nhất 4 thẻ để có đủ đáp án. Hãy nạp thêm từ hoặc chọn "Tất cả loại".'
+            : 'Hãy nạp bộ từ ở trang chủ trước.');
       box.replaceChildren(h('div', { class: 'pomodoro-timer' },
         h('h2', {}, 'Chưa đủ thẻ'),
-        h('p', { class: 'vc-msg' }, name === 'quiz'
-          ? 'Quiz cần ít nhất 4 thẻ để có đủ đáp án. Hãy nạp thêm từ hoặc chọn "Tất cả loại".'
-          : 'Hãy nạp bộ từ ở trang chủ trước.')));
+        h('p', { class: 'vc-msg' }, notEnoughMsg)));
       return;
     }
     cleanup = { flashcard: initFlashcard, quiz: initQuiz, typing: initTyping, editor: window.initEditor }[name](box, cards) || null;
@@ -279,6 +386,7 @@ function showScreen(name) {
 document.addEventListener('click', e => {
   const go = e.target.closest('[data-go]');
   if (go) {
+    usingSaved = false; // các nút điều hướng thường luôn dùng bộ thẻ theo bộ lọc, không phải bộ đã lưu
     history.pushState({ screen: go.dataset.go }, '');
     showScreen(go.dataset.go);
   }
@@ -286,7 +394,10 @@ document.addEventListener('click', e => {
 });
 
 // Nút Back của trình duyệt / điện thoại
-window.addEventListener('popstate', e => showScreen(e.state?.screen || 'home'));
+window.addEventListener('popstate', e => {
+  usingSaved = !!(e.state && e.state.saved);
+  showScreen(e.state?.screen || 'home');
+});
 
 
 /* =====================================================================
@@ -344,8 +455,15 @@ const copyBtn = getText => h('button', { class: 'vc-copy', onclick: e => copyTex
  * ===================================================================== */
 function initFlashcard(box, cards) {
   // i: thẻ hiện tại | flipped: đã lật | dir: hướng hiệu ứng | busy: đang chuyển thẻ
-  let list = shuffle(cards), i = 0, flipped = false, dir = 0, busy = false;
+  // viewingSaved: đang xem danh sách thẻ đã lưu thay vì bộ thẻ chính của màn hình này
+  let list = shuffle(cards), i = 0, flipped = false, dir = 0, busy = false, viewingSaved = usingSaved;
   const known = new Set(); // id các thẻ đã nhớ
+
+  // Các thẻ "chính" của bộ từ hiện tại (không phụ thuộc usingSaved), dùng để có đường quay lại
+  const mainCards = () => {
+    const t = $('#filter-type').value;
+    return t === 'all' ? deck : deck.filter(c => c.type === t);
+  };
 
   // Phím tắt: Space/Enter lật thẻ, mũi tên chuyển thẻ
   const onKey = e => {
@@ -371,6 +489,29 @@ function initFlashcard(box, cards) {
   function go(d) {
     const n = Math.min(list.length - 1, Math.max(0, i + d));
     if (n !== i && !busy) move(n, d > 0 ? 1 : -1);
+  }
+
+  // Chuyển danh sách đang học sang các thẻ đã lưu (ôn tập ngay trong màn hình Ghép từ)
+  function viewSaved() {
+    const sv = savedList();
+    if (!sv.length) {
+      showPopup('Chưa có thẻ đã lưu', 'Bạn chưa lưu thẻ nào. Hãy bấm "Lưu thẻ này" khi học để thêm vào đây.');
+      return;
+    }
+    list = shuffle(sv);
+    viewingSaved = true;
+    i = 0; dir = 0; known.clear();
+    draw();
+  }
+
+  // Quay lại bộ thẻ chính (thoát khỏi chế độ xem thẻ đã lưu)
+  function viewMain() {
+    const m = mainCards();
+    if (!m.length) { showPopup('Chưa có thẻ', 'Hãy nạp bộ từ ở trang chủ trước.'); return; }
+    list = shuffle(m);
+    viewingSaved = false;
+    i = 0; dir = 0; known.clear();
+    draw();
   }
 
   // Đánh dấu đã nhớ / chưa nhớ rồi sang thẻ kế
@@ -402,7 +543,7 @@ function initFlashcard(box, cards) {
               h('span', { class: 'vc-tag' }, c.type),
               h('p', { class: 'vc-big' }, c.front),
               hint,
-              speakBtn(c.front, 'position:absolute;top:8px;right:8px')), 
+              speakBtn(c.front, 'position:absolute;top:8px;right:8px')),
             h('div', { class: 'vc-face vc-back' },
               h('p', { class: 'vc-big', style: 'font-size:1.3rem' }, c.back),
               c.example && h('div', { class: 'vc-ex' }, c.example),
@@ -418,12 +559,14 @@ function initFlashcard(box, cards) {
         h('button', { onclick: () => { known.delete(c.id); if (!flipped) flip(); } }, 'Tôi không biết'),
         h('button', { onclick: () => go(-1), disabled: i === 0 }, '<< Trước '),
         h('button', { onclick: () => go(1), disabled: i === list.length - 1 }, ' Sau >>'),
-        h('button', { onclick: e => copyText(cardText(c, 'full'), e.currentTarget) }, 'Sao chép')),
-        h('div', { class: 'vc-row', style: 'margin-top:8px' },
+        h('button', { onclick: e => copyText(cardText(c, 'full'), e.currentTarget) }, 'Sao chép'),
+        h('button', { style: saveStyle(c.id),
+          onclick: e => toggleSaved(c, e.currentTarget, 'Lưu thẻ này') }, saveLabel(c.id, 'Lưu thẻ này'))),
+      h('div', { class: 'vc-row', style: 'margin-top:8px' },
         h('button', { onclick: () => { if (!busy) { list = shuffle(list); i = 0; dir = 0; draw(); } } }, 'Xáo trộn'),
-      ));
-
-    // nên được tạo ra nhưng không hiện trên màn hình.
+        viewingSaved
+          ? h('button', { onclick: viewMain }, 'Quay lại các thẻ chính')
+          : h('button', { onclick: viewSaved }, 'Xem thẻ đã lưu')));
 
     dir = 0;
   }
@@ -432,7 +575,6 @@ function initFlashcard(box, cards) {
   draw();
   return () => document.removeEventListener('keydown', onKey); // dọn dẹp khi rời màn hình
 }
-
 
 /* =====================================================================
  * 8. CHẾ ĐỘ QUIZ
@@ -489,14 +631,18 @@ function initQuiz(box, cards) {
       revealed = true;
       [...btns, b5050, bHint, bDunno].forEach(b => b.disabled = true);
       btns.forEach(b => { if (b.textContent === c.back) b.classList.add('vc-right'); });
-      // Bảng kết quả dính đáy màn hình, gồm lời nhắn và nút sang câu
+      const saveBtn = h('button', { style: saveStyle(c.id),
+        onclick: e => toggleSaved(c, e.currentTarget) }, saveLabel(c.id, 'Lưu'));
+      // Bảng kết quả dính đáy màn hình, gồm lời nhắn, nút Lưu và nút sang câu
       fb.replaceChildren(h('div', { class: 'vc-sheet ' + (ok ? 'vc-sheet-ok' : 'vc-sheet-bad') },
         h('div', { class: 'vc-sheet-body', role: 'status' },
           h('strong', {}, text),
           !ok && h('div', {}, 'Đáp án: ' + c.back),
           c.example && h('div', { class: 'vc-ex' }, c.example)),
-        h('button', { class: 'vc-primary', onclick: () => { i++; i < qs.length ? draw() : finish(); } },
-          i === qs.length - 1 ? 'Xem kết quả' : 'Câu tiếp theo')));
+        h('div', { class: 'vc-row' },
+          saveBtn,
+          h('button', { class: 'vc-primary', style: 'flex:1', onclick: () => { i++; i < qs.length ? draw() : finish(); } },
+            i === qs.length - 1 ? 'Xem kết quả' : 'Câu tiếp theo'))));
     }
 
     // Xử lý khi chọn đáp án. showPopup không định nghĩa trong file này
@@ -514,11 +660,11 @@ function initQuiz(box, cards) {
       b.disabled = true;
       b.classList.add('vc-wrong');
       if (tries >= MAX_TRIES) {
-        await showPopup('Sai rồi! Bạn đã hết lượt thử lại.');
+        // await showPopup('Sai rồi! Bạn đã hết lượt thử lại.');
         wrong.push(c);
         reveal('Chưa đúng.');
       } else {
-        await showPopup(`Chưa đúng! Bạn còn ${MAX_TRIES - tries} lần thử lại.`);
+        // await showPopup(`Chưa đúng! Bạn còn ${MAX_TRIES - tries} lần thử lại.`);
         locked = false;
       }
     }
@@ -590,14 +736,18 @@ function initTyping(box, cards) {
       ok ? score++ : wrong.push(c);
       input.disabled = check.disabled = bDunno.disabled = bHint.disabled = true;
       input.style.borderColor = ok ? 'var(--ok)' : 'var(--bad)';
+      const saveBtn = h('button', { style: saveStyle(c.id),
+        onclick: e => toggleSaved(c, e.currentTarget) }, saveLabel(c.id, 'Lưu'));
       fb.replaceChildren(
         h('div', { class: ok ? 'vc-msg vc-ok' : 'vc-msg vc-err' }, ok ? 'Chính xác!' : skipped ? 'Đáp án:' : 'Chưa đúng. Đáp án:'),
         h('p', { class: 'vc-big', style: 'font-size:1.3rem;margin-top:4px' }, c.front),
         c.phonetic && h('div', { class: 'vc-ph' }, c.phonetic),
         c.example && h('div', { class: 'vc-ex' }, c.example),
         c.note && h('div', { class: 'vc-note' }, c.note),
-        h('button', { class: 'vc-primary', style: 'width:100%;margin-top:12px', onclick: () => { i++; i < qs.length ? draw() : finish(); } },
-          i === qs.length - 1 ? 'Xem kết quả' : 'Câu tiếp'));
+        h('div', { class: 'vc-row', style: 'margin-top:12px' },
+          saveBtn,
+          h('button', { class: 'vc-primary', style: 'flex:1', onclick: () => { i++; i < qs.length ? draw() : finish(); } },
+            i === qs.length - 1 ? 'Xem kết quả' : 'Câu tiếp')));
     }
 
     box.replaceChildren(
