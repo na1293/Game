@@ -10,3 +10,5 @@
 - search.js: Xử lý search
 - tomato_month.js: Phần game hóa lấy dữ liệu giá cà chua, nhận/ bán cà chua và update UI cà chua
 
+# Một lưu ý quan trọng:
+- Trong phần làm bài tập (quiz-test.html) đang sử dụng Google dịch

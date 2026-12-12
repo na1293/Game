@@ -90,26 +90,166 @@ const stripBold = str => String(str ?? '').replace(/\*\*(.+?)\*\*/g, '$1');
 
 // Tách văn bản theo từng dòng (\n). Kiểu dáng nằm trong css/quiz-question.css:
 // vc-q-line = 1 dòng, vc-q-box = dòng nằm trong ô (chỉ khi có nhiều dòng), vc-q-gap = dòng trống.
-// Bấm vào 1 dòng để tô màu đánh dấu (is-active); bấm lại hoặc bấm dòng khác để đổi/bỏ.
+// - Chạm vào 1 dòng: tô màu đánh dấu (is-active); chạm lại hoặc chạm dòng khác để bỏ/đổi.
+// - Nhấn giữ 1 dòng: hiện nút nhỏ phía trên ngón tay với "Sao chép" và "Dịch".
 function richLines(str, { box = true } = {}) {
   const lines = String(str ?? '').split('\n');
   const multi = box && lines.filter(l => l.trim()).length > 1;
-  return lines.map(line =>
-    line.trim()
-      ? h('div', {
-          class: 'vc-q-line' + (multi ? ' vc-q-box' : ''),
-          onclick: e => {
-            // Đang bôi đen chữ để copy thì không đổi dấu
-            if (String(window.getSelection?.() || '').length) return;
-            const el = e.currentTarget;
-            const wasActive = el.classList.contains('is-active');
-            el.parentElement?.querySelectorAll('.is-active').forEach(x => x.classList.remove('is-active'));
-            if (!wasActive) el.classList.add('is-active');
-          }
-        }, richText(line))
-      : h('div', { class: 'vc-q-gap' })
-  );
+  return lines.map(line => {
+    if (!line.trim()) return h('div', { class: 'vc-q-gap' });
+
+    const el = h('div', {
+      class: 'vc-q-line' + (multi ? ' vc-q-box' : ''),
+      onclick: e => {
+        // Vừa nhấn giữ xong thì bỏ qua cú "click" đi kèm khi nhả tay
+        if (el.dataset.lp) { delete el.dataset.lp; return; }
+        // Đang bôi đen chữ thì không đổi dấu
+        if (String(window.getSelection?.() || '').length) return;
+        setActiveLine(el, !el.classList.contains('is-active'));
+      }
+    }, richText(line));
+
+    attachLongPress(el, (x, y) => {
+      setActiveLine(el, true);
+      showLinePop(x, y, el.textContent.trim());
+    });
+    return el;
+  });
 }
+
+// Bật/tắt màu đánh dấu cho 1 dòng (mỗi nhóm chỉ có 1 dòng được tô)
+function setActiveLine(el, on) {
+  el.parentElement?.querySelectorAll('.is-active').forEach(x => x.classList.remove('is-active'));
+  if (on) el.classList.add('is-active');
+}
+
+/* ---------- Nhấn giữ: menu nhỏ "Sao chép" / "Dịch" ---------- */
+const LONG_PRESS_MS = 500;
+const LONG_PRESS_MOVE_PX = 10;
+let linePop = null;
+let transPanel = null;
+
+function attachLongPress(el, onLong) {
+  let timer = null;
+  let sx = 0;
+  let sy = 0;
+  const cancel = () => { clearTimeout(timer); timer = null; };
+
+  el.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    sx = e.clientX;
+    sy = e.clientY;
+    cancel();
+    timer = setTimeout(() => {
+      timer = null;
+      el.dataset.lp = '1';
+      onLong(sx, sy);
+    }, LONG_PRESS_MS);
+  });
+  el.addEventListener('pointermove', e => {
+    if (timer && Math.hypot(e.clientX - sx, e.clientY - sy) > LONG_PRESS_MOVE_PX) cancel();
+  });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => el.addEventListener(t, cancel));
+  // Không cho menu mặc định của trình duyệt bật lên khi nhấn giữ
+  el.addEventListener('contextmenu', e => e.preventDefault());
+}
+
+function closeLinePop() {
+  linePop?.remove();
+  linePop = null;
+}
+
+function showLinePop(x, y, text) {
+  closeLinePop();
+  const bCopy = h('button', {
+    type: 'button',
+    onclick: async e => {
+      await copyText(text, e.currentTarget);
+      setTimeout(closeLinePop, 900);
+    }
+  }, 'Sao chép');
+  const bTrans = h('button', {
+    type: 'button',
+    onclick: () => {
+      closeLinePop();
+      openTranslate(text);
+    }
+  }, 'Dịch');
+
+  linePop = h('div', { class: 'qt-pop', role: 'menu' }, bCopy, bTrans);
+  document.body.append(linePop);
+
+  // Đặt ngay phía trên ngón tay, không để tràn khỏi màn hình
+  const w = linePop.offsetWidth;
+  const ph = linePop.offsetHeight;
+  const left = Math.min(Math.max(8, x - w / 2), window.innerWidth - w - 8);
+  let top = y - ph - 24;
+  if (top < 8) top = y + 28;
+  linePop.style.left = left + 'px';
+  linePop.style.top = top + 'px';
+}
+
+function closeTransPanel() {
+  transPanel?.remove();
+  transPanel = null;
+}
+
+// Dịch ngay trong app (bảng trượt từ dưới lên) để người học không rời mạch đọc.
+// Lưu ý: translate.google.com không cho nhúng vào iframe/webview của trang web,
+// nên dùng điểm cuối dịch của Google để lấy bản dịch; lỗi thì có nút mở Google Dịch.
+async function openTranslate(text) {
+  closeTransPanel();
+  const link = 'https://translate.google.com/?sl=auto&tl=vi&op=translate&text=' + encodeURIComponent(text);
+  const out = h('div', { class: 'qt-trans-out' }, 'Đang dịch...');
+
+  transPanel = h('div', { class: 'qt-trans', role: 'dialog', 'aria-label': 'Bản dịch' },
+    h('div', { class: 'qt-trans-head' },
+      h('strong', {}, 'Dịch sang tiếng Việt'),
+      h('button', { type: 'button', 'aria-label': 'Đóng', onclick: closeTransPanel }, '×')
+    ),
+    h('div', { class: 'qt-trans-src' }, text),
+    out,
+    h('a', { class: 'qt-trans-link', href: link, target: '_blank', rel: 'noopener noreferrer' }, 'Mở trong Google Dịch')
+  );
+  const panel = transPanel;
+  document.body.append(panel);
+
+  try {
+    if (text.length > 1800) throw new Error('too long');
+    const url = 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=vi&dt=t&q=' +
+      encodeURIComponent(text);
+    // Giới hạn 4 giây để nếu lỗi vẫn kịp mở tab mới (trình duyệt chỉ cho mở tab trong vài giây sau khi bấm)
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 4000);
+    let res;
+    try {
+      res = await fetch(url, { signal: ctrl.signal });
+    } finally {
+      clearTimeout(timer);
+    }
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    const result = (data?.[0] || []).map(part => part?.[0] || '').join('').trim();
+    if (!result) throw new Error('empty');
+    out.textContent = result;
+  } catch (_) {
+    // Không dịch được trong app -> tự mở Google Dịch ở tab mới kèm sẵn văn bản
+    const tab = window.open(link, '_blank');
+    if (tab) {
+      try { tab.opener = null; } catch (_) {}
+      out.textContent = 'Chưa dịch trực tiếp được nên đã mở Google Dịch ở tab mới. Dịch xong quay lại tab này để làm tiếp.';
+    } else {
+      out.textContent = 'Chưa dịch trực tiếp được, và trình duyệt đã chặn tab mới. Bấm "Mở trong Google Dịch" bên dưới.';
+    }
+    out.classList.add('is-error');
+  }
+}
+
+// Đóng menu khi chạm ra ngoài hoặc cuộn trang
+document.addEventListener('pointerdown', e => {
+  if (linePop && !linePop.contains(e.target)) closeLinePop();
+}, true);
+window.addEventListener('scroll', closeLinePop, true);
 
 function richText(str) {
   str = String(str ?? '');
@@ -827,7 +967,7 @@ function initExam(box, baseQuestions, timeLimitSec = 0, opts = {}) {
         wrong.push(item);
         reveal('Hết lượt thử lại.', false);
       } else {
-        // await notify(`Chưa đúng! Bạn còn ${MAX_TRIES - tries} lần thử lại.`);
+        await notify(`Chưa đúng! Bạn còn ${MAX_TRIES - tries} lần thử lại.`);
         locked = false;
       }
     }
