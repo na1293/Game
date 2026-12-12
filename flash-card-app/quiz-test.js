@@ -49,6 +49,68 @@ function h(tag, props = {}, ...kids) {
   return el;
 }
 
+// In đậm: **text** -> <strong>text</strong> (dựng bằng DOM, không dùng innerHTML nên an toàn)
+// Chuỗi "\\n" gõ nhầm (2 ký tự gạch chéo + n) cũng được coi là xuống dòng
+// Đọc JSON có "Enter thật" trong chuỗi: JSON chuẩn không cho phép, nên tự đổi
+// xuống dòng/tab nằm trong dấu ngoặc kép thành \n / \t rồi mới parse lại.
+function parseExamJson(text) {
+  text = String(text ?? '').replace(/^\uFEFF/, '');
+  try {
+    return JSON.parse(text);
+  } catch (firstErr) {
+    let out = '';
+    let inStr = false;
+    let esc = false;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (inStr) {
+        if (esc) { out += ch; esc = false; continue; }
+        if (ch === '\\') { out += ch; esc = true; continue; }
+        if (ch === '"') { out += ch; inStr = false; continue; }
+        if (ch === '\r') { if (text[i + 1] === '\n') i++; out += '\\n'; continue; }
+        if (ch === '\n') { out += '\\n'; continue; }
+        if (ch === '\t') { out += '\\t'; continue; }
+        out += ch;
+      } else {
+        if (ch === '"') inStr = true;
+        out += ch;
+      }
+    }
+    try {
+      return JSON.parse(out);
+    } catch (_) {
+      throw firstErr;
+    }
+  }
+}
+
+const unescapeNl = str => String(str ?? '').replace(/\\n/g, '\n');
+
+const stripBold = str => String(str ?? '').replace(/\*\*(.+?)\*\*/g, '$1');
+
+// Tách câu hỏi theo từng dòng: căn sát lề trái, mỗi dòng cách nhau một khoảng nhỏ
+function richLines(str) {
+  return String(str ?? '').split('\n').map(line =>
+    line.trim()
+      ? h('div', { style: 'text-align:left;margin:0 0 8px;line-height:1.5' }, richText(line))
+      : h('div', { style: 'height:6px' })
+  );
+}
+
+function richText(str) {
+  str = String(str ?? '');
+  const out = [];
+  const re = /\*\*(.+?)\*\*/g;
+  let last = 0, m;
+  while ((m = re.exec(str))) {
+    if (m.index > last) out.push(str.slice(last, m.index));
+    out.push(h('strong', {}, m[1]));
+    last = re.lastIndex;
+  }
+  if (last < str.length) out.push(str.slice(last));
+  return out;
+}
+
 const TITLES = {
   home: 'Bài Kiểm Tra JSON',
   exam: 'Đang làm bài'
@@ -148,7 +210,7 @@ let examData = null;
 // Chuẩn hóa 1 câu hỏi: yêu cầu đúng 4 đáp án và answerIndex hợp lệ (0..3)
 function normalizeQuestion(q, fallbackId, passageRef = null) {
   if (!q || typeof q !== 'object') return null;
-  const questionText = String(q.question || q.prompt || '').trim();
+  const questionText = unescapeNl(q.question || q.prompt || '').trim();
   if (!questionText) return null;
 
   if (!Array.isArray(q.options) || q.options.length !== 4) {
@@ -173,7 +235,7 @@ function normalizeQuestion(q, fallbackId, passageRef = null) {
     options,
     answerIndex: ansIdx,
     hint: String(q.hint || '').trim(),
-    explanation: String(q.explanation || '').trim(),
+    explanation: unescapeNl(q.explanation || '').trim(),
     passage: passageRef
   };
 }
@@ -192,7 +254,7 @@ function normalizeExam(raw) {
 
   rawPassages.forEach((p, pIdx) => {
     if (!p || typeof p !== 'object') return;
-    const content = String(p.content || p.text || '').trim();
+    const content = unescapeNl(p.content || p.text || '').trim();
     if (!content) {
       throw new Error(`Đoạn văn thứ ${pIdx + 1} thiếu nội dung "content".`);
     }
@@ -370,14 +432,14 @@ async function fetchExamFromUrl(url) {
     if (!target) throw new Error('Gist không có file nào.');
     if (target.truncated) {
       const rawRes = await fetch(target.raw_url);
-      return JSON.parse(await rawRes.text());
+      return parseExamJson(await rawRes.text());
     }
-    return JSON.parse(target.content);
+    return parseExamJson(target.content);
   }
 
   const res = await fetch(url);
   if (!res.ok) throw new Error('Không tải được file từ liên kết.');
-  return JSON.parse(await res.text());
+  return parseExamJson(await res.text());
 }
 
 /* =====================================================================
@@ -428,7 +490,7 @@ $('#file-input')?.addEventListener('change', async e => {
   const file = e.target.files[0];
   if (!file) return;
   try {
-    const raw = JSON.parse(await file.text());
+    const raw = parseExamJson(await file.text());
     const total = setExam(raw, file.name);
     msg(`Đã nạp ${total} câu hỏi từ "${file.name}".`, 'ok');
   } catch (err) {
@@ -545,16 +607,16 @@ async function notify(text) {
 function formatQuestionCopy(item, revealed) {
   const lines = [];
   if (item.passage) {
-    lines.push(`[Đoạn văn: ${item.passage.title}]`, item.passage.content, '');
+    lines.push(`[Đoạn văn: ${item.passage.title}]`, stripBold(item.passage.content), '');
   }
-  lines.push(`Câu hỏi: ${item.question}`);
+  lines.push(`Câu hỏi: ${stripBold(item.question)}`);
   item.shuffledOptions.forEach((opt, idx) => {
     lines.push(`${String.fromCharCode(65 + idx)}. ${opt.text}`);
   });
   if (revealed) {
     const rightOpt = item.shuffledOptions.find(o => o.isCorrect);
     if (rightOpt) lines.push(`Đáp án đúng: ${rightOpt.text}`);
-    if (item.explanation) lines.push(`Giải thích: ${item.explanation}`);
+    if (item.explanation) lines.push(`Giải thích: ${stripBold(item.explanation)}`);
   }
   return lines.join('\n');
 }
@@ -709,7 +771,7 @@ function initExam(box, baseQuestions, timeLimitSec = 0, opts = {}) {
             { class: 'vc-sheet-body', role: 'status' },
             h('strong', {}, statusText),
             !isOk && h('div', {}, 'Đáp án đúng: ' + correctOpt.text),
-            item.explanation && h('div', { class: 'vc-note', style: 'margin-top:6px' }, 'Giải thích: ' + item.explanation)
+            item.explanation && h('div', { class: 'vc-note', style: 'margin-top:6px;white-space:pre-line' }, 'Giải thích: ', richText(item.explanation))
           ),
           makeSaveBtn('width:100%;margin-bottom:8px'),
           h(
@@ -751,7 +813,7 @@ function initExam(box, baseQuestions, timeLimitSec = 0, opts = {}) {
         wrong.push(item);
         reveal('Hết lượt thử lại.', false);
       } else {
-        await notify(`Chưa đúng! Bạn còn ${MAX_TRIES - tries} lần thử lại.`);
+        // await notify(`Chưa đúng! Bạn còn ${MAX_TRIES - tries} lần thử lại.`);
         locked = false;
       }
     }
@@ -784,7 +846,7 @@ function initExam(box, baseQuestions, timeLimitSec = 0, opts = {}) {
           { class: 'pomodoro-timer', style: 'margin-bottom:14px;text-align:left' },
           h('div', { class: 'vc-tag', style: 'margin-bottom:6px' }, 'Đoạn văn đọc hiểu'),
           h('h3', { style: 'margin:0 0 8px' }, item.passage.title),
-          h('p', { style: 'white-space:pre-line;line-height:1.6;margin:0' }, item.passage.content),
+          h('p', { style: 'white-space:pre-line;line-height:1.6;margin:0' }, richText(item.passage.content)),
           item.passage.note && h('p', { class: 'vc-note', style: 'margin-top:8px' }, item.passage.note)
         )
       : null;
@@ -803,7 +865,7 @@ function initExam(box, baseQuestions, timeLimitSec = 0, opts = {}) {
       ),
       h('div', { class: 'vc-bar' }, h('i', { style: `width:${(idx / qs.length) * 100}%` })),
       passageBlock,
-      h('div', { class: 'vc-q' }, item.question),
+      h('div', { class: 'vc-q', style: 'text-align:left' }, richLines(item.question)),
       h('div', { class: 'vc-opts' }, optionButtons),
       h('hr', { style: 'border:0;border-top:1px solid #ccc;margin:16px 0' }),
       h('div', { class: 'vc-tools' }, b5050, bHint, bDunno),
@@ -836,7 +898,7 @@ function initExam(box, baseQuestions, timeLimitSec = 0, opts = {}) {
           ? h(
               'p',
               { class: 'vc-msg' },
-              'Cần ôn lại: ' + wrongList.map(w => w.question).join(' | ')
+              'Cần ôn lại: ' + wrongList.map(w => stripBold(w.question)).join(' | ')
             )
           : h('p', { class: 'vc-msg vc-ok' }, opts.retry
               ? 'Tuyệt vời! Bạn đã trả lời đúng ngay lần đầu tất cả các câu này.'

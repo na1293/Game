@@ -1,0 +1,34 @@
+/* Chữ câu hỏi: bớt đậm, mỗi dòng (\n) nằm trong 1 ô riêng */
+
+.vc-q {
+  font-weight: 400;          /* bớt đậm; muốn đậm nhẹ hơn thì dùng 500 */
+  text-align: left;
+}
+
+/* Chữ **in đậm** trong câu hỏi vẫn nổi bật */
+.vc-q strong {
+  font-weight: 700;
+}
+
+.vc-q-line {
+  text-align: left;
+  line-height: 1.5;
+  margin: 0 0 8px;
+}
+
+.vc-q-line:last-child {
+  margin-bottom: 0;
+}
+
+/* Ô cho từng dòng (chỉ khi câu hỏi có nhiều dòng) */
+.vc-q-box {
+  padding: 8px 12px;
+  border: 1px solid rgba(128, 128, 128, 0.35);
+  border-radius: 10px;
+  background: rgba(128, 128, 128, 0.08);
+}
+
+/* Dòng trống giữa các đoạn */
+.vc-q-gap {
+  height: 6px;
+}

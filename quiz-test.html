@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Bài Kiểm Tra JSON</title>
+<title>Bài Kiểm Tra</title>
 
 <link rel="stylesheet" href="flash-card-app/vocab-sprint.css">
 <link rel="stylesheet" href="css/app.css">
@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="flash-card-app/vocab-edit.css">
 <link rel="stylesheet" href="css/update.css">
 <link rel="stylesheet" href="flash-card-app/CSS/vocab-title.css">
+<link rel="stylesheet" href="flash-card-app/quiz-test.css">
 
 <script src="JS/update.js" defer></script>
 <script src="JS/System_JS/pop-up.js" defer></script>
@@ -74,20 +75,23 @@
 <div class="container" id="container">
   <header>
     <button id="btn-back" hidden aria-label="Quay lại">←</button>
-    <h1 id="app-title">Bài Kiểm Tra JSON</h1>
+    <h1 id="app-title">Bài Kiểm Tra</h1>
     <button id="btn-download-pwa" onclick="window.location = 'vocab-sprint.html'">Từ vựng</button>
   </header>
 
   <!-- TRANG CHỦ -->
   <section class="vc-screen" id="screen-home">
     <div class="pomodoro-timer">
-      <h2>Nạp bài kiểm tra JSON</h2>
+      <h2>Nạp bài kiểm trang
+
+
+      </h2>
       <p class="vc-msg" id="deck-info">Chưa có bài kiểm tra nào.</p>
 
       <input type="url" id="gist-url" placeholder="Dán link Gist hoặc link file .json" autocomplete="off">
       <div class="vc-row" style="margin-top:8px">
         <button class="vc-primary" id="btn-gist">Tải từ Gist / Link</button>
-        <button id="btn-file">Chọn file JSON</button>
+        <button id="btn-file">Tải file lên</button>
         <button onclick="window.location.href = 'json-builder.html'">Tạo đề</button>
       </div>
       <input type="file" id="file-input" accept=".json,.txt,application/json,text/plain" hidden>
