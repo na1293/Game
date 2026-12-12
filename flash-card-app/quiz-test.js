@@ -88,12 +88,26 @@ const unescapeNl = str => String(str ?? '').replace(/\\n/g, '\n');
 
 const stripBold = str => String(str ?? '').replace(/\*\*(.+?)\*\*/g, '$1');
 
-// Tách câu hỏi theo từng dòng: căn sát lề trái, mỗi dòng cách nhau một khoảng nhỏ
-function richLines(str) {
-  return String(str ?? '').split('\n').map(line =>
+// Tách văn bản theo từng dòng (\n). Kiểu dáng nằm trong css/quiz-question.css:
+// vc-q-line = 1 dòng, vc-q-box = dòng nằm trong ô (chỉ khi có nhiều dòng), vc-q-gap = dòng trống.
+// Bấm vào 1 dòng để tô màu đánh dấu (is-active); bấm lại hoặc bấm dòng khác để đổi/bỏ.
+function richLines(str, { box = true } = {}) {
+  const lines = String(str ?? '').split('\n');
+  const multi = box && lines.filter(l => l.trim()).length > 1;
+  return lines.map(line =>
     line.trim()
-      ? h('div', { style: 'text-align:left;margin:0 0 8px;line-height:1.5' }, richText(line))
-      : h('div', { style: 'height:6px' })
+      ? h('div', {
+          class: 'vc-q-line' + (multi ? ' vc-q-box' : ''),
+          onclick: e => {
+            // Đang bôi đen chữ để copy thì không đổi dấu
+            if (String(window.getSelection?.() || '').length) return;
+            const el = e.currentTarget;
+            const wasActive = el.classList.contains('is-active');
+            el.parentElement?.querySelectorAll('.is-active').forEach(x => x.classList.remove('is-active'));
+            if (!wasActive) el.classList.add('is-active');
+          }
+        }, richText(line))
+      : h('div', { class: 'vc-q-gap' })
   );
 }
 
@@ -846,7 +860,7 @@ function initExam(box, baseQuestions, timeLimitSec = 0, opts = {}) {
           { class: 'pomodoro-timer', style: 'margin-bottom:14px;text-align:left' },
           h('div', { class: 'vc-tag', style: 'margin-bottom:6px' }, 'Đoạn văn đọc hiểu'),
           h('h3', { style: 'margin:0 0 8px' }, item.passage.title),
-          h('p', { style: 'white-space:pre-line;line-height:1.6;margin:0' }, richText(item.passage.content)),
+          h('div', { style: 'line-height:1.6;margin:0' }, richLines(item.passage.content, { box: false })),
           item.passage.note && h('p', { class: 'vc-note', style: 'margin-top:8px' }, item.passage.note)
         )
       : null;
@@ -867,17 +881,19 @@ function initExam(box, baseQuestions, timeLimitSec = 0, opts = {}) {
       passageBlock,
       h('div', { class: 'vc-q', style: 'text-align:left' }, richLines(item.question)),
       h('div', { class: 'vc-opts' }, optionButtons),
-      h('hr', { style: 'border:0;border-top:1px solid #ccc;margin:16px 0' }),
-      h('div', { class: 'vc-tools' }, b5050, bHint, bDunno),
-      hintBox,
       h(
         'button',
         {
           class: 'vc-copy',
+          title: 'Sao chép đề và các đáp án',
+          style: 'margin-top:8px',
           onclick: e => copyText(formatQuestionCopy(item, revealed), e.currentTarget)
         },
-        'Sao chép câu hỏi'
+        'Sao chép'
       ),
+      h('hr', { style: 'border:0;border-top:1px solid #ccc;margin:16px 0' }),
+      h('div', { class: 'vc-tools' }, b5050, bHint, bDunno),
+      hintBox,
       fb
     );
   }

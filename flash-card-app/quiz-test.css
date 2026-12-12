@@ -14,6 +14,11 @@
   text-align: left;
   line-height: 1.5;
   margin: 0 0 8px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  cursor: pointer;                       /* bấm để đánh dấu đoạn đang đọc */
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.15s, box-shadow 0.15s;
 }
 
 .vc-q-line:last-child {
@@ -26,6 +31,16 @@
   border: 1px solid rgba(128, 128, 128, 0.35);
   border-radius: 10px;
   background: rgba(128, 128, 128, 0.08);
+}
+
+/* Đoạn đang được chọn (bấm vào 1 dòng để đánh dấu) */
+.vc-q-line.is-active {
+  background: rgba(250, 204, 21, 0.28);
+  box-shadow: 0 0 0 2px rgba(234, 179, 8, 0.75);
+}
+
+.vc-q-box.is-active {
+  border-color: rgba(234, 179, 8, 0.9);
 }
 
 /* Dòng trống giữa các đoạn */
