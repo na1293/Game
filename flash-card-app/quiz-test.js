@@ -194,49 +194,69 @@ function closeTransPanel() {
   transPanel = null;
 }
 
-// Dịch ngay trong app (bảng trượt từ dưới lên) để người học không rời mạch đọc.
-// Lưu ý: translate.google.com không cho nhúng vào iframe/webview của trang web,
-// nên dùng điểm cuối dịch của Google để lấy bản dịch; lỗi thì có nút mở Google Dịch.
-function buildGoogleTranslateUrl(text) {
-  const cleanText = String(text ?? '').trim();
-  const safeText = cleanText.length > 1800 ? cleanText.slice(0, 1800) : cleanText;
-  return 'https://translate.google.com/?sl=auto&tl=vi&text=' + encodeURIComponent(safeText);
+async function copyForTranslate(text) {
+  const value = String(text ?? '');
+  if (!value) return false;
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(value);
+      return true;
+    }
+  } catch (_) {}
+
+  const ta = h('textarea', {
+    style: 'position:fixed;opacity:0;pointer-events:none'
+  });
+  ta.value = value;
+  document.body.append(ta);
+  ta.focus();
+  ta.select();
+  let ok = false;
+  try {
+    ok = document.execCommand('copy');
+  } catch (_) {}
+  ta.remove();
+  return ok;
 }
 
-// Dùng chung cho cả nút "Mở trong Google Dịch" và khi dịch trên app lỗi
-function launchGoogleTranslate(text, outEl, { autoOpenTab = false } = {}) {
+// Hàm dùng chung cho cả nút "Mở trong Google Dịch" và khi dịch trên app bị lỗi
+async function launchGoogleTranslate(text, outEl, { fromError = false } = {}) {
   const cleanText = String(text ?? '').trim();
-  if (!cleanText) {
-    if (outEl) {
-      outEl.textContent = 'Không có nội dung để dịch.';
-      outEl.classList.add('is-error');
-    }
-    return;
-  }
+  const safeText = cleanText.length > 1800 ? cleanText.slice(0, 1800) : cleanText;
+  const link = 'https://translate.google.com/?sl=auto&tl=vi&text=' + encodeURIComponent(safeText);
 
-  const link = buildGoogleTranslateUrl(cleanText);
+  const copied = cleanText ? await copyForTranslate(cleanText) : false;
   const tab = window.open(link, '_blank', 'noopener,noreferrer');
 
   if (!outEl) return;
   outEl.classList.add('is-error');
 
-  if (autoOpenTab) {
+  const copyMsg = copied
+    ? 'Đã sao chép nội dung — qua Google Dịch bấm nút "Dán" là xong.'
+    : 'Chưa tự sao chép được — hãy sao chép dòng bên trên rồi dán vào Google Dịch.';
+
+  if (fromError) {
     outEl.textContent = tab
-      ? 'Chưa dịch trực tiếp được nên đã mở Google Dịch ở tab mới kèm sẵn nội dung. Dịch xong quay lại tab này để làm tiếp.'
-      : 'Chưa dịch trực tiếp được và trình duyệt đã chặn tab mới. Bấm "Mở trong Google Dịch" bên dưới.';
+      ? `Chưa dịch trực tiếp được nên đã mở Google Dịch. ${copyMsg}`
+      : `Chưa dịch trực tiếp được và trình duyệt đã chặn mở tab. Bấm "Mở trong Google Dịch" bên dưới. ${copyMsg}`;
   } else {
     outEl.textContent = tab
-      ? 'Đã mở Google Dịch ở tab mới kèm sẵn nội dung.'
-      : 'Trình duyệt đã chặn mở tab mới. Bấm "Mở trong Google Dịch" bên dưới.';
+      ? `Đã mở Google Dịch. ${copyMsg}`
+      : `Trình duyệt đã chặn mở tab. ${copyMsg}`;
   }
 }
 
+// Dịch ngay trong app (bảng trượt từ dưới lên) để người học không rời mạch đọc.
+// Lưu ý: translate.google.com không cho nhúng vào iframe/webview của trang web,
+// nên dùng điểm cuối dịch của Google để lấy bản dịch; lỗi thì có nút mở Google Dịch.
 async function openTranslate(text) {
   closeTransPanel();
 
   const cleanText = String(text ?? '').trim();
-  const link = buildGoogleTranslateUrl(cleanText);
+  const safeText = cleanText.length > 1800 ? cleanText.slice(0, 1800) : cleanText;
+  const link = 'https://translate.google.com/?sl=auto&tl=vi&text=' + encodeURIComponent(safeText);
   const out = h('div', { class: 'qt-trans-out' }, 'Đang dịch...');
+
   const openBtn = h(
     'a',
     {
@@ -246,7 +266,7 @@ async function openTranslate(text) {
       rel: 'noopener noreferrer',
       onclick: e => {
         e.preventDefault();
-        launchGoogleTranslate(cleanText, out, { autoOpenTab: false });
+        launchGoogleTranslate(cleanText, out, { fromError: false });
       }
     },
     'Mở trong Google Dịch'
@@ -295,7 +315,7 @@ async function openTranslate(text) {
     out.textContent = result;
   } catch (_) {
     if (transPanel !== panel) return;
-    launchGoogleTranslate(cleanText, out, { autoOpenTab: true });
+    await launchGoogleTranslate(cleanText, out, { fromError: true });
   }
 }
 
