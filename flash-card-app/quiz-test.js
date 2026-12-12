@@ -963,11 +963,11 @@ function initExam(box, baseQuestions, timeLimitSec = 0, opts = {}) {
       btn.classList.add('vc-wrong');
 
       if (tries >= MAX_TRIES) {
-        await notify('Chưa đúng rồi! Bạn đã hết lượt thử lại cho câu này.');
+        // await notify('Chưa đúng rồi! Bạn đã hết lượt thử lại cho câu này.');
         wrong.push(item);
         reveal('Hết lượt thử lại.', false);
       } else {
-        await notify(`Chưa đúng! Bạn còn ${MAX_TRIES - tries} lần thử lại.`);
+        // await notify(`Chưa đúng! Bạn còn ${MAX_TRIES - tries} lần thử lại.`);
         locked = false;
       }
     }
