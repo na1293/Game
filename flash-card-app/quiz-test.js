@@ -9,6 +9,7 @@
  * MỤC LỤC
  *   1. Tiện ích chung
  *   2. Dữ liệu bài kiểm tra (kiểm tra, chuẩn hóa, lưu, khôi phục)
+ *   2b. Câu hỏi đã lưu (lưu, bỏ lưu, làm lại)
  *   3. Tải bài kiểm tra từ Gist / Link
  *   4. Trang chủ & bộ lọc
  *   5. Điều hướng màn hình
@@ -283,6 +284,77 @@ function msg(text, cls = '') {
 }
 
 /* =====================================================================
+ * 2b. CÂU HỎI ĐÃ LƯU
+ * Lưu vào localStorage (qt-saved-questions) kèm đủ nội dung câu hỏi,
+ * nên vẫn xem lại được dù sau đó bạn nạp đề khác.
+ * ===================================================================== */
+const SAVED_KEY = 'qt-saved-questions';
+
+function loadSavedList() {
+  try {
+    const list = JSON.parse(localStorage.getItem(SAVED_KEY));
+    return Array.isArray(list) ? list : [];
+  } catch (_) {
+    return [];
+  }
+}
+
+let savedList = loadSavedList();
+
+function persistSaved() {
+  try {
+    localStorage.setItem(SAVED_KEY, JSON.stringify(savedList));
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
+
+const questionKey = q => `${q.kind}::${q.question}`;
+const isSaved = q => savedList.some(s => s.key === questionKey(q));
+
+function updateSavedButton() {
+  const btn = $('#btn-saved');
+  if (btn) {
+    btn.textContent = savedList.length
+      ? `Làm lại những câu đã lưu (${savedList.length})`
+      : 'Làm lại những câu đã lưu';
+    btn.disabled = !savedList.length;
+  }
+}
+
+// Bật/tắt trạng thái lưu của 1 câu. Trả về { saved, ok }
+function toggleSaved(q) {
+  const key = questionKey(q);
+  const i = savedList.findIndex(s => s.key === key);
+  let saved;
+  if (i >= 0) {
+    savedList.splice(i, 1);
+    saved = false;
+  } else {
+    savedList.push({
+      key,
+      savedAt: Date.now(),
+      examTitle: examData?.title || '',
+      kind: q.kind,
+      topic: q.topic,
+      question: q.question,
+      options: [...q.options],
+      answerIndex: q.answerIndex,
+      hint: q.hint,
+      explanation: q.explanation,
+      passage: q.passage
+        ? { title: q.passage.title, content: q.passage.content, note: q.passage.note }
+        : null
+    });
+    saved = true;
+  }
+  const ok = persistSaved();
+  updateSavedButton();
+  return { saved, ok };
+}
+
+/* =====================================================================
  * 3. TẢI BÀI KIỂM TRA TỪ GIST / LINK
  * ===================================================================== */
 async function fetchExamFromUrl(url) {
@@ -378,6 +450,8 @@ $('#btn-sample')?.addEventListener('click', () => {
  * 5. ĐIỀU HƯỚNG MÀN HÌNH
  * ===================================================================== */
 let cleanup = null;
+// Bộ câu hỏi chạy riêng (vd: làm lại những câu đã sai), dùng 1 lần rồi xóa
+let pendingRun = null;
 
 function showScreen(name) {
   if (cleanup) {
@@ -396,7 +470,9 @@ function showScreen(name) {
 
   if (name === 'exam') {
     const box = $('#exam-box');
-    const qs = getFilteredQuestions();
+    const run = pendingRun;
+    pendingRun = null;
+    const qs = run ? run.questions : getFilteredQuestions();
     if (!examData || !qs.length) {
       box.replaceChildren(
         h('div', { class: 'pomodoro-timer' },
@@ -407,7 +483,7 @@ function showScreen(name) {
       );
       return;
     }
-    cleanup = initExam(box, qs, examData.timeLimitSec) || null;
+    cleanup = initExam(box, qs, run ? 0 : examData.timeLimitSec, { retry: !!run, label: run?.label || '' }) || null;
   }
 }
 
@@ -421,6 +497,19 @@ document.addEventListener('click', e => {
     history.back();
   }
 });
+
+// Làm bài lại chỉ với các câu đã lưu
+function startSavedRun() {
+  if (!savedList.length) return;
+  pendingRun = {
+    label: 'Làm lại câu đã lưu',
+    questions: savedList.map(({ key, savedAt, examTitle, ...q }) => ({ ...q, passage: q.passage ? { ...q.passage } : null }))
+  };
+  history.pushState({ screen: 'exam' }, '');
+  showScreen('exam');
+}
+
+$('#btn-saved')?.addEventListener('click', startSavedRun);
 
 window.addEventListener('popstate', e => {
   showScreen(e.state?.screen || 'home');
@@ -494,7 +583,7 @@ async function copyText(text, btn) {
  * Mỗi câu: 4 đáp án (1 đúng, 3 sai), tối đa 3 lượt chọn (2 lần thử lại),
  * hỗ trợ 50/50, gợi ý, không biết, hiển thị đoạn văn nếu có.
  * ===================================================================== */
-function initExam(box, baseQuestions, timeLimitSec = 0) {
+function initExam(box, baseQuestions, timeLimitSec = 0, opts = {}) {
   const shouldShuffle = $('#shuffle-questions')?.checked ?? true;
   const qs = (shouldShuffle ? shuffle(baseQuestions) : [...baseQuestions]).map(q => {
     const taggedOptions = q.options.map((text, idx) => ({
@@ -622,6 +711,7 @@ function initExam(box, baseQuestions, timeLimitSec = 0) {
             !isOk && h('div', {}, 'Đáp án đúng: ' + correctOpt.text),
             item.explanation && h('div', { class: 'vc-note', style: 'margin-top:6px' }, 'Giải thích: ' + item.explanation)
           ),
+          makeSaveBtn('width:100%;margin-bottom:8px'),
           h(
             'button',
             {
@@ -666,6 +756,28 @@ function initExam(box, baseQuestions, timeLimitSec = 0) {
       }
     }
 
+    const saveBtns = [];
+    function makeSaveBtn(style = '') {
+      const btn = h('button', {
+        class: 'vc-copy',
+        style,
+        onclick: async () => {
+          const r = toggleSaved(item);
+          setSaveLabel();
+          if (!r.ok) await notify('Trình duyệt không cho lưu trữ cục bộ. Câu đã lưu sẽ mất khi đóng trang.');
+        }
+      }, '');
+      saveBtns.push(btn);
+      btn.textContent = isSaved(item) ? 'Đã lưu - bấm để bỏ lưu' : 'Lưu câu này';
+      return btn;
+    }
+
+    // Cập nhật nhãn của mọi nút lưu (dưới câu hỏi + trong bảng kết quả)
+    function setSaveLabel() {
+      const label = isSaved(item) ? 'Đã lưu - bấm để bỏ lưu' : 'Lưu câu này';
+      saveBtns.forEach(b => { b.textContent = label; });
+    }
+
     const passageBlock = item.passage
       ? h(
           'article',
@@ -681,7 +793,7 @@ function initExam(box, baseQuestions, timeLimitSec = 0) {
       h(
         'div',
         { class: 'vc-meta' },
-        h('span', {}, `Câu ${idx + 1}/${qs.length} · ${item.topic}`),
+        h('span', {}, `${opts.label ? opts.label + ' · ' : ''}Câu ${idx + 1}/${qs.length} · ${item.topic}`),
         h(
           'span',
           {},
@@ -713,23 +825,35 @@ function initExam(box, baseQuestions, timeLimitSec = 0) {
       clearInterval(timerId);
       timerId = null;
     }
+    const wrongList = [...new Set(wrong)];
     box.replaceChildren(
       h(
         'div',
         { class: 'pomodoro-timer vc-result' },
-        h('h2', {}, isTimeout ? 'Hết giờ làm bài!' : 'Hoàn thành bài kiểm tra'),
+        h('h2', {}, isTimeout ? 'Hết giờ làm bài!' : (opts.label ? 'Hoàn thành phần ' + opts.label.toLowerCase() : 'Hoàn thành bài kiểm tra')),
         h('div', { class: 'vc-score' }, `${score}/${qs.length}`),
-        wrong.length
+        wrongList.length
           ? h(
               'p',
               { class: 'vc-msg' },
-              'Cần ôn lại: ' + wrong.map(w => w.question).join(' | ')
+              'Cần ôn lại: ' + wrongList.map(w => w.question).join(' | ')
             )
-          : h('p', { class: 'vc-msg vc-ok' }, 'Đỉnh chóp! Bạn trả lời đúng ngay lần đầu tất cả câu hỏi.'),
+          : h('p', { class: 'vc-msg vc-ok' }, opts.retry
+              ? 'Tuyệt vời! Bạn đã trả lời đúng ngay lần đầu tất cả các câu này.'
+              : 'Đỉnh chóp! Bạn trả lời đúng ngay lần đầu tất cả câu hỏi.'),
         h(
           'div',
-          { class: 'vc-row', style: 'margin-top:12px' },
-          h('button', { class: 'vc-primary', onclick: () => showScreen('exam') }, 'Làm lại'),
+          { class: 'vc-row', style: 'margin-top:12px;flex-wrap:wrap' },
+          wrongList.length
+            ? h('button', {
+                class: 'vc-primary',
+                onclick: () => {
+                  pendingRun = { questions: wrongList, label: 'Làm lại câu sai' };
+                  showScreen('exam');
+                }
+              }, `Làm lại những câu đã sai (${wrongList.length})`)
+            : null,
+          h('button', { class: wrongList.length ? '' : 'vc-primary', onclick: () => showScreen('exam') }, 'Làm lại toàn bộ'),
           h('button', { onclick: () => history.back() }, 'Về trang chủ')
         )
       )
@@ -747,6 +871,7 @@ function initExam(box, baseQuestions, timeLimitSec = 0) {
  * ===================================================================== */
 const loadedSource = loadSavedExam();
 refreshHome();
+updateSavedButton();
 if (loadedSource) msg('Đã khôi phục bài kiểm tra đã lưu.', 'ok');
 
 function fillUrlFromHash() {
