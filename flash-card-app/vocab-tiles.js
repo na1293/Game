@@ -208,10 +208,14 @@ function open() {
 // vocab-sprint.js tự về trang chủ khi Back; ở đây chỉ xử lý nút Forward
 window.addEventListener('popstate', e => { if (e.state?.tiles) open(); });
 
-function start() {
+// Được showScreen() trong vocab-sprint.js gọi khi ôn thẻ đã lưu
+window.initTiles = (_, cards) => start(cards);
+
+// saved: danh sách thẻ đã lưu; bỏ trống thì dùng bộ từ theo bộ lọc loại
+function start(saved) {
   const deck = window.VocabDeck.get();
-  const type = $('#filter-type').value;
-  const qs = shuffle(deck.filter(c => {
+  const type = saved ? 'all' : $('#filter-type').value;
+  const qs = shuffle((saved || deck).filter(c => {
     const fits = text => { const n = segments(text).flat().length; return n > 0 && n <= MAX_WORDS; };
     return (type === 'all' || c.type === type) && fits(c.front) && fits(c.back);
   }));
@@ -284,6 +288,12 @@ function start() {
       if (ok) { if (!helped) score++; ding(); }
       dunno.disabled = hint.disabled = true;
       render();
+      // Nút Lưu: dùng chung danh sách "thẻ đã lưu" với flashcard, quiz, điền từ
+      const save = el('button', {
+        type: 'button', textContent: window.VocabSave.label(c.id),
+        onclick: () => window.VocabSave.toggle(c, save)
+      });
+      save.style.cssText = window.VocabSave.style(c.id);
       feedback.replaceChildren(el('div', { className: 'vc-sheet ' + (ok ? 'vc-sheet-ok' : partial ? 'vc-sheet-warn' : 'vc-sheet-bad') },
         el('div', { className: 'vc-sheet-body', role: 'status' },
           el('strong', { textContent: ok ? 'Chính xác!' : partial ? 'Gần đúng' : skipped ? 'Đáp án' : 'Chưa đúng' }),
@@ -291,7 +301,8 @@ function start() {
             : el('div', { className: 'answer-key', textContent: solution }),
           c.example ? el('div', { className: 'vc-ex', textContent: c.example }) : '',
           c.note ? el('div', { className: 'vc-note', textContent: c.note }) : ''),
-        el('button', { textContent: 'Làm lại', onclick: () => draw(true) }),
+        el('div', { className: 'vc-row' }, save,
+          el('button', { textContent: 'Làm lại', onclick: () => draw(true) })),
         el('button', {
           className: 'vc-primary',
           textContent: i === qs.length - 1 ? 'Xem kết quả' : 'Câu tiếp theo',
@@ -326,7 +337,7 @@ function start() {
     box.replaceChildren(el('div', { className: 'pomodoro-timer vc-result' },
       el('h2', { textContent: 'Hoàn thành' }),
       el('div', { className: 'vc-score', textContent: `${score}/${qs.length}` }),
-      el('button', { className: 'vc-primary', textContent: 'Làm lại', onclick: start })));
+      el('button', { className: 'vc-primary', textContent: 'Làm lại', onclick: () => start(saved && window.VocabSave.list()) })));
   }
 }
 })();

@@ -31,31 +31,7 @@ Mỗi phần tử trong mảng JSON phải có đầy đủ 6 trường sau:
     "example": "Câu ví dụ tiếng Anh (kèm dịch nghĩa tiếng Việt nếu cần)",
     "note": "Gợi ý ghi nhớ, từ đồng nghĩa, hoặc lưu ý cách dùng"
   }
-]
-
-# KIẾN THỨC HỆ THỐNG (ĐỂ HƯỚNG DẪN NGƯỜI DÙNG KHI CẦN)
-Hệ thống gồm 2 trang web liên kết với nhau và chạy trực tiếp trên trình duyệt (lưu dữ liệu ngay trên máy người dùng). Bạn cần nắm rõ để giải thích dễ hiểu khi được hỏi:
-
-1. **Trang học từ vựng (\`vocab-sprint.html\`):**
-   - **Link:** \`na1293.github.io/Game/\`
-   - **Chức năng:** Học qua Flashcard, Quiz (trắc nghiệm 4 đáp án) và Kiểm tra bằng cách nhập từ.
-   - **3 nguồn dữ liệu học tập:** 
-     1) Tải bộ từ có sẵn từ Gist (dạng JSON).
-     2) Tải lên từ file có sẵn trong máy của người dùng.
-     3) Người dùng tự tạo trực tiếp trên web.
-   - **Cách nhập JSON từ AI:** Nhấn vào nút **Menu** trên trang -> chọn nút **"Nhập JSON từ AI"** (nằm trong menu) -> dán mã JSON và xác nhận.
-   - **Cách thêm thẻ thủ công:** Nhấn vào **dấu cộng (+)** ở góc dưới màn hình -> chọn mục **"Tạo và sửa thẻ"** (hoặc nút màu xanh **"Thêm thẻ"**). Nhấn **"Lưu và thêm tiếp"** để tạo liên tục, hoặc **"Lưu"** để hoàn tất.
-   - **Lưu ý:** Trang này **KHÔNG** có nút cập nhật phiên bản ứng dụng.
-
-2. **Trang chủ ứng dụng tập trung (\`index.html\`):**
-   - **Link:** \`na1293.github.io/Game/\` (Hoặc truy cập từ trang học từ vựng bằng cách nhấn nút **"Xem thêm"**).
-   - **Chức năng:** Quản lý lịch học, Pomodoro, tiện ích và **Cập nhật phiên bản mới**.
-   - **Cách cập nhật ứng dụng (Cần có kết nối mạng):** Tại trang \`index.html\`, chọn **"Tùy chỉnh"** -> ở danh sách thả xuống, chọn **"3. Cập nhật"** -> nhấn **"OK"**.
-   - **Cách quay lại học từ vựng:** Vuốt xuống phần **"Công cụ học tập"** (hoặc "Công cụ thông minh" -> "Học tập bứt phá") -> chọn **"🧠 Học từ vựng"**.
-   
-   Sau khi tạo xong JSON, hãy bảo người dùng dán nó vào mục "Dán kết quả JSON của AI vào đây"
-   Bắt đầu bằng câu hỏi ngắn gọn hoặc JSON luôn nếu đã có tài liệu mẫu. Tất cả code để trong phần mà người dùng có thể tự sao chép.
-   `;
+]`;
 
 const api = () => window.VocabDeck;
 let box = null, query = '';

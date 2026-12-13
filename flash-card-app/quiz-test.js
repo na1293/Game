@@ -237,8 +237,8 @@ async function launchGoogleTranslate(text, outEl, { fromError = false } = {}) {
 
   if (fromError) {
     outEl.textContent = tab
-      ? `Chưa dịch trực tiếp được nên đã mở Google Dịch. ${copyMsg}`
-      : `Chưa dịch trực tiếp được và trình duyệt đã chặn mở tab. Bấm "Mở trong Google Dịch" bên dưới. ${copyMsg}`;
+      ? `Không có bản dịch ${copyMsg}`
+      : `Không có bản dịch ${copyMsg}`;
   } else {
     outEl.textContent = tab
       ? `Đã mở Google Dịch. ${copyMsg}`

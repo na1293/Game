@@ -67,7 +67,8 @@ const clean = s => s.toLowerCase()
 const pattern = s => clean(s).split(' ').map(w => w[0] + '_'.repeat(w.length - 1)).join('  ');
 
 // Tiêu đề hiển thị trên header theo từng màn hình
-const TITLES = { 
+const TITLES = {
+  tiles: 'Ghép từ', 
   home: 'Học từ vựng', 
   flashcard: 'Học qua Flashcard', 
   quiz: 'Bộ câu hỏi', 
@@ -217,14 +218,14 @@ document.addEventListener('deckchange', () => {
 // true khi đang ôn tập "bộ thẻ đã lưu" thay vì bộ từ đang chọn ở trang chủ
 let usingSaved = false;
 
-// Hiện hộp chọn cách ôn tập các thẻ đã lưu (flashcard / điền từ / quiz)
+// Hiện hộp chọn cách ôn tập các thẻ đã lưu (flashcard / điền từ / quiz / ghép từ)
 // Dùng popup hệ thống (showPopup/showDropdownPrompt) thay vì tự dựng hộp thoại
 function openSavedChooser() {
   if (!savedIds.size) {
     showPopup('Chưa có thẻ đã lưu', 'Bạn chưa lưu thẻ nào. Khi học, hãy bấm nút "Lưu" để thêm thẻ vào đây.');
     return;
   }
-  const modeByLabel = { 'Flashcard': 'flashcard', 'Điền từ': 'typing', 'Quiz': 'quiz' };
+  const modeByLabel = { 'Flashcard': 'flashcard', 'Điền từ': 'typing', 'Quiz': 'quiz', 'Ghép từ': 'tiles' };
   showDropdownPrompt(`Chọn cách ôn tập ${savedIds.size} thẻ đã lưu`, Object.keys(modeByLabel), val => {
     if (modeByLabel[val]) goSaved(modeByLabel[val]);
   });
@@ -378,7 +379,7 @@ function showScreen(name) {
         h('p', { class: 'vc-msg' }, notEnoughMsg)));
       return;
     }
-    cleanup = { flashcard: initFlashcard, quiz: initQuiz, typing: initTyping, editor: window.initEditor }[name](box, cards) || null;
+    cleanup = { flashcard: initFlashcard, quiz: initQuiz, typing: initTyping, tiles: window.initTiles, editor: window.initEditor }[name](box, cards) || null;
   }
 }
 
@@ -580,7 +581,11 @@ function initFlashcard(box, cards) {
  * 8. CHẾ ĐỘ QUIZ
  * 1 đúng + 3 ngẫu nhiên, thử lại tối đa 2 lần, 50/50, gợi ý
  * ===================================================================== */
+let quizReverse = false; // false: Anh → Việt, true: Việt → Anh
+
 function initQuiz(box, cards) {
+  const ask = quizReverse ? 'back' : 'front'; // mặt làm câu hỏi
+  const ans = quizReverse ? 'front' : 'back'; // mặt làm đáp án
   const qs = shuffle(cards); // danh sách câu hỏi
   let i = 0, score = 0;
   const wrong = [];          // các thẻ cần ôn lại
@@ -592,9 +597,9 @@ function initQuiz(box, cards) {
     const c = qs[i];
     let tries = 0, locked = false, used5050 = false, revealed = false;
 
-    // Tạo đáp án: lấy nghĩa sai từ toàn bộ deck
-    const pool = shuffle(deck.filter(x => x.id !== c.id && x.back !== c.back));
-    const options = shuffle([c.back, ...[...new Set(pool.map(x => x.back))].slice(0, 3)]);
+    // Tạo đáp án: lấy đáp án sai từ toàn bộ deck
+    const pool = shuffle(deck.filter(x => x.id !== c.id && x[ans] !== c[ans] && x[ask] !== c[ask]));
+    const options = shuffle([c[ans], ...[...new Set(pool.map(x => x[ans]))].slice(0, 3)]);
 
     // Các thành phần giao diện
     const btns = options.map(o => h('button', { class: 'vc-opt', onclick: e => pick(o, e.currentTarget) }, o));
@@ -617,7 +622,7 @@ function initQuiz(box, cards) {
     // Loại bỏ 2 đáp án sai
     function use5050() {
       if (locked || used5050 || left5050 <= 0) return;
-      shuffle(btns.filter(b => !b.disabled && b.textContent !== c.back))
+      shuffle(btns.filter(b => !b.disabled && b.textContent !== c[ans]))
         .slice(0, 2)
         .forEach(b => { b.disabled = true; b.classList.add('vc-gone'); });
       used5050 = true;
@@ -630,14 +635,14 @@ function initQuiz(box, cards) {
     function reveal(text, ok = false) {
       revealed = true;
       [...btns, b5050, bHint, bDunno].forEach(b => b.disabled = true);
-      btns.forEach(b => { if (b.textContent === c.back) b.classList.add('vc-right'); });
+      btns.forEach(b => { if (b.textContent === c[ans]) b.classList.add('vc-right'); });
       const saveBtn = h('button', { style: saveStyle(c.id),
         onclick: e => toggleSaved(c, e.currentTarget) }, saveLabel(c.id, 'Lưu'));
       // Bảng kết quả dính đáy màn hình, gồm lời nhắn, nút Lưu và nút sang câu
       fb.replaceChildren(h('div', { class: 'vc-sheet ' + (ok ? 'vc-sheet-ok' : 'vc-sheet-bad') },
         h('div', { class: 'vc-sheet-body', role: 'status' },
           h('strong', {}, text),
-          !ok && h('div', {}, 'Đáp án: ' + c.back),
+          !ok && h('div', {}, 'Đáp án: ' + c[ans]),
           c.example && h('div', { class: 'vc-ex' }, c.example)),
         h('div', { class: 'vc-row' },
           saveBtn,
@@ -651,7 +656,7 @@ function initQuiz(box, cards) {
     async function pick(o, b) {
       if (locked) return;
       locked = true;
-      if (o === c.back) {
+      if (o === c[ans]) {
         if (tries === 0) { score++; reveal('Chính xác!', true); }
         else { wrong.push(c); reveal('Đúng rồi, nhưng vì đã thử lại nên không được tính điểm.', true); }
         return;
@@ -670,16 +675,24 @@ function initQuiz(box, cards) {
     }
 
     box.replaceChildren(
+      // Đổi chiều hỏi thì làm lại từ câu 1 để không lộ đáp án
+      h('button', { type: 'button',
+        style: 'display:block;width:auto;margin:0 auto;padding:7px 16px;min-height:38px;font-size:.9rem;' +
+          'color:#2563eb;background:#eff6ff;border:1px solid #bfdbfe;border-radius:999px;box-shadow:none;cursor:pointer',
+        onclick: () => { quizReverse = !quizReverse; showScreen('quiz'); } },
+        '🔄 Đảo từ: ' + (quizReverse ? 'Việt → Anh' : 'Anh → Việt')),
+      h('hr', { style: 'border:0;border-top:1px solid #ccc;margin:12px 0 16px' }),
       h('div', { class: 'vc-meta' }, h('span', {}, `Câu ${i + 1}/${qs.length}`), h('span', {}, `Điểm: ${score}`)),
       h('div', { class: 'vc-bar' }, h('i', { style: `width:${i / qs.length * 100}%` })),
-      h('div', { class: 'vc-q' }, c.front,
-        speakBtn(c.front),
-        c.phonetic && h('div', { class: 'vc-ph', style: 'font-weight:400;font-size:1rem' }, c.phonetic)),
+      h('div', { class: 'vc-q' }, c[ask],
+        // Phát âm và phiên âm chỉ hiện khi hỏi tiếng Anh, tránh lộ đáp án
+        !quizReverse && speakBtn(c.front),
+        !quizReverse && c.phonetic && h('div', { class: 'vc-ph', style: 'font-weight:400;font-size:1rem' }, c.phonetic)),
       h('div', { class: 'vc-opts' }, btns),
       line,
       h('div', { class: 'vc-tools' }, b5050, bHint, bDunno),
       hintBox,
-      copyBtn(() => cardText(c, revealed ? 'full' : 'front')),
+      copyBtn(() => revealed ? cardText(c, 'full') : quizReverse ? c.back : cardText(c, 'front')),
       fb);
   }
 
