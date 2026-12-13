@@ -583,6 +583,28 @@ function initFlashcard(box, cards) {
  * ===================================================================== */
 let quizReverse = false; // false: Anh → Việt, true: Việt → Anh
 
+// Che khung đáp án để người học tự gợi nhớ trước (dùng cho Quiz và Ghép từ)
+function recallGate(content, onOpen) {
+  content.style.visibility = 'hidden';
+  const cover = h('button', { type: 'button', onclick: () => open(),
+    style: 'position:absolute;inset:0;width:100%;max-width:none;height:100%;margin:0;padding:12px;box-sizing:border-box;' +
+      'display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer;' +
+      'background:#f3f4f6;color:#4b5563;border:2px dashed #9ca3af;border-radius:16px;box-shadow:none;font:inherit' },
+    h('strong', {}, 'Chạm để hiện đáp án'),
+    h('small', {}, '(Hãy đọc to đáp án trước khi xem để tự kiểm chứng)'),
+    h('small', {}, 'Nếu không nhớ, hãy bấm "Tôi không biết"'));
+
+  const wrap = h('div', { style: 'position:relative;min-height:110px' }, content, cover);
+  function open() {
+    if (!cover.parentNode) return; // đã mở rồi
+    cover.remove();
+    content.style.visibility = '';
+    if (onOpen) onOpen();
+  }
+  return { wrap, open };
+}
+window.recallGate = recallGate;
+
 function initQuiz(box, cards) {
   const ask = quizReverse ? 'back' : 'front'; // mặt làm câu hỏi
   const ans = quizReverse ? 'front' : 'back'; // mặt làm đáp án
@@ -606,7 +628,10 @@ function initQuiz(box, cards) {
     const fb = h('div', { class: 'vc-fb' });
     const hintBox = h('div', { class: 'vc-hintbox', hidden: true });
     const line = h('hr', { style: 'border:0;border-top:1px solid #ccc;margin:16px 0' });
-    const b5050 = h('button', { onclick: use5050, disabled: left5050 <= 0 }, `50/50 (${left5050})`);
+    // 50/50 chỉ bật sau khi đã mở khung đáp án
+    const b5050 = h('button', { onclick: use5050, disabled: true }, `50/50 (${left5050})`);
+    const gate = recallGate(h('div', { class: 'vc-opts' }, btns),
+      () => { b5050.disabled = left5050 <= 0; });
     const bHint = h('button', { onclick: () => {
       hintBox.textContent = c.note || NO_NOTE;
       hintBox.hidden = false;
@@ -634,6 +659,7 @@ function initQuiz(box, cards) {
     // Hiện đáp án đúng và nút sang câu tiếp
     function reveal(text, ok = false) {
       revealed = true;
+      gate.open();
       [...btns, b5050, bHint, bDunno].forEach(b => b.disabled = true);
       btns.forEach(b => { if (b.textContent === c[ans]) b.classList.add('vc-right'); });
       const saveBtn = h('button', { style: saveStyle(c.id),
@@ -688,7 +714,7 @@ function initQuiz(box, cards) {
         // Phát âm và phiên âm chỉ hiện khi hỏi tiếng Anh, tránh lộ đáp án
         !quizReverse && speakBtn(c.front),
         !quizReverse && c.phonetic && h('div', { class: 'vc-ph', style: 'font-weight:400;font-size:1rem' }, c.phonetic)),
-      h('div', { class: 'vc-opts' }, btns),
+      gate.wrap,
       line,
       h('div', { class: 'vc-tools' }, b5050, bHint, bDunno),
       hintBox,

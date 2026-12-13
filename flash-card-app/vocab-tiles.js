@@ -244,6 +244,8 @@ function start(saved) {
     const answerArea = el('div', { className: 'vt-area vt-answer' });
     const bank = el('div', { className: 'vt-area' });
     const feedback = el('div');
+    // Che khung ghép chữ cho đến khi người học chạm vào
+    const gate = window.recallGate(el('div', {}, answerArea, bank));
     const check = el('button', { className: 'vc-primary', textContent: 'Kiểm tra', onclick: () => submit(false) });
     const dunno = el('button', { textContent: 'Tôi không biết', onclick: () => submit(true) });
 
@@ -271,6 +273,7 @@ function start(saved) {
     });
 
     function render() {
+      if (picked.length || done) gate.open(); // Gợi ý hoặc chấm bài thì tự mở
       answerArea.replaceChildren(...picked.map(k =>
         tile(k, () => { picked = picked.filter(x => x !== k); render(); })));
       bank.replaceChildren(...tiles.map((_, k) => picked.includes(k)
@@ -324,8 +327,7 @@ function start(saved) {
       el('div', { className: 'vc-q' }, reverse ? c.back : c.front,
         reverse ? '' : speakButtons(c.front),
         !reverse && c.phonetic ? el('div', { className: 'vc-ph', textContent: c.phonetic, style: 'font-weight:400;font-size:1rem' }) : ''),
-      answerArea,
-      bank,
+      gate.wrap,
       el('hr', { style: 'border:0;border-top:1px solid #ccc;margin:16px 0' }),
       el('div', { className: 'vc-tools' }, hint, dunno, check),
       hintBox,
