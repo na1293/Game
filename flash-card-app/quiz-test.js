@@ -673,7 +673,7 @@ async function fetchExamFromUrl(url) {
 /* =====================================================================
  * 4. TRANG CHỦ & BỘ LỌC
  * ===================================================================== */
-function getFilteredQuestions() {
+function questionsByKind() {
   if (!examData) return [];
   const mode = $('#filter-kind')?.value || 'all';
   if (mode === 'passage') return examData.questions.filter(q => q.kind === 'passage');
@@ -681,7 +681,29 @@ function getFilteredQuestions() {
   return examData.questions;
 }
 
+// Lọc theo dạng câu hỏi, sau đó theo chủ đề ('' = tất cả)
+function getFilteredQuestions() {
+  const topic = $('#filter-topic')?.value || '';
+  const list = questionsByKind();
+  return topic ? list.filter(q => q.topic.trim() === topic) : list;
+}
+
+// Chỉ liệt kê các chủ đề có trong dạng câu hỏi đang chọn
+function fillTopicFilter() {
+  const select = $('#filter-topic');
+  if (!select) return;
+  const current = select.value;
+  const topics = [...new Set(questionsByKind().map(q => q.topic.trim()))];
+  select.replaceChildren(
+    h('option', { value: '' }, 'Tất cả chủ đề'),
+    ...topics.map(t => h('option', { value: t }, t)));
+  select.value = topics.includes(current) ? current : '';
+}
+
+$('#filter-kind')?.addEventListener('change', fillTopicFilter);
+
 function refreshHome() {
+  fillTopicFilter();
   const info = $('#deck-info');
   if (!info) return;
 
