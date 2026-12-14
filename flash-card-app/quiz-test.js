@@ -1507,11 +1507,12 @@ function fillUrlFromHash({ autoLoad = false } = {}) {
   if (autoLoad) {
     $('#btn-gist')?.click();
   } else {
-    msg('Đã tự điền link từ #. Bấm "Tải từ Gist" để nạp đề.', 'ok');
+    msg('Đã tự điền link từ #. Bấm "Tải bài học" để nạp đề.', 'ok');
   }
 }
 
 fillUrlFromHash({ autoLoad: false });
 window.addEventListener('hashchange', () => fillUrlFromHash({ autoLoad: false }));
+
 
 })();
