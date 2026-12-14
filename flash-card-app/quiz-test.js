@@ -1473,11 +1473,6 @@ function initExam(box, baseQuestions, timeLimitSec = 0, opts = {}) {
 /* =====================================================================
  * 8. KHỞI ĐỘNG
  * ===================================================================== */
-const loadedSource = loadSavedExam();
-refreshHome();
-updateSavedButton();
-if (loadedSource) msg('Đã khôi phục bài kiểm tra đã lưu.', 'ok');
-
 function extractHashUrl() {
   let rawHash = location.hash.replace(/^#/, '').trim();
   if (!rawHash) return '';
@@ -1511,8 +1506,20 @@ function fillUrlFromHash({ autoLoad = false } = {}) {
   }
 }
 
-fillUrlFromHash({ autoLoad: false });
-window.addEventListener('hashchange', () => fillUrlFromHash({ autoLoad: false }));
+function startQuizApp() {
+  const loadedSource = loadSavedExam();
+  refreshHome();
+  updateSavedButton();
+  if (loadedSource) msg('Đã khôi phục bài kiểm tra đã lưu.', 'ok');
 
+  fillUrlFromHash({ autoLoad: false });
+  window.addEventListener('hashchange', () => fillUrlFromHash({ autoLoad: false }));
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', startQuizApp, { once: true });
+} else {
+  startQuizApp();
+}
 
 })();
