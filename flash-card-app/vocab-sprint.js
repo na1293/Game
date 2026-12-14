@@ -78,6 +78,35 @@ const TITLES = {
 // Câu hiển thị khi thẻ không có ghi chú
 const NO_NOTE = 'Thẻ này chưa có ghi chú.';
 
+// Chỉnh giao diện dùng chung: nút dễ bấm, thấy rõ nút đang chọn bằng bàn phím
+document.head.append(h('style', {}, `
+.vc-screen button { min-height: 44px; touch-action: manipulation; }
+.vc-screen button:not(:disabled) { cursor: pointer; }
+.vc-screen button:active:not(:disabled) { transform: scale(.97); }
+.vc-screen button:disabled { opacity: .5; cursor: default; }
+.vc-screen .vc-opt:disabled.vc-right, .vc-screen .vc-opt:disabled.vc-wrong { opacity: 1; }
+.vc-screen :focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }
+.vc-screen .vc-row, .vc-screen .vc-tools { flex-wrap: wrap; gap: 8px; }
+.vc-screen .vc-bar i { transition: width .25s; }
+.vc-review { text-align: left; line-height: 1.6; }
+@media (prefers-reduced-motion: reduce) { .vc-screen * { transition: none !important; } }
+`));
+
+// Màn hình kết quả (dùng chung cho Quiz và Nhập từ)
+function resultView(score, total, wrong, mode) {
+  const title = !wrong.length ? 'Tuyệt vời, đúng hết!'
+    : score >= total / 2 ? 'Làm tốt lắm!' : 'Xong rồi, ôn thêm chút nhé';
+  return h('div', { class: 'pomodoro-timer vc-result' },
+    h('h2', {}, title),
+    h('div', { class: 'vc-score' }, `${score}/${total}`),
+    wrong.length > 0 && h('p', { class: 'vc-msg' }, 'Những từ nên xem lại:'),
+    wrong.length > 0 && h('ul', { class: 'vc-review' },
+      wrong.map(w => h('li', {}, h('strong', {}, w.front), ': ' + w.back))),
+    h('div', { class: 'vc-row', style: 'margin-top:12px' },
+      h('button', { class: 'vc-primary', onclick: () => showScreen(mode) }, 'Làm lại'),
+      h('button', { onclick: () => history.back() }, 'Về trang chủ')));
+}
+
 /* =====================================================================
  * 2. DỮ LIỆU BỘ TỪ
  * Mỗi thẻ gồm: id, type, front, phonetic, back, example, note
@@ -93,9 +122,21 @@ const SAMPLE = [
 // Bộ từ đang dùng
 let deck = [];
 
+// Lỗi đã viết sẵn cho người dùng đọc. cls: kiểu hiển thị của msg()
+class UserError extends Error {
+  constructor(message, cls = 'err') { super(message); this.cls = cls; }
+}
+
+// Hiện lỗi bằng lời dễ hiểu. Chi tiết kỹ thuật chỉ ghi vào console
+function showError(e, badContent) {
+  if (e instanceof UserError) return msg(e.message, e.cls);
+  console.error(e);
+  msg(e instanceof SyntaxError ? badContent : 'Có trục trặc ngoài dự tính. Bạn tải lại trang rồi thử lần nữa nhé.', 'err');
+}
+
 // Kiểm tra và chuẩn hóa dữ liệu: chỉ giữ thẻ có đủ "front" và "back"
 function normalize(raw) {
-  if (!Array.isArray(raw)) throw new Error('File JSON phải là một mảng các thẻ [ {...}, {...} ].');
+  if (!Array.isArray(raw)) throw new UserError('Mình chưa đọc được danh sách thẻ trong file này. Nội dung cần có dạng [ {thẻ 1}, {thẻ 2} ].');
   const out = raw
     .filter(x => x && typeof x === 'object' && String(x.front || '').trim() && String(x.back || '').trim())
     .map((x, i) => ({
@@ -107,7 +148,7 @@ function normalize(raw) {
       example: String(x.example || ''),
       note: String(x.note || '')
     }));
-  if (!out.length) throw new Error('Không có thẻ hợp lệ. Mỗi thẻ cần có "front" và "back".');
+  if (!out.length) throw new UserError('Chưa có thẻ nào dùng được. Mỗi thẻ cần đủ mặt trước ("front") và mặt sau ("back").');
   return out;
 }
 
@@ -129,8 +170,8 @@ function commit(next, source) {
 function setDeck(raw, source) {
   const next = normalize(raw);
   if (deck.length && !confirm('Thay toàn bộ thẻ hiện có? Có thể Hoàn tác trong "Bộ thẻ của tôi".'))
-    throw new Error('Đã giữ nguyên bộ thẻ cũ.');
-  if (!commit(next, source)) alert('Trình duyệt không cho lưu. Thẻ sẽ mất khi đóng trang.');
+    throw new UserError('Đã hủy. Bộ thẻ cũ của bạn vẫn còn nguyên.', '');
+  if (!commit(next, source)) alert('Trình duyệt đang không cho lưu. Bạn vẫn học được, nhưng thẻ sẽ mất khi đóng trang.');
   return deck.length;
 }
 
@@ -157,6 +198,7 @@ function loadSaved() {
 // Hiện thông báo ở trang chủ. cls: 'ok' | 'err' | ''
 function msg(text, cls = '') {
   const m = $('#load-msg');
+  m.setAttribute('aria-live', 'polite');
   m.textContent = text;
   m.className = 'vc-msg' + (cls ? ' vc-' + cls : '');
 }
@@ -201,10 +243,10 @@ function toggleSaved(card, btn, offLabel = 'Lưu') {
   updateSavedCount();
 }
 
-// Cập nhật số đếm trên nút "Làm những bài đã lưu" ở trang chủ
+// Cập nhật số đếm trên nút ôn thẻ đã lưu ở trang chủ
 function updateSavedCount() {
   const btn = $('#btn-saved-session');
-  if (btn) btn.textContent = `Làm những bài đã lưu (${savedIds.size})`;
+  if (btn) btn.textContent = `Ôn ${savedIds.size} thẻ đã lưu`;
 }
 
 // Bộ từ mới được nạp -> id không còn khớp nghĩa cũ -> xóa danh sách đã lưu
@@ -252,25 +294,39 @@ window.VocabSave = {
  * 3. TẢI BỘ TỪ TỪ GIST / LINK
  * Nhận link gist.github.com/user/id, link raw, hoặc link .json bất kỳ
  * ===================================================================== */
+// fetch có báo lỗi dễ hiểu (mất mạng, sai link, bị chặn...)
+async function download(url) {
+  let res;
+  try { res = await fetch(url); }
+  catch (e) {
+    console.error(e);
+    throw new UserError('Không kết nối được. Bạn kiểm tra lại mạng và liên kết nhé (cũng có thể trang đó không cho tải trực tiếp).');
+  }
+  if (res.ok) return res;
+  console.error('HTTP ' + res.status, url);
+  if (res.status === 404) throw new UserError('Không tìm thấy gì ở liên kết này. Bạn kiểm tra xem đã chép đủ link chưa, hoặc nội dung có bị xóa không.');
+  if (res.status === 403 || res.status === 429) throw new UserError('Trang đang từ chối cho tải, có thể do tải quá nhiều lần. Bạn đợi một lúc rồi thử lại nhé.');
+  if (res.status >= 500) throw new UserError('Trang chứa bộ từ đang gặp sự cố. Bạn thử lại sau ít phút nhé.');
+  throw new UserError('Không tải được bộ từ từ liên kết này. Bạn thử kiểm tra lại link nhé.');
+}
+
 async function fetchGist(url) {
   url = url.trim();
   let m = url.match(/gist\.github\.com\/(?:[^/]+\/)?([0-9a-f]{20,})/i);
 
   // Trường hợp 1: link trang Gist -> gọi GitHub API
   if (m && !/gist\.githubusercontent\.com/.test(url)) {
-    const res = await fetch('https://api.github.com/gists/' + m[1]);
-    if (!res.ok) throw new Error('Lỗi 404. Không tìm thấy dự án.');
+    const res = await download('https://api.github.com/gists/' + m[1]);
     const g = await res.json();
     const files = Object.values(g.files || {});
     const f = files.find(f => /\.json$/i.test(f.filename)) || files[0]; // ưu tiên file .json
-    if (!f) throw new Error('Gist không có file nào.');
-    if (f.truncated) { const r = await fetch(f.raw_url); return JSON.parse(await r.text()); } // file lớn
+    if (!f) throw new UserError('Bài học này đang trống, chưa có file nào.');
+    if (f.truncated) { const r = await download(f.raw_url); return JSON.parse(await r.text()); } // file lớn
     return JSON.parse(f.content);
   }
 
   // Trường hợp 2: link raw hoặc link khác -> tải trực tiếp
-  const res = await fetch(url);
-  if (!res.ok) throw new Error('Không tải được');
+  const res = await download(url);
   return JSON.parse(await res.text());
 }
 
@@ -294,7 +350,7 @@ function refreshHome() {
   sel.value = [...sel.options].some(o => o.value === keep) ? keep : 'all';
   $('#deck-info').textContent = deck.length
     ? `Đang có ${deck.length} thẻ.`
-    : 'Chưa có bộ từ nào. Hãy tải từ Gist, file hoặc dùng bộ mẫu.';
+    : 'Chưa có bộ từ nào. Hãy tải bài học';
 
   // Thẻ "Ôn tập thẻ đã lưu": tạo 1 lần, nằm trong 1 card pomodoro-timer giống các card khác
   // ở trang chủ (không trôi nổi ngoài card, không dùng style width:100% rời rạc).
@@ -309,19 +365,19 @@ function refreshHome() {
         btnSaved));
     }
   }
-  if (btnSaved) btnSaved.textContent = `Làm những bài đã lưu (${savedIds.size})`;
+  if (btnSaved) btnSaved.textContent = `Ôn ${savedIds.size} thẻ đã lưu`;
 }
 
 // Nút "Tải từ Gist"
 $('#btn-gist').addEventListener('click', async () => {
   const url = $('#gist-url').value;
-  if (!url.trim()) return msg('Chưa có liên kết', 'err');
+  if (!url.trim()) return msg('Bạn chưa dán liên kết vào ô.', 'err');
   msg('Đang tải...');
   try {
     const n = setDeck(await fetchGist(url), url);
     msg(`Đã nạp ${n} thẻ từ vựng.`, 'ok');
   } catch (e) {
-    msg(e instanceof SyntaxError ? 'Nội dung không phải tệp hợp lệ.' : e.message, 'err');
+    showError(e, 'Đã mở được link nhưng nội dung không đọc được. Link cần dẫn tới Gist hoặc file .json viết đúng định dạng.');
   }
 });
 
@@ -336,15 +392,19 @@ $('#file-input').addEventListener('change', async e => {
     const n = setDeck(JSON.parse(await f.text()), f.name);
     msg(`Đã nạp ${n} thẻ từ ${f.name}.`, 'ok');
   } catch (err) {
-    msg(err instanceof SyntaxError ? 'File không phải hợp lệ.' : err.message, 'err');
+    showError(err, 'File này không đọc được. Bạn chọn file .json và kiểm tra xem có thiếu dấu phẩy, ngoặc hay nháy kép không nhé.');
   }
   e.target.value = ''; // cho phép chọn lại cùng một file
 });
 
 // Nút bộ mẫu ("?." vì HTML có thể không có nút này)
 $('#btn-sample')?.addEventListener('click', () => {
-  const n = setDeck(SAMPLE, 'sample');
-  msg(`Đã nạp ${n} thẻ mẫu.`, 'ok');
+  try {
+    const n = setDeck(SAMPLE, 'sample');
+    msg(`Đã nạp ${n} thẻ mẫu.`, 'ok');
+  } catch (e) {
+    showError(e);
+  }
 });
 
 
@@ -376,7 +436,8 @@ function showScreen(name) {
             : 'Hãy nạp bộ từ ở trang chủ trước.');
       box.replaceChildren(h('div', { class: 'pomodoro-timer' },
         h('h2', {}, 'Chưa đủ thẻ'),
-        h('p', { class: 'vc-msg' }, notEnoughMsg)));
+        h('p', { class: 'vc-msg' }, notEnoughMsg),
+        h('button', { class: 'vc-primary vc-full', onclick: () => history.back() }, 'Về trang chủ')));
       return;
     }
     cleanup = { flashcard: initFlashcard, quiz: initQuiz, typing: initTyping, tiles: window.initTiles, editor: window.initEditor }[name](box, cards) || null;
@@ -443,7 +504,7 @@ async function copyText(text, btn) {
   }
   const old = btn.dataset.label || btn.textContent;
   btn.dataset.label = old;
-  btn.textContent = ok ? 'Đã sao chép!' : 'Không sao chép được';
+  btn.textContent = ok ? 'Đã sao chép!' : 'Chưa chép được';
   setTimeout(() => btn.textContent = old, 1300);
 }
 
@@ -558,8 +619,8 @@ function initFlashcard(box, cards) {
       h('div', { class: 'vc-tools' },
         h('button', { onclick: () => { hint.hidden = !hint.hidden; if (flipped) flip(); } }, 'Gợi ý'),
         h('button', { onclick: () => { known.delete(c.id); if (!flipped) flip(); } }, 'Tôi không biết'),
-        h('button', { onclick: () => go(-1), disabled: i === 0 }, '<< Trước '),
-        h('button', { onclick: () => go(1), disabled: i === list.length - 1 }, ' Sau >>'),
+        h('button', { onclick: () => go(-1), disabled: i === 0 }, '‹ Trước'),
+        h('button', { onclick: () => go(1), disabled: i === list.length - 1 }, 'Sau ›'),
         h('button', { onclick: e => copyText(cardText(c, 'full'), e.currentTarget) }, 'Sao chép'),
         h('button', { style: saveStyle(c.id),
           onclick: e => toggleSaved(c, e.currentTarget, 'Lưu thẻ này') }, saveLabel(c.id, 'Lưu thẻ này'))),
@@ -724,15 +785,7 @@ function initQuiz(box, cards) {
 
   // Màn hình kết quả
   function finish() {
-    box.replaceChildren(h('div', { class: 'pomodoro-timer vc-result' },
-      h('h2', {}, 'Hoàn thành'),
-      h('div', { class: 'vc-score' }, `${score}/${qs.length}`),
-      wrong.length
-        ? h('p', { class: 'vc-msg' }, 'Cần ôn lại: ' + wrong.map(w => w.front).join(', '))
-        : h('p', { class: 'vc-msg vc-ok' }, 'Bạn trả lời đúng tất cả ngay lần đầu.'),
-      h('div', { class: 'vc-row', style: 'margin-top:12px' },
-        h('button', { class: 'vc-primary', onclick: () => showScreen('quiz') }, 'Làm lại'),
-        h('button', { onclick: () => history.back() }, 'Về trang chủ'))));
+    box.replaceChildren(resultView(score, qs.length, wrong, 'quiz'));
   }
 
   draw();
@@ -804,15 +857,7 @@ function initTyping(box, cards) {
 
   // Màn hình kết quả
   function finish() {
-    box.replaceChildren(h('div', { class: 'pomodoro-timer vc-result' },
-      h('h2', {}, 'Hoàn thành'),
-      h('div', { class: 'vc-score' }, `${score}/${qs.length}`),
-      wrong.length
-        ? h('p', { class: 'vc-msg' }, 'Cần ôn lại: ' + wrong.map(w => w.front).join(', '))
-        : h('p', { class: 'vc-msg vc-ok' }, 'Bạn gõ đúng tất cả.'),
-      h('div', { class: 'vc-row', style: 'margin-top:12px' },
-        h('button', { class: 'vc-primary', onclick: () => showScreen('typing') }, 'Làm lại'),
-        h('button', { onclick: () => history.back() }, 'Về trang chủ'))));
+    box.replaceChildren(resultView(score, qs.length, wrong, 'typing'));
   }
 
   draw();

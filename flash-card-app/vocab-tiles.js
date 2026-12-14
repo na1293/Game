@@ -176,6 +176,7 @@ document.head.append(el('style', { textContent: `
 #screen-tiles button.vt-tile { width:auto; max-width:100%; min-height:46px; flex:0 0 auto; margin:0; padding:9px 14px; font:inherit; cursor:pointer;
   background:#fff; color:#222; border:1px solid #bbb; border-bottom-width:3px; border-radius:10px; overflow-wrap:anywhere; }
 #screen-tiles button.vt-used { visibility:hidden; }
+#screen-tiles .vt-answer button.vt-tile:disabled { opacity:1; }
 #screen-tiles button.vt-swap { display:block; width:auto; min-height:38px; margin:0 auto 12px; padding:7px 16px;
   font-size:.9rem; border-radius:999px; color:#2563eb; background:#eff6ff; border-color:#bfdbfe; box-shadow:none; }
 #screen-tiles .vc-sheet { display:grid; grid-template-columns:auto 1fr; column-gap:10px; }
@@ -190,26 +191,8 @@ const box = el('div', { id: 'tiles-box' });
 const screen = el('section', { className: 'vc-screen', id: 'screen-tiles', hidden: true }, box);
 $('#container').append(screen);
 
-$('#screen-home').append(el('div', { className: 'pomodoro-timer' },
-  el('h2', { textContent: 'Ghép từ' }),
-  el('p', { className: 'vc-msg', textContent: 'Ghép các ô Anh → Việt hoặc Việt → Anh.' }),
-  el('button', {
-    className: 'vc-primary vc-full', textContent: 'Học',
-    onclick: () => { history.pushState({ tiles: true }, ''); open(); }
-  })));
-
-function open() {
-  document.querySelectorAll('.vc-screen').forEach(s => s.hidden = s !== screen);
-  $('#btn-back').hidden = false;
-  $('#app-title').textContent = 'Ghép từ';
-  start();
-}
-
-// vocab-sprint.js tự về trang chủ khi Back; ở đây chỉ xử lý nút Forward
-window.addEventListener('popstate', e => { if (e.state?.tiles) open(); });
-
-// Được showScreen() trong vocab-sprint.js gọi khi ôn thẻ đã lưu
-window.initTiles = (_, cards) => start(cards);
+// Được showScreen() trong vocab-sprint.js gọi (nút ở trang chủ và ôn thẻ đã lưu)
+window.initTiles = (_, cards) => start(history.state?.saved ? cards : undefined);
 
 // saved: danh sách thẻ đã lưu; bỏ trống thì dùng bộ từ theo bộ lọc loại
 function start(saved) {
@@ -339,7 +322,8 @@ function start(saved) {
     box.replaceChildren(el('div', { className: 'pomodoro-timer vc-result' },
       el('h2', { textContent: 'Hoàn thành' }),
       el('div', { className: 'vc-score', textContent: `${score}/${qs.length}` }),
-      el('button', { className: 'vc-primary', textContent: 'Làm lại', onclick: () => start(saved && window.VocabSave.list()) })));
+      el('button', { className: 'vc-primary', textContent: 'Làm lại', onclick: () => start(saved && window.VocabSave.list()) }),
+      el('button', { textContent: 'Về trang chủ', onclick: () => history.back() })));
   }
 }
 })();

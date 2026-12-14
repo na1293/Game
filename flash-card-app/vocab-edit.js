@@ -31,7 +31,9 @@ Mỗi phần tử trong mảng JSON phải có đầy đủ 6 trường sau:
     "example": "Câu ví dụ tiếng Anh (kèm dịch nghĩa tiếng Việt nếu cần)",
     "note": "Gợi ý ghi nhớ, từ đồng nghĩa, hoặc lưu ý cách dùng"
   }
-]`;
+]
+  Cho khối sao chép`
+;
 
 const api = () => window.VocabDeck;
 let box = null, query = '';
@@ -235,7 +237,7 @@ function cleanUrl(v) {
   const gists = parts.filter(p => /gist\.github\.com/i.test(p));
   return gists.length ? gists[gists.length - 1] : (parts[parts.length - 1] || String(v || '').trim());
 }
-const NO_LINK = () => showPopup('Chưa có liên kết', 'Bạn thử dán liên kết GIST vào nhé', 'Đã hiểu');
+const NO_LINK = () => showPopup('Chưa có liên kết', 'Bạn thử dán liên kết bài học vào nhé', 'Đã hiểu');
 if (gistInput) {
   const fix = () => { const c = cleanUrl(gistInput.value); if (c !== gistInput.value) gistInput.value = c; };
   gistInput.addEventListener('input', fix);

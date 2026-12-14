@@ -19,6 +19,21 @@
 <script src="flash-card-app/vocab-edit.js" defer></script>
 <script src="flash-card-app/vocab-tiles.js" defer></script>
 <!-- <script src="flash-card-app/scroll-bubble.js" data-items=".pomodoro-timer" data-min-screens="1" defer></script> -->
+<style>
+  #screen-home .home-gap { margin-top: 8px; flex-wrap: wrap; gap: 8px; }
+  #screen-home #filter-type { width: 100%; min-height: 44px; margin-bottom: 12px; }
+  #screen-home .modes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  #screen-home .mode {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+    width: 100%; margin: 0; padding: 16px 8px; font: inherit; text-align: center;
+    color: inherit; background: transparent; box-shadow: none;
+    border: 1px solid rgba(127, 127, 127, .4); border-radius: 14px;
+  }
+  #screen-home .mode:hover { background: rgba(127, 127, 127, .12); }
+  #screen-home .mode span { font-size: 1.8rem; }
+  #screen-home .mode small { opacity: .75; line-height: 1.4; }
+  #screen-home .mode:last-child { grid-column: 1 / -1; }
+</style>
 </head>
 <body>
 
@@ -82,47 +97,40 @@
   <header>
     <button id="btn-back" hidden aria-label="Quay lại">←</button>
     <h1 id="app-title">Học từ vựng</h1>
-    <button id="btn-download-pwa" onclick="window.location = 'index.html' ">Xem thêm<main></main></button>
+    <button id="btn-download-pwa" onclick="window.location = 'index.html' ">Xem thêm</button>
   </header>
 
   <!-- HOME -->
   <section class="vc-screen" id="screen-home">
     <div class="pomodoro-timer">
-      <h2>Bộ từ của bạn</h2>
+      <h2 style="font-size: 40px;">Bộ từ của bạn</h2>
       <p class="vc-msg" id="deck-info">Chưa có bộ từ nào.</p>
       <p class="vc-msg" id="backup-banner" hidden></p>
-      <button class="vc-primary vc-full" data-go="editor" style="margin-bottom:8px">Tạo và sửa thẻ</button>
-      <input type="url" id="gist-url" placeholder="Dán link Gist bài học" autocomplete="off">
-      <div class="vc-row" style="margin-top:8px">
-        <button class="vc-primary" id="btn-gist">Tải từ Gist</button>
-        <button id="btn-file">Tải lên bài học</button>
+      <input type="url" id="gist-url" placeholder="Dán link bài học" aria-label="Link bài học" autocomplete="off">
+      <div class="vc-row home-gap">
+        <button class="vc-primary" id="btn-gist">Tải bài học</button>
+        <button id="btn-file">Chọn file từ máy</button>
       </div>
       <input type="file" id="file-input" accept=".json,.txt,application/json,text/plain" hidden>
       <p class="vc-msg" id="load-msg"></p>
-      <select id="filter-type" style="margin-top:8px" aria-label="Lọc theo loại">
-        <option value="all">Tất cả loại</option>
-      </select>
+      <div class="vc-row home-gap">
+        <!-- <button id="btn-sample">Dùng thử bộ mẫu</button> -->
+        <button data-go="editor">Tạo và sửa thẻ</button>
+      </div>
     </div>
 
     <div class="pomodoro-timer">
-      <h2>Học qua flashcard</h2>
-      <p class="vc-msg">Lật thẻ, tự đánh dấu đã nhớ hay chưa.</p>
-      <button class="vc-primary vc-full" data-go="flashcard">Học</button>
-    </div>
-    <div class="pomodoro-timer">
-      <h2>Học qua quiz</h2>
-      <p class="vc-msg">Chọn nghĩa đúng trong 4 đáp án.</p>
-      <button class="vc-primary vc-full" data-go="quiz">Học</button>
-    </div>
-    <div class="pomodoro-timer">
-      <h2>Học qua bài thi</h2>
-      <p class="vc-msg">Làm một bài thi thử.</p>
-      <button class="vc-primary vc-full" onclick="window.location.href = 'quiz-test.html'">Học</button>
-    </div>
-    <div class="pomodoro-timer">
-      <h2>Kiểm tra bằng cách nhập từ</h2>
-      <p class="vc-msg">Đọc nghĩa, gõ lại từ tiếng Anh.</p>
-      <button class="vc-primary vc-full" data-go="typing">Học</button>
+      <h2>Bạn muốn học kiểu nào?</h2>
+      <select id="filter-type" aria-label="Lọc theo loại">
+        <option value="all">Tất cả loại</option>
+      </select>
+      <div class="modes">
+        <button class="mode" data-go="flashcard"><span aria-hidden="true">🃏</span><strong>Flashcard</strong><small>Lật thẻ để ghi nhớ</small></button>
+        <button class="mode" data-go="quiz"><span aria-hidden="true">✅</span><strong>Quiz</strong><small>Chọn 1 trong 4 đáp án</small></button>
+        <button class="mode" data-go="typing"><span aria-hidden="true">⌨️</span><strong>Nhập từ</strong><small>Đọc nghĩa, gõ tiếng Anh</small></button>
+        <button class="mode" data-go="tiles"><span aria-hidden="true">🧩</span><strong>Ghép từ</strong><small>Ghép mảnh thành đáp án</small></button>
+        <button class="mode" onclick="window.location.href = 'quiz-test.html'"><span aria-hidden="true">📝</span><strong>Thi thử</strong><small>Làm một bài thi</small></button>
+      </div>
     </div>
   </section>
 
@@ -136,7 +144,7 @@
 <dialog id="vc-dlg" class="vc-dialog"><p id="vc-dlg-text"></p><button class="vc-primary" id="vc-dlg-ok">OK</button></dialog>
 
     <footer>
-        <p>Nội dung do cộng đồng, người dụng nhập và đóng góp. Xin hãy cẩn trọng.</p>
+        <p>Nội dung do cộng đồng, người dùng nhập và đóng góp. Xin hãy cẩn trọng.</p>
     </footer>
 </body>
 </html>

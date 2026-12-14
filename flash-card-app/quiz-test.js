@@ -723,7 +723,7 @@ function refreshHome() {
 
 $('#btn-gist')?.addEventListener('click', async () => {
   const url = ($('#gist-url')?.value || '').trim();
-  if (!url) return msg('Chưa nhập liên kết Gist hoặc file JSON.', 'err');
+  if (!url) return msg('Chưa có bài thi', 'err');
   msg('Đang tải đề kiểm tra...');
   try {
     const raw = await fetchExamFromUrl(url);
@@ -893,7 +893,7 @@ async function copyText(text, btn) {
 /* =====================================================================
  * 7. CHẾ ĐỘ LÀM BÀI KIỂM TRA
  * Mỗi câu: 4 đáp án (1 đúng, 3 sai), tối đa 3 lượt chọn (2 lần thử lại),
- * hỗ trợ 50/50, gợi ý, không biết, hiển thị đoạn văn nếu có.
+ * hỗ trợ 50/50, gợi ý, không biết, nút Lùi/Tiếp và lớp nổi "Xem thêm".
  * ===================================================================== */
 function initExam(box, baseQuestions, timeLimitSec = 0, opts = {}) {
   const shouldShuffle = $('#shuffle-questions')?.checked ?? true;
@@ -908,13 +908,27 @@ function initExam(box, baseQuestions, timeLimitSec = 0, opts = {}) {
     };
   });
 
+  const MAX_TRIES = 3;
+  // Lưu trạng thái từng câu để khi bấm Lùi / Tiếp không bị mất tiến độ
+  const states = qs.map(() => ({
+    tries: 0,
+    locked: false,      // true khi đã xong câu (đúng, hết lượt hoặc bấm Tôi không biết)
+    isOk: null,         // true = đúng, false = sai/bỏ qua, null = chưa xong
+    statusText: '',
+    wrongIndices: [],   // các index đáp án đã chọn sai
+    goneIndices: [],    // các index đáp án bị loại bởi 50/50
+    used5050: false,
+    hintShown: false,
+    scored: false       // tránh cộng điểm 2 lần hoặc push trùng vào wrong
+  }));
+
   let idx = 0;
   let score = 0;
   let left5050 = 3;
   const wrong = [];
-  const MAX_TRIES = 3;
   let remainingSec = timeLimitSec > 0 ? timeLimitSec : 0;
   let timerId = null;
+  let overviewOverlay = null;
 
   const formatClock = sec => {
     const m = Math.floor(sec / 60);
@@ -926,33 +940,265 @@ function initExam(box, baseQuestions, timeLimitSec = 0, opts = {}) {
     timerId = setInterval(() => {
       remainingSec--;
       const clockEl = $('#qt-timer');
-      if (clockEl) clockEl.textContent = `Thời gian: ${formatClock(Math.max(0, remainingSec))}`;
+      if (clockEl) clockEl.textContent = ` · ${formatClock(Math.max(0, remainingSec))}`;
       if (remainingSec <= 0) {
         clearInterval(timerId);
         timerId = null;
+        closeOverview();
         finish(true);
       }
     }, 1000);
   }
 
-  function draw() {
-    const item = qs[idx];
-    const correctOpt = item.shuffledOptions.find(o => o.isCorrect);
-    let tries = 0;
-    let locked = false;
-    let used5050 = false;
-    let revealed = false;
+  function closeOverview() {
+    if (overviewOverlay) {
+      overviewOverlay.remove();
+      overviewOverlay = null;
+    }
+  }
 
-    const fb = h('div', { class: 'vc-fb' });
-    const hintBox = h('div', { class: 'vc-hintbox', hidden: true });
+  function goTo(nextIdx) {
+    if (nextIdx < 0 || nextIdx >= qs.length) return;
+    closeOverview();
+    idx = nextIdx;
+    draw();
+  }
 
-    const optionButtons = item.shuffledOptions.map((opt, oIdx) => {
-      const label = `${String.fromCharCode(65 + oIdx)}. ${opt.text}`;
+  // Mở lớp nổi phía trên chứa toàn bộ bảng câu hỏi (báo vàng câu chưa làm)
+  function openOverview() {
+    closeOverview();
+    const unansweredCount = states.filter(s => !s.locked).length;
+
+    const cells = qs.map((_, i) => {
+      const st = states[i];
+      const isCurrent = i === idx;
+
+      let bg = '#fef08a';       // Vàng: chưa làm xong
+      let color = '#854d0e';
+      let border = '1.5px solid #eab308';
+
+      if (st.locked) {
+        if (st.isOk) {
+          bg = '#dcfce7';       // Xanh lá: đúng
+          color = '#166534';
+          border = '1.5px solid #22c55e';
+        } else {
+          bg = '#fee2e2';       // Đỏ: sai / bỏ qua
+          color = '#991b1b';
+          border = '1.5px solid #ef4444';
+        }
+      }
+
+      if (isCurrent) {
+        border = '2px solid #2563eb';
+      }
+
       return h(
         'button',
         {
-          class: 'vc-opt',
-          onclick: e => handlePick(opt, e.currentTarget)
+          type: 'button',
+          title: `Câu ${i + 1}${st.locked ? (st.isOk ? ' (Đã đúng)' : ' (Chưa đúng)') : ' (Chưa làm)'}`,
+          style: [
+            'min-width:38px',
+            'height:38px',
+            'padding:0 6px',
+            'border-radius:8px',
+            'font-weight:600',
+            'font-size:14px',
+            'cursor:pointer',
+            `background:${bg}`,
+            `color:${color}`,
+            `border:${border}`,
+            isCurrent ? 'box-shadow:0 0 0 2px rgba(37,99,235,0.25)' : ''
+          ].join(';'),
+          onclick: () => goTo(i)
+        },
+        String(i + 1)
+      );
+    });
+
+    const modalCard = h(
+      'div',
+      {
+        role: 'dialog',
+        'aria-modal': 'true',
+        'aria-label': 'Danh sách câu hỏi',
+        style: [
+          'width:min(520px, 92vw)',
+          'max-height:80vh',
+          'overflow-y:auto',
+          'background:#fff',
+          'border-radius:14px',
+          'padding:16px',
+          'box-shadow:0 12px 32px rgba(0,0,0,0.28)',
+          'text-align:left'
+        ].join(';'),
+        onclick: e => e.stopPropagation()
+      },
+      h(
+        'div',
+        { style: 'display:flex;justify-content:space-between;align-items:center;margin-bottom:10px' },
+        h(
+          'strong',
+          { style: 'font-size:16px' },
+          unansweredCount > 0 ? `Danh sách câu (Chưa làm: ${unansweredCount}/${qs.length})` : 'Đã hoàn thành tất cả câu!'
+        ),
+        h(
+          'button',
+          {
+            type: 'button',
+            'aria-label': 'Đóng',
+            style: 'padding:4px 10px;font-size:18px;line-height:1',
+            onclick: closeOverview
+          },
+          '×'
+        )
+      ),
+      h(
+        'div',
+        { style: 'display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:#555;margin-bottom:12px' },
+        h('span', {}, '🟨 Chưa làm'),
+        h('span', {}, '🟩 Đã đúng'),
+        h('span', {}, '🟥 Sai / Bỏ qua')
+      ),
+      h(
+        'div',
+        { style: 'display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px' },
+        cells
+      ),
+      h(
+        'div',
+        { style: 'display:flex;justify-content:flex-end;gap:8px' },
+        h('button', { type: 'button', onclick: closeOverview }, 'Đóng'),
+        h(
+          'button',
+          {
+            type: 'button',
+            class: 'vc-primary',
+            style: 'width:auto;padding:8px 14px',
+            onclick: () => {
+              const left = states.filter(s => !s.locked).length;
+              if (left > 0 && !confirm(`Bạn vẫn còn ${left} câu chưa làm. Vẫn muốn nộp bài và xem kết quả?`)) {
+                return;
+              }
+              closeOverview();
+              finish(false);
+            }
+          },
+          'Nộp bài'
+        )
+      )
+    );
+
+    overviewOverlay = h(
+      'div',
+      {
+        style: [
+          'position:fixed',
+          'inset:0',
+          'z-index:9999',
+          'background:rgba(15, 23, 42, 0.5)',
+          'display:flex',
+          'align-items:center',
+          'justify-content:center',
+          'padding:16px'
+        ].join(';'),
+        onclick: closeOverview
+      },
+      modalCard
+    );
+
+    document.body.append(overviewOverlay);
+  }
+
+  // Thanh điều hướng gọn: Lùi | Xem thêm (báo vàng nếu còn câu chưa làm) | Tiếp
+  function renderNavBar() {
+    const unansweredCount = states.filter(s => !s.locked).length;
+    const moreBtnStyle = unansweredCount > 0
+      ? 'background:#fef08a;color:#854d0e;border:1.5px solid #eab308;font-weight:600'
+      : '';
+
+    return h(
+      'div',
+      {
+        style: 'display:flex;justify-content:space-between;align-items:center;gap:8px;margin:10px 0 14px'
+      },
+      h(
+        'button',
+        {
+          type: 'button',
+          disabled: idx === 0,
+          onclick: () => goTo(idx - 1)
+        },
+        '← Lùi'
+      ),
+      h(
+        'button',
+        {
+          type: 'button',
+          style: moreBtnStyle,
+          title: 'Mở bảng danh sách các câu hỏi',
+          onclick: openOverview
+        },
+        unansweredCount > 0 ? `Xem thêm ${unansweredCount} câu đang làm` : 'Xem thêm'
+      ),
+      idx < qs.length - 1
+        ? h(
+            'button',
+            {
+              type: 'button',
+              onclick: () => goTo(idx + 1)
+            },
+            'Tiếp →'
+          )
+        : h(
+            'button',
+            {
+              type: 'button',
+              class: 'vc-primary',
+              style: 'width:auto;padding:8px 14px',
+              onclick: () => {
+                const left = states.filter(s => !s.locked).length;
+                if (left > 0 && !confirm(`Bạn vẫn còn ${left} câu chưa làm. Vẫn muốn nộp bài và xem kết quả?`)) {
+                  openOverview();
+                  return;
+                }
+                finish(false);
+              }
+            },
+            'Nộp bài'
+          )
+    );
+  }
+
+  function draw() {
+    const item = qs[idx];
+    const st = states[idx];
+    const correctOpt = item.shuffledOptions.find(o => o.isCorrect);
+
+    const fb = h('div', { class: 'vc-fb' });
+    const hintBox = h('div', { class: 'vc-hintbox', hidden: !st.hintShown });
+    if (st.hintShown) {
+      hintBox.textContent = item.hint || 'Câu hỏi này chưa có gợi ý.';
+    }
+
+    const optionButtons = item.shuffledOptions.map((opt, oIdx) => {
+      const label = `${String.fromCharCode(65 + oIdx)}. ${opt.text}`;
+      const isWrongPicked = st.wrongIndices.includes(oIdx);
+      const isGone = st.goneIndices.includes(oIdx);
+      const isRightRevealed = st.locked && opt.isCorrect;
+
+      return h(
+        'button',
+        {
+          class: [
+            'vc-opt',
+            isWrongPicked ? 'vc-wrong' : '',
+            isGone ? 'vc-gone' : '',
+            isRightRevealed ? 'vc-right' : ''
+          ].filter(Boolean).join(' '),
+          disabled: st.locked || isWrongPicked || isGone,
+          onclick: e => handlePick(opt, oIdx, e.currentTarget)
         },
         label
       );
@@ -962,18 +1208,23 @@ function initExam(box, baseQuestions, timeLimitSec = 0, opts = {}) {
       'button',
       {
         onclick: () => {
-          if (locked || used5050 || left5050 <= 0) return;
-          const wrongBtns = optionButtons.filter((btn, i) => !btn.disabled && !item.shuffledOptions[i].isCorrect);
-          shuffle(wrongBtns).slice(0, 2).forEach(btn => {
-            btn.disabled = true;
-            btn.classList.add('vc-gone');
+          if (st.locked || st.used5050 || left5050 <= 0) return;
+          const candidateIndices = item.shuffledOptions
+            .map((o, i) => ({ o, i }))
+            .filter(({ o, i }) => !o.isCorrect && !st.wrongIndices.includes(i) && !st.goneIndices.includes(i))
+            .map(({ i }) => i);
+
+          shuffle(candidateIndices).slice(0, 2).forEach(i => {
+            st.goneIndices.push(i);
+            optionButtons[i].disabled = true;
+            optionButtons[i].classList.add('vc-gone');
           });
-          used5050 = true;
+          st.used5050 = true;
           left5050--;
           b5050.textContent = `50/50 (${left5050})`;
           b5050.disabled = true;
         },
-        disabled: left5050 <= 0
+        disabled: st.locked || st.used5050 || left5050 <= 0
       },
       `50/50 (${left5050})`
     );
@@ -981,7 +1232,9 @@ function initExam(box, baseQuestions, timeLimitSec = 0, opts = {}) {
     const bHint = h(
       'button',
       {
+        disabled: st.locked || st.hintShown,
         onclick: () => {
+          st.hintShown = true;
           hintBox.textContent = item.hint || 'Câu hỏi này chưa có gợi ý.';
           hintBox.hidden = false;
           bHint.disabled = true;
@@ -993,80 +1246,18 @@ function initExam(box, baseQuestions, timeLimitSec = 0, opts = {}) {
     const bDunno = h(
       'button',
       {
+        disabled: st.locked,
         onclick: () => {
-          if (locked) return;
-          locked = true;
-          wrong.push(item);
+          if (st.locked) return;
+          if (!st.scored) {
+            st.scored = true;
+            wrong.push(item);
+          }
           reveal('Không sao, cùng xem đáp án đúng nhé.', false);
         }
       },
       'Tôi không biết'
     );
-
-    function reveal(statusText, isOk) {
-      revealed = true;
-      [...optionButtons, b5050, bHint, bDunno].forEach(b => { b.disabled = true; });
-      optionButtons.forEach((btn, i) => {
-        if (item.shuffledOptions[i].isCorrect) {
-          btn.classList.add('vc-right');
-        }
-      });
-
-      fb.replaceChildren(
-        h(
-          'div',
-          { class: 'vc-sheet ' + (isOk ? 'vc-sheet-ok' : 'vc-sheet-bad') },
-          h(
-            'div',
-            { class: 'vc-sheet-body', role: 'status' },
-            h('strong', {}, statusText),
-            !isOk && h('div', {}, 'Đáp án đúng: ' + correctOpt.text),
-            item.explanation && h('div', { class: 'vc-note', style: 'margin-top:6px;white-space:pre-line' }, 'Giải thích: ', richText(item.explanation))
-          ),
-          makeSaveBtn('width:100%;margin-bottom:8px'),
-          h(
-            'button',
-            {
-              class: 'vc-primary',
-              onclick: () => {
-                idx++;
-                idx < qs.length ? draw() : finish(false);
-              }
-            },
-            idx === qs.length - 1 ? 'Xem kết quả' : 'Câu tiếp theo'
-          )
-        )
-      );
-    }
-
-    async function handlePick(opt, btn) {
-      if (locked) return;
-      locked = true;
-
-      if (opt.isCorrect) {
-        if (tries === 0) {
-          score++;
-          reveal('Chính xác!', true);
-        } else {
-          wrong.push(item);
-          reveal('Đúng rồi! Vì đã thử lại nên câu này không tính điểm.', true);
-        }
-        return;
-      }
-
-      tries++;
-      btn.disabled = true;
-      btn.classList.add('vc-wrong');
-
-      if (tries >= MAX_TRIES) {
-        // await notify('Chưa đúng rồi! Bạn đã hết lượt thử lại cho câu này.');
-        wrong.push(item);
-        reveal('Hết lượt thử lại.', false);
-      } else {
-        // await notify(`Chưa đúng! Bạn còn ${MAX_TRIES - tries} lần thử lại.`);
-        locked = false;
-      }
-    }
 
     const saveBtns = [];
     function makeSaveBtn(style = '') {
@@ -1084,10 +1275,92 @@ function initExam(box, baseQuestions, timeLimitSec = 0, opts = {}) {
       return btn;
     }
 
-    // Cập nhật nhãn của mọi nút lưu (dưới câu hỏi + trong bảng kết quả)
     function setSaveLabel() {
       const label = isSaved(item) ? 'Đã lưu - bấm để bỏ lưu' : 'Lưu câu này';
       saveBtns.forEach(b => { b.textContent = label; });
+    }
+
+    function renderFeedbackSheet() {
+      fb.replaceChildren(
+        h(
+          'div',
+          { class: 'vc-sheet ' + (st.isOk ? 'vc-sheet-ok' : 'vc-sheet-bad') },
+          h(
+            'div',
+            { class: 'vc-sheet-body', role: 'status' },
+            h('strong', {}, st.statusText),
+            !st.isOk && h('div', {}, 'Đáp án đúng: ' + correctOpt.text),
+            item.explanation && h('div', { class: 'vc-note', style: 'margin-top:6px;white-space:pre-line' }, 'Giải thích: ', richText(item.explanation))
+          ),
+          makeSaveBtn('width:100%;margin-bottom:8px'),
+          h(
+            'button',
+            {
+              class: 'vc-primary',
+              onclick: () => {
+                if (idx < qs.length - 1) {
+                  goTo(idx + 1);
+                } else {
+                  const left = states.filter(s => !s.locked).length;
+                  if (left > 0 && !confirm(`Bạn vẫn còn ${left} câu chưa làm. Vẫn muốn xem kết quả?`)) {
+                    openOverview();
+                    return;
+                  }
+                  finish(false);
+                }
+              }
+            },
+            idx === qs.length - 1 ? 'Xem kết quả' : 'Câu tiếp theo'
+          )
+        )
+      );
+    }
+
+    function reveal(statusText, isOk) {
+      st.locked = true;
+      st.isOk = isOk;
+      st.statusText = statusText;
+      [...optionButtons, b5050, bHint, bDunno].forEach(b => { b.disabled = true; });
+      optionButtons.forEach((btn, i) => {
+        if (item.shuffledOptions[i].isCorrect) {
+          btn.classList.add('vc-right');
+        }
+      });
+      renderFeedbackSheet();
+      // Cập nhật lại số câu chưa làm trên nút "Xem thêm"
+      const navWrap = $('#qt-nav-wrap');
+      if (navWrap) navWrap.replaceChildren(renderNavBar());
+    }
+
+    async function handlePick(opt, oIdx, btn) {
+      if (st.locked) return;
+
+      if (opt.isCorrect) {
+        if (!st.scored) {
+          st.scored = true;
+          if (st.tries === 0) {
+            score++;
+            reveal('Chính xác!', true);
+          } else {
+            wrong.push(item);
+            reveal('Đúng rồi! Vì đã thử lại nên câu này không tính điểm.', true);
+          }
+        }
+        return;
+      }
+
+      st.tries++;
+      if (!st.wrongIndices.includes(oIdx)) st.wrongIndices.push(oIdx);
+      btn.disabled = true;
+      btn.classList.add('vc-wrong');
+
+      if (st.tries >= MAX_TRIES) {
+        if (!st.scored) {
+          st.scored = true;
+          wrong.push(item);
+        }
+        reveal('Hết lượt thử lại.', false);
+      }
     }
 
     const passageBlock = item.passage
@@ -1101,6 +1374,8 @@ function initExam(box, baseQuestions, timeLimitSec = 0, opts = {}) {
         )
       : null;
 
+    const doneCount = states.filter(s => s.locked).length;
+
     box.replaceChildren(
       h(
         'div',
@@ -1113,7 +1388,8 @@ function initExam(box, baseQuestions, timeLimitSec = 0, opts = {}) {
           timeLimitSec > 0 ? h('span', { id: 'qt-timer', style: 'margin-left:10px' }, ` · ${formatClock(Math.max(0, remainingSec))}`) : null
         )
       ),
-      h('div', { class: 'vc-bar' }, h('i', { style: `width:${(idx / qs.length) * 100}%` })),
+      h('div', { class: 'vc-bar' }, h('i', { style: `width:${(doneCount / qs.length) * 100}%` })),
+      h('div', { id: 'qt-nav-wrap' }, renderNavBar()),
       passageBlock,
       h('div', { class: 'vc-q', style: 'text-align:left' }, richLines(item.question)),
       h('div', { class: 'vc-opts' }, optionButtons),
@@ -1123,7 +1399,7 @@ function initExam(box, baseQuestions, timeLimitSec = 0, opts = {}) {
           class: 'vc-copy',
           title: 'Sao chép đề và các đáp án',
           style: 'margin-top:8px',
-          onclick: e => copyText(formatQuestionCopy(item, revealed), e.currentTarget)
+          onclick: e => copyText(formatQuestionCopy(item, st.locked), e.currentTarget)
         },
         'Sao chép'
       ),
@@ -1132,6 +1408,10 @@ function initExam(box, baseQuestions, timeLimitSec = 0, opts = {}) {
       hintBox,
       fb
     );
+
+    if (st.locked) {
+      renderFeedbackSheet();
+    }
   }
 
   function finish(isTimeout) {
@@ -1139,6 +1419,15 @@ function initExam(box, baseQuestions, timeLimitSec = 0, opts = {}) {
       clearInterval(timerId);
       timerId = null;
     }
+    closeOverview();
+
+    // Những câu chưa làm khi nộp bài / hết giờ cũng tính vào danh sách cần ôn lại
+    qs.forEach((q, i) => {
+      if (!states[i].locked && !wrong.includes(q)) {
+        wrong.push(q);
+      }
+    });
+
     const wrongList = [...new Set(wrong)];
     box.replaceChildren(
       h(
@@ -1165,7 +1454,7 @@ function initExam(box, baseQuestions, timeLimitSec = 0, opts = {}) {
                   pendingRun = { questions: wrongList, label: 'Làm lại câu sai' };
                   showScreen('exam');
                 }
-              }, `Làm lại những câu đã sai (${wrongList.length})`)
+              }, `Làm lại những câu đã sai / chưa làm (${wrongList.length})`)
             : null,
           h('button', { class: wrongList.length ? '' : 'vc-primary', onclick: () => showScreen('exam') }, 'Làm lại toàn bộ'),
           h('button', { onclick: () => history.back() }, 'Về trang chủ')
@@ -1177,28 +1466,8 @@ function initExam(box, baseQuestions, timeLimitSec = 0, opts = {}) {
   draw();
   return () => {
     if (timerId) clearInterval(timerId);
+    closeOverview();
   };
 }
 
-/* =====================================================================
- * 8. KHỞI ĐỘNG
- * ===================================================================== */
-const loadedSource = loadSavedExam();
-refreshHome();
-updateSavedButton();
-if (loadedSource) msg('Đã khôi phục bài kiểm tra đã lưu.', 'ok');
-
-function fillUrlFromHash() {
-  let rawHash = location.hash.slice(1);
-  try { rawHash = decodeURIComponent(rawHash); } catch (_) { return; }
-  if (!/^https?:\/\/\S+$/i.test(rawHash)) return;
-  const input = $('#gist-url');
-  if (input) {
-    input.value = rawHash;
-    msg('Đã điền sẵn link từ URL. Bấm "Tải từ Gist" để nạp đề.', 'ok');
-  }
-}
-
-fillUrlFromHash();
-window.addEventListener('hashchange', fillUrlFromHash);
 })();
