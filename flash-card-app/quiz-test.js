@@ -1470,4 +1470,48 @@ function initExam(box, baseQuestions, timeLimitSec = 0, opts = {}) {
   };
 }
 
+/* =====================================================================
+ * 8. KHỞI ĐỘNG
+ * ===================================================================== */
+const loadedSource = loadSavedExam();
+refreshHome();
+updateSavedButton();
+if (loadedSource) msg('Đã khôi phục bài kiểm tra đã lưu.', 'ok');
+
+function extractHashUrl() {
+  let rawHash = location.hash.replace(/^#/, '').trim();
+  if (!rawHash) return '';
+  try {
+    rawHash = decodeURIComponent(rawHash).trim();
+  } catch (_) {}
+
+  // Nếu người dùng viết thiếu https:// cho link github/gist
+  if (/^(gist\.github\.com|gist\.githubusercontent\.com|raw\.githubusercontent\.com)\//i.test(rawHash)) {
+    rawHash = 'https://' + rawHash;
+  }
+
+  return /^https?:\/\/\S+$/i.test(rawHash) ? rawHash : '';
+}
+
+function fillUrlFromHash({ autoLoad = false } = {}) {
+  const url = extractHashUrl();
+  if (!url) return;
+
+  const input = $('#gist-url');
+  if (!input) return;
+
+  if (input.value.trim() !== url) {
+    input.value = url;
+  }
+
+  if (autoLoad) {
+    $('#btn-gist')?.click();
+  } else {
+    msg('Đã tự điền link từ #. Bấm "Tải từ Gist" để nạp đề.', 'ok');
+  }
+}
+
+fillUrlFromHash({ autoLoad: false });
+window.addEventListener('hashchange', () => fillUrlFromHash({ autoLoad: false }));
+
 })();
