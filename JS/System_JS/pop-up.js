@@ -341,3 +341,24 @@ window.showDropdownPrompt = function (title, optionsArray, onConfirm) {
 
   openPopup();
 };
+
+// Popup Xác nhận 2 nút (Hủy / Xác nhận) → chạy callback tương ứng
+window.showConfirmDialog = function (title, text, onConfirm, confirmText = "Xác nhận", cancelText = "Hủy", onCancel) {
+  initPopup();
+
+  document.getElementById('popup-title').textContent = title;
+  document.getElementById('popup-text').textContent = text;
+  document.getElementById('popup-input-container').innerHTML = '';
+
+  setupButtons(true, confirmText, cancelText, onConfirm);
+
+  // Nếu có onCancel thì chạy thêm sau khi đóng popup
+  if (typeof onCancel === 'function') {
+    document.getElementById('popup-btn-cancel').onclick = () => {
+      window.closePopup();
+      onCancel();
+    };
+  }
+
+  openPopup();
+};

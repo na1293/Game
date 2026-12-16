@@ -68,3 +68,15 @@ showDropdownPrompt("Chọn môn học", ["Toán", "Văn", "Anh"], function(val) 
 });
 console.log(ket_qua);
 ```
+
+## III. Cách thả hộp thoại xác nhận:
+
+```JS
+showConfirmDialog(
+    "Sắp mở liên kết ngoài",
+    `Bạn sắp mở liên kết tới ${url.href}. Hãy chắc rằng bạn tin tưởng trang này.`,
+    () => window.open(url.href, '_blank', 'noopener,noreferrer'),
+    "Tin tưởng",
+    "Không mở"
+);
+```
