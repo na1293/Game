@@ -34,6 +34,30 @@
   #screen-home .mode small { opacity: .75; line-height: 1.4; }
   #screen-home .mode:last-child { grid-column: 1 / -1; }
 </style>
+
+<style id="practice-mode-css">
+  .practice-bar { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;
+    margin:0 0 10px; padding:8px 12px; border:1px solid rgba(127,127,127,.4); border-radius:12px; font-size:.9rem; }
+  .practice-bar label { display:flex; align-items:center; gap:10px; cursor:pointer; user-select:none; }
+  .practice-bar .practice-text { display:flex; flex-direction:column; line-height:1.3; }
+  .practice-bar .practice-text small { font-size:.8rem; opacity:.7; }
+  .practice-bar .sw { position:relative; width:42px; height:24px; flex:none; }
+  .practice-bar .sw input { position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer; }
+  .practice-bar .sw i { position:absolute; inset:0; border-radius:12px; background:rgba(127,127,127,.5); transition:background .2s; pointer-events:none; }
+  .practice-bar .sw i::after { content:""; position:absolute; top:3px; left:3px; width:18px; height:18px; border-radius:50%; background:#fff; transition:transform .2s; }
+  .practice-bar .sw input:checked + i { background:#16a34a; }
+  .practice-bar .sw input:checked + i::after { transform:translateX(18px); }
+  .practice-bar .practice-redo { display:none; margin:0; padding:6px 12px; }
+  body.practice-mode .practice-bar .practice-redo { display:inline-block; }
+
+  /* Nút "Làm lại" trong thanh: nhỏ gọn hơn nút mặc định (1,3,0 thắng rule nút của vocab-sprint.css) */
+  #container .vc-screen .practice-bar .practice-redo { min-height:40px; padding:6px 14px; font-size:.95rem; border-radius:12px; }
+
+  /* Chế độ luyện tập: ẩn khung "Chạm để hiện đáp án", đáp án hiện luôn.
+     (Các nút Gợi ý / 50-50 / Tôi không biết trong .vc-tools vốn đã hiện sẵn nên không cần ép lại.) */
+  body.practice-mode [data-gate-cover] { display:none !important; }
+  body.practice-mode [data-gate-wrap] > :not([data-gate-cover]) { visibility:visible !important; }
+</style>
 </head>
 <body>
 
@@ -146,5 +170,67 @@
     <footer>
         <p>Nội dung do cộng đồng, người dùng nhập và đóng góp. Xin hãy cẩn trọng.</p>
     </footer>
+
+<script>
+(() => {
+  const KEY = 'vocab-practice-mode';
+  const SCREENS = ['flashcard', 'quiz', 'typing', 'tiles'];
+  const read = () => { try { return localStorage.getItem(KEY) !== '0'; } catch (e) { return true; } }; // mặc định BẬT
+  let on = read();
+
+  function apply() {
+    document.body.classList.toggle('practice-mode', on);
+    document.querySelectorAll('.practice-bar input').forEach(i => i.checked = on);
+  }
+
+  function makeBar(name) {
+    const bar = document.createElement('div');
+    bar.className = 'practice-bar';
+    bar.innerHTML =
+      '<label><span class="sw"><input type="checkbox" aria-label="Chế độ luyện tập"><i></i></span>' +
+      '<span class="practice-text"><strong>Chế độ luyện tập</strong><small>Dễ dàng cho người mới bắt đầu</small></span></label>' +
+      '<button type="button" class="practice-redo">Làm lại</button>';
+    bar.querySelector('input').addEventListener('change', e => {
+      on = e.target.checked;
+      try { localStorage.setItem(KEY, on ? '1' : '0'); } catch (err) {}
+      apply();
+    });
+    bar.querySelector('.practice-redo').addEventListener('click', () => {
+      const go = document.querySelector('#screen-home [data-go="' + name + '"]');
+      if (go) go.click();
+    });
+    return bar;
+  }
+
+  function ensureBars() {
+    SCREENS.forEach(name => {
+      const sec = document.getElementById('screen-' + name);
+      if (sec && !sec.querySelector(':scope > .practice-bar')) {
+        sec.insertBefore(makeBar(name), sec.firstChild);
+        apply();
+      }
+    });
+  }
+
+  // Đánh dấu khung "Chạm để hiện đáp án" để CSS ẩn được (không đụng vào code JS cũ)
+  function markGates() {
+    document.querySelectorAll('.vc-screen button').forEach(b => {
+      if (!b.hasAttribute('data-gate-cover') && /Chạm để hiện đáp án/.test(b.textContent)) {
+        b.setAttribute('data-gate-cover', '');
+        if (b.parentElement) b.parentElement.setAttribute('data-gate-wrap', '');
+      }
+    });
+  }
+
+  function init() {
+    apply();
+    ensureBars();
+    markGates();
+    new MutationObserver(() => { ensureBars(); markGates(); })
+      .observe(document.getElementById('container') || document.body, { childList: true, subtree: true });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+</script>
 </body>
 </html>
