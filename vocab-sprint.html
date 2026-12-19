@@ -188,8 +188,7 @@
     bar.className = 'practice-bar';
     bar.innerHTML =
       '<label><span class="sw"><input type="checkbox" aria-label="Chế độ luyện tập"><i></i></span>' +
-      '<span class="practice-text"><strong>Chế độ luyện tập</strong><small>Dễ dàng cho người mới bắt đầu</small></span></label>' +
-      '<button type="button" class="practice-redo">Làm lại</button>';
+      '<span class="practice-text"><strong>Chế độ cho mấy đứa gà mờ</strong><small>Dễ dàng cho người mới bắt đầu</small></span></label>';
     bar.querySelector('input').addEventListener('change', e => {
       on = e.target.checked;
       try { localStorage.setItem(KEY, on ? '1' : '0'); } catch (err) {}
