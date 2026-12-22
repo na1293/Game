@@ -63,6 +63,76 @@ const clean = s => s.toLowerCase()
   .replace(/\s+/g, ' ')
   .trim();
 
+/* ---------------------------------------------------------------------
+ * CHẤM ĐÁP ÁN LINH HOẠT
+ * Một đáp án chuẩn được "bung" thành nhiều dạng chấp nhận được:
+ *   - Dấu "+" và ký tự đặc biệt: bỏ qua      "help + sb + V"  ~ "help sb v"
+ *   - Phần trong ngoặc là tùy chọn:          "help sb (to) V" ~ "help sb V" ~ "help sb to V"
+ *   - "/", "or", "hoặc" = chọn 1 trong 2 vế: "được kỳ vọng / mong đợi sẽ làm gì"
+ *       ~ "được kỳ vọng sẽ làm gì" ~ "được mong đợi sẽ làm gì"
+ *     (gõ cả hai vế liền nhau cũng được)
+ * Dùng chung được cho mọi chế độ: window.VocabMatch.matches(gõ_vào, đáp_án)
+ * ------------------------------------------------------------------- */
+const ALT_WORDS = new Set(['/', 'or', 'hoặc']);
+const MAX_VARIANTS = 300;
+const MAX_ALT_WIDTH = 6; // số từ tối đa của mỗi vế quanh dấu "/"
+
+// Chuẩn hóa 1 dạng: hoa/thường, bỏ "+" và ký tự đặc biệt, gộp khoảng trắng
+const looseClean = s => s.toLowerCase().normalize('NFC')
+  .replace(/[’‘`´]/g, "'")
+  .replace(/[^\p{L}\p{N}\s']/gu, ' ')
+  .replace(/\s+/g, ' ')
+  .trim();
+
+// "(to)" -> có hoặc không có
+function expandParens(s, out = new Set()) {
+  const m = s.match(/\(([^)]*)\)/);
+  if (!m || out.size >= MAX_VARIANTS) { out.add(s); return out; }
+  const before = s.slice(0, m.index), after = s.slice(m.index + m[0].length);
+  expandParens(before + ' ' + m[1] + ' ' + after, out); // giữ nội dung ngoặc
+  expandParens(before + ' ' + after, out);              // bỏ nội dung ngoặc
+  return out;
+}
+
+// Bung các vế "A / B" thành từng phương án, vế rộng 1..MAX_ALT_WIDTH từ
+function expandAlts(words, out = new Set()) {
+  const k = words.findIndex(w => ALT_WORDS.has(w));
+  if (k < 0 || out.size >= MAX_VARIANTS) { out.add(words.join(' ')); return out; }
+  // Dạng nguyên văn: bỏ "/" nhưng giữ "or"/"hoặc" như từ thường
+  out.add(words.filter(w => w !== '/').join(' '));
+  let nextSep = words.findIndex((w, j) => j > k && ALT_WORDS.has(w));
+  if (nextSep < 0) nextSep = words.length;
+  for (let wl = 1; wl <= Math.min(MAX_ALT_WIDTH, k); wl++) {
+    for (let wr = 1; wr <= Math.min(MAX_ALT_WIDTH, nextSep - k - 1); wr++) {
+      const before = words.slice(0, k - wl), left = words.slice(k - wl, k);
+      const right = words.slice(k + 1, k + 1 + wr), after = words.slice(k + 1 + wr);
+      expandAlts([...before, ...left, ...after], out);
+      expandAlts([...before, ...right, ...after], out);
+    }
+  }
+  return out;
+}
+
+// Tập các dạng được chấp nhận của một đáp án chuẩn
+function answerKeys(expected) {
+  const keys = new Set();
+  for (const v of expandParens(String(expected).toLowerCase())) {
+    const spaced = v.replace(/\s*\/\s*/g, ' / ');
+    const words = spaced.replace(/[^\p{L}\p{N}\s'/’]/gu, ' ').split(/\s+/).filter(Boolean);
+    for (const f of expandAlts(words)) {
+      const k = looseClean(f);
+      if (k) keys.add(k);
+    }
+  }
+  return keys;
+}
+
+const matches = (input, expected) => {
+  const got = looseClean(String(input || ''));
+  return got !== '' && answerKeys(expected).has(got);
+};
+window.VocabMatch = { looseClean, answerKeys, matches };
+
 // Gợi ý dạng chữ: giữ chữ cái đầu mỗi từ, còn lại thay bằng "_"
 const pattern = s => clean(s).split(' ').map(w => w[0] + '_'.repeat(w.length - 1)).join('  ');
 
@@ -824,7 +894,7 @@ function initTyping(box, cards) {
     function submit(skipped) {
       if (done) return;
       done = true;
-      const ok = !skipped && clean(input.value) === clean(c.front) && clean(c.front) !== '';
+      const ok = !skipped && matches(input.value, c.front);
       ok ? score++ : wrong.push(c);
       input.disabled = check.disabled = bDunno.disabled = bHint.disabled = true;
       input.style.borderColor = ok ? 'var(--ok)' : 'var(--bad)';

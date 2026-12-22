@@ -1,8 +1,44 @@
+# Cho phép công cụ tìm kiếm thông thường (Google Search, Bing...) lập chỉ mục
+User-agent: *
+Allow: /
+
+# Chặn bot AI của Google (Gemini)
+User-agent: Google-Extended
+User-agent: GoogleOther
+User-agent: GoogleOther-Image
+User-agent: GoogleOther-Video
+Disallow: /
+
+# Chặn bot AI của Claude (Anthropic)
 User-agent: ClaudeBot
-Disallow: /
-
 User-agent: Claude-Web
+User-agent: Claude-User
+User-agent: Claude-SearchBot
+User-agent: anthropic-ai
 Disallow: /
 
-User-agent: Anthropic-ai
+# Chặn bot AI của ChatGPT (OpenAI)
+User-agent: GPTBot
+User-agent: ChatGPT-User
+User-agent: OAI-SearchBot
+Disallow: /
+
+# Chặn bot AI của Meta (Facebook / Llama)
+User-agent: FacebookBot
+User-agent: Meta-ExternalAgent
+User-agent: Meta-ExternalFetcher
+Disallow: /
+
+# Chặn các bot thu thập dữ liệu AI phổ biến khác (Apple, ByteDance, Common Crawl, Perplexity, Cohere, Amazon)
+User-agent: Applebot-Extended
+User-agent: Bytespider
+User-agent: CCBot
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: cohere-ai
+User-agent: Amazonbot
+User-agent: Diffbot
+User-agent: ImagesiftBot
+User-agent: omgili
+User-agent: omgilibot
 Disallow: /
