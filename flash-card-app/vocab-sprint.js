@@ -737,9 +737,28 @@ function recallGate(content, onOpen) {
 window.recallGate = recallGate;
 
 function initQuiz(box, cards) {
+  if (!window.StudyGoal) {
+    startQuiz(box, cards, cards.length);
+    return;
+  }
+
+  window.StudyGoal.render(box, cards, {
+    storageKey: 'quiz_limit',
+    itemName: 'câu',
+    directions: ['Anh → Việt', 'Việt → Anh'],
+    initialDir: quizReverse ? 1 : 0,
+    onStart: ({ count, dirIndex }) => {
+      quizReverse = dirIndex === 1;
+      startQuiz(box, cards, count);
+    }
+  });
+}
+
+function startQuiz(box, cards, count) {
   const ask = quizReverse ? 'back' : 'front'; // mặt làm câu hỏi
   const ans = quizReverse ? 'front' : 'back'; // mặt làm đáp án
-  const qs = shuffle(cards); // danh sách câu hỏi
+  const target = count && count < cards.length ? count : cards.length;
+  const qs = shuffle(cards).slice(0, target); // danh sách câu hỏi
   let i = 0, score = 0;
   const wrong = [];          // các thẻ cần ôn lại
   const MAX_TRIES = 3; // 1 lần chọn + 2 lần thử lại
@@ -836,7 +855,7 @@ function initQuiz(box, cards) {
       h('button', { type: 'button',
         style: 'display:block;width:auto;margin:0 auto;padding:7px 16px;min-height:38px;font-size:.9rem;' +
           'color:#2563eb;background:#eff6ff;border:1px solid #bfdbfe;border-radius:999px;box-shadow:none;cursor:pointer',
-        onclick: () => { quizReverse = !quizReverse; showScreen('quiz'); } },
+        onclick: () => { quizReverse = !quizReverse; startQuiz(box, cards, count); } },
         '🔄 Đảo từ: ' + (quizReverse ? 'Việt → Anh' : 'Anh → Việt')),
       h('hr', { style: 'border:0;border-top:1px solid #ccc;margin:12px 0 16px' }),
       h('div', { class: 'vc-meta' }, h('span', {}, `Câu ${i + 1}/${qs.length}`), h('span', {}, `Điểm: ${score}`)),

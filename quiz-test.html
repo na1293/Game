@@ -14,6 +14,103 @@
 <link rel="stylesheet" href="flash-card-app/CSS/vocab-title.css">
 <link rel="stylesheet" href="flash-card-app/quiz-test.css">
 
+<style>
+  .qt-goal-box {
+    margin-top: 12px;
+    padding: 12px 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    text-align: left;
+  }
+  .qt-goal-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    font-size: 0.92rem;
+  }
+  .qt-goal-val {
+    font-weight: 700;
+    color: #2563eb;
+  }
+  .qt-goal-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .qt-goal-row input[type="range"] {
+    all: unset;
+    box-sizing: border-box;
+    flex: 1;
+    min-width: 0;
+    width: 100%;
+    height: 26px;
+    padding: 0;
+    margin: 0;
+    background: transparent;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .qt-goal-row input[type="range"]::-webkit-slider-runnable-track {
+    width: 100%;
+    height: 8px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #2563eb var(--pct, 100%), #e2e8f0 var(--pct, 100%));
+  }
+  .qt-goal-row input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #2563eb;
+    border: 3px solid #fff;
+    box-shadow: 0 1px 4px rgba(0,0,0,.3);
+    margin-top: -7px;
+  }
+  .qt-goal-row input[type="range"]::-moz-range-track {
+    width: 100%;
+    height: 8px;
+    border-radius: 999px;
+    background: #e2e8f0;
+  }
+  .qt-goal-row input[type="range"]::-moz-range-progress {
+    height: 8px;
+    border-radius: 999px;
+    background: #2563eb;
+  }
+  .qt-goal-row input[type="range"]::-moz-range-thumb {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #2563eb;
+    border: 3px solid #fff;
+    box-shadow: 0 1px 4px rgba(0,0,0,.3);
+  }
+  .qt-goal-full, .qt-goal-full:hover, .qt-goal-full:active {
+    width: auto !important;
+    min-height: 34px;
+    margin: 0;
+    padding: 0 14px;
+    font-size: 0.86rem;
+    font-weight: 600;
+    border-radius: 10px;
+    background: #f1f5f9 !important;
+    color: #334155 !important;
+    border: 1px solid #cbd5e1 !important;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: none !important;
+    transform: none !important;
+    box-shadow: none !important;
+  }
+  .qt-goal-full.active, .qt-goal-full.active:hover, .qt-goal-full.active:active {
+    background: #2563eb !important;
+    color: #fff !important;
+    border-color: #2563eb !important;
+  }
+</style>
+
 <script src="flash-card-app/quiz-test.js" defer></script>
 <script src="JS/update.js" defer></script>
 <script src="JS/System_JS/pop-up.js" defer></script>
@@ -117,6 +214,18 @@
         <span>Trộn ngẫu nhiên thứ tự câu hỏi</span>
       </label>
 
+      <!-- THANH KÉO CHỌN SỐ CÂU -->
+      <div class="qt-goal-box" id="qt-goal-box">
+        <div class="qt-goal-head">
+          <span>Số lượng câu:</span>
+          <span class="qt-goal-val" id="qt-goal-val">Chưa có đề</span>
+        </div>
+        <div class="qt-goal-row">
+          <input type="range" id="qt-goal-slider" min="1" max="1" value="1" disabled aria-label="Số lượng câu làm bài">
+          <button type="button" class="qt-goal-full active" id="qt-goal-full" disabled>Full</button>
+        </div>
+      </div>
+
       <button class="vc-primary vc-full" data-go="exam" style="margin-top:12px">Bắt đầu làm bài</button>
       <button class="vc-full" id="btn-saved" style="margin-top:8px" disabled>Làm lại những câu đã lưu</button>
     </div>
@@ -136,5 +245,95 @@
 <footer>
   <p>Nội dung do cộng đồng, người dùng nhập và đóng góp. Xin hãy cẩn trọng.</p>
 </footer>
+
+<script>
+(() => {
+  const slider = document.getElementById('qt-goal-slider');
+  const valEl = document.getElementById('qt-goal-val');
+  const fullBtn = document.getElementById('qt-goal-full');
+  const kindSel = document.getElementById('filter-kind');
+  const topicSel = document.getElementById('filter-topic');
+  const STORAGE_KEY = 'qt_exam_limit';
+
+  function getFilteredCount() {
+    try {
+      const saved = JSON.parse(localStorage.getItem('qt-exam-data'));
+      const exam = saved && saved.exam;
+      if (!exam) return 0;
+
+      const kind = kindSel.value || 'all';
+      const topic = topicSel.value || '';
+      let list = [];
+
+      if (kind !== 'standalone' && Array.isArray(exam.passages)) {
+        exam.passages.forEach(p => {
+          (p.questions || []).forEach(q => list.push(q.topic || 'Đọc hiểu'));
+        });
+      }
+      if (kind !== 'passage' && Array.isArray(exam.standaloneQuestions)) {
+        exam.standaloneQuestions.forEach(q => list.push(q.topic || 'Câu hỏi riêng'));
+      }
+      if (topic) {
+        list = list.filter(t => String(t).trim() === topic);
+      }
+      return list.length;
+    } catch (_) {
+      return 0;
+    }
+  }
+
+  function renderSlider() {
+    const total = Number(slider.dataset.total) || 0;
+    const cur = Number(slider.value) || 1;
+    const isFull = total === 0 || cur >= total;
+    const pct = total > 1 ? ((cur - 1) / (total - 1)) * 100 : 100;
+
+    slider.style.setProperty('--pct', pct + '%');
+    valEl.textContent = total === 0
+      ? 'Chưa có đề'
+      : (isFull ? `Full (${total} câu)` : `${cur} / ${total} câu`);
+    fullBtn.classList.toggle('active', isFull);
+
+    try {
+      localStorage.setItem(STORAGE_KEY, isFull ? '0' : String(cur));
+    } catch (_) {}
+  }
+
+  function syncSlider() {
+    const total = getFilteredCount();
+    slider.dataset.total = String(total);
+    slider.max = String(Math.max(1, total));
+    slider.disabled = total <= 1;
+    fullBtn.disabled = total === 0;
+
+    let saved = 0;
+    try { saved = Number(localStorage.getItem(STORAGE_KEY)) || 0; } catch (_) {}
+    slider.value = String(saved > 0 && saved < total ? saved : Math.max(1, total));
+    renderSlider();
+  }
+
+  slider.addEventListener('input', renderSlider);
+  fullBtn.addEventListener('click', () => {
+    slider.value = slider.max;
+    renderSlider();
+  });
+
+  kindSel.addEventListener('change', () => setTimeout(syncSlider, 0));
+  topicSel.addEventListener('change', syncSlider);
+  document.addEventListener('examchange', syncSlider);
+  window.addEventListener('DOMContentLoaded', syncSlider);
+
+  // Cầu nối để quiz-test.js chạy thẳng số câu đã chọn mà không hiện màn hình phụ
+  window.StudyGoal = {
+    render(box, items, opts = {}) {
+      const key = opts.storageKey || STORAGE_KEY;
+      let saved = 0;
+      try { saved = Number(localStorage.getItem(key)) || 0; } catch (_) {}
+      const count = saved > 0 && saved < items.length ? saved : items.length;
+      opts.onStart?.({ count, dirIndex: opts.initialDir || 0 });
+    }
+  };
+})();
+</script>
 </body>
 </html>
