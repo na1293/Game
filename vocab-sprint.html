@@ -18,6 +18,7 @@
 <script src="JS/System_JS/pop-up.js" defer></script>
 <script src="flash-card-app/vocab-edit.js" defer></script>
 <script src="flash-card-app/vocab-tiles.js" defer></script>
+<script src="flash-card-app/vocab-list.js" defer></script>
 <!-- <script src="flash-card-app/scroll-bubble.js" data-items=".pomodoro-timer" data-min-screens="1" defer></script> -->
 <style>
   #screen-home .home-gap { margin-top: 8px; flex-wrap: wrap; gap: 8px; }
@@ -121,7 +122,7 @@
   <header>
     <button id="btn-back" hidden aria-label="Quay lại">←</button>
     <h1 id="app-title">Học từ vựng</h1>
-    <button id="btn-download-pwa" onclick="window.location = 'index.html' ">Xem thêm</button>
+    <button id="btn-download-pwa" onclick="window.location = 'index.html' ">Xem app học tập</button>
   </header>
 
   <!-- HOME -->
@@ -228,5 +229,34 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
 </script>
+<!-- Nút "Lên đầu": chỉ hiện ở màn Học qua danh sách (# xem flash-card-app/vocab-list.js) -->
+<button type="button" id="btn-top" hidden>↑ Lên đầu</button>
+<style>
+  #btn-top {
+    position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 50;
+    width: auto; min-height: 44px; margin: 0; padding: 10px 16px; font: inherit; cursor: pointer;
+    color: #fff; background: #2563eb; border: 0; border-radius: 999px; box-shadow: 0 2px 8px rgba(0,0,0,.3);
+  }
+  #btn-top[hidden] { display: none; }
+</style>
+<script>
+(() => {
+  const btn = document.getElementById('btn-top');
+  function update() {
+    const list = document.getElementById('screen-list'); // do vocab-list.js tạo
+    btn.hidden = !list || list.hidden || list.getBoundingClientRect().top > -300;
+  }
+  // Chờ một nhịp để màn hình chuyển xong rồi mới kiểm tra
+  const later = () => setTimeout(update, 0);
+  document.addEventListener('scroll', update, { capture: true, passive: true });
+  document.addEventListener('click', later);
+  window.addEventListener('popstate', later);
+  btn.addEventListener('click', () => {
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document.querySelector('#container header').scrollIntoView({ behavior: calm ? 'auto' : 'smooth' });
+  });
+})();
+</script>
+
 </body>
 </html>

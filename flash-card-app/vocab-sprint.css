@@ -208,3 +208,10 @@ hr.divider-bold {
 #container .vc-screen .vc-sheet > button.vc-primary { width: 100%; }
 #container .vc-screen .vc-sheet-ok > button.vc-primary { background: var(--vc-ok); border-color: var(--vc-ok); }
 #container .vc-screen .vc-sheet-bad > button.vc-primary { background: var(--vc-bad); border-color: var(--vc-bad); }
+
+/* ===== Cụm loa 🔊 🐢: luôn đứng cạnh nhau, không bị rớt từng nút ===== */
+#container .vc-screen span:has(> button[aria-label^="Nghe"]) { display: flex; justify-content: center; gap: 8px; }
+#container .vc-q > span:has(> button[aria-label^="Nghe"]) { margin-top: 10px; } /* nằm một hàng riêng dưới từ */
+#container .vc-screen button[aria-label^="Nghe"] {
+  flex: none; min-width: 48px; min-height: 44px; padding: 6px 10px !important; margin: 0 !important; border-radius: 12px;
+}

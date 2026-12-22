@@ -1029,7 +1029,7 @@ function initExam(box, baseQuestions, timeLimitSec = 0, opts = {}) {
           'overflow-y:auto',
           'background:#fff',
           'border-radius:14px',
-          'padding:16px',
+          'padding:0 16px 16px',
           'box-shadow:0 12px 32px rgba(0,0,0,0.28)',
           'text-align:left'
         ].join(';'),
@@ -1037,7 +1037,7 @@ function initExam(box, baseQuestions, timeLimitSec = 0, opts = {}) {
       },
       h(
         'div',
-        { style: 'display:flex;justify-content:space-between;align-items:center;margin-bottom:10px' },
+        { style: 'display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:1;background:#fff;padding:16px 0 10px' },
         h(
           'strong',
           { style: 'font-size:16px' },
@@ -1130,7 +1130,7 @@ function initExam(box, baseQuestions, timeLimitSec = 0, opts = {}) {
           disabled: idx === 0,
           onclick: () => goTo(idx - 1)
         },
-        '← Lùi'
+        h('span', { role: 'img', 'aria-label': 'Câu trước', style: 'display:inline-block;width:10px;height:10px;border:solid currentColor;border-width:2px 2px 0 0;transform:rotate(-135deg)' })
       ),
       h(
         'button',
@@ -1149,7 +1149,7 @@ function initExam(box, baseQuestions, timeLimitSec = 0, opts = {}) {
               type: 'button',
               onclick: () => goTo(idx + 1)
             },
-            'Tiếp →'
+            h('span', { role: 'img', 'aria-label': 'Câu tiếp', style: 'display:inline-block;width:10px;height:10px;border:solid currentColor;border-width:2px 2px 0 0;transform:rotate(45deg)' })
           )
         : h(
             'button',
@@ -1390,7 +1390,7 @@ function initExam(box, baseQuestions, timeLimitSec = 0, opts = {}) {
       ),
       h('div', { class: 'vc-bar' }, h('i', { style: `width:${(doneCount / qs.length) * 100}%` })),
       h('div', { id: 'qt-nav-wrap' }, renderNavBar()),
-      passageBlock,
+      passageBlock || '', // replaceChildren sẽ in chữ "null" nếu nhận null
       h('div', { class: 'vc-q', style: 'text-align:left' }, richLines(item.question)),
       h('div', { class: 'vc-opts' }, optionButtons),
       h(

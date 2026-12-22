@@ -16,6 +16,10 @@
  *   9. Chế độ Nhập từ
  *  10. Khởi động ứng dụng
  *
+ * # HỌC QUA DANH SÁCH (bảng Từ | Nghĩa) KHÔNG nằm trong file này.
+ * # Xem file: vocab-list.js  (nạp SAU vocab-sprint.js)
+ * # File này chỉ khai báo tiêu đề (TITLES.list) và gọi window.initList (mục 5).
+ *
  * Toàn bộ code nằm trong một hàm tự gọi IIFE để biến không lọt ra ngoài.
  * ===================================================================== */
 (() => {
@@ -143,6 +147,7 @@ const TITLES = {
   flashcard: 'Học qua Flashcard', 
   quiz: 'Bộ câu hỏi', 
   typing: 'Tự luận',
+  list: 'Học qua danh sách', // # Phần xử lý nằm ở file vocab-list.js
   editor: 'Bộ thẻ của tôi' };
 
 // Câu hiển thị khi thẻ không có ghi chú
@@ -197,16 +202,19 @@ class UserError extends Error {
   constructor(message, cls = 'err') { super(message); this.cls = cls; }
 }
 
-// Hiện lỗi bằng lời dễ hiểu. Chi tiết kỹ thuật chỉ ghi vào console
+// Hiện lỗi bằng lời dễ hiểu. Chi tiết kỹ thuật chỉ ghi bằng console.log
 function showError(e, badContent) {
+  console.log(e);
   if (e instanceof UserError) return msg(e.message, e.cls);
-  console.error(e);
-  msg(e instanceof SyntaxError ? badContent : 'Có trục trặc ngoài dự tính. Bạn tải lại trang rồi thử lần nữa nhé.', 'err');
+  msg(e instanceof SyntaxError && badContent ? badContent : 'Có trục trặc nhỏ. Bạn tải lại trang rồi thử lần nữa nhé.', 'err');
 }
 
 // Kiểm tra và chuẩn hóa dữ liệu: chỉ giữ thẻ có đủ "front" và "back"
 function normalize(raw) {
-  if (!Array.isArray(raw)) throw new UserError('Mình chưa đọc được danh sách thẻ trong file này. Nội dung cần có dạng [ {thẻ 1}, {thẻ 2} ].');
+  if (!Array.isArray(raw)) {
+    console.log('Dữ liệu không phải danh sách dạng [ {...}, {...} ]:', raw);
+    throw new UserError('Mình chưa tìm thấy danh sách thẻ trong bài học này. Bạn kiểm tra lại xem đã chọn đúng bài chưa nhé.');
+  }
   const out = raw
     .filter(x => x && typeof x === 'object' && String(x.front || '').trim() && String(x.back || '').trim())
     .map((x, i) => ({
@@ -218,7 +226,10 @@ function normalize(raw) {
       example: String(x.example || ''),
       note: String(x.note || '')
     }));
-  if (!out.length) throw new UserError('Chưa có thẻ nào dùng được. Mỗi thẻ cần đủ mặt trước ("front") và mặt sau ("back").');
+  if (!out.length) {
+    console.log('Không thẻ nào có đủ "front" và "back":', raw);
+    throw new UserError('Chưa có thẻ nào dùng được. Mỗi thẻ cần có cả từ và nghĩa.');
+  }
   return out;
 }
 
@@ -230,7 +241,7 @@ function commit(next, source) {
   try {
     localStorage.setItem('vocab-deck-prev', JSON.stringify(prev));
     localStorage.setItem('vocab-deck', JSON.stringify({ deck, source }));
-  } catch (e) { ok = false; }
+  } catch (e) { console.log(e); ok = false; }
   refreshHome();
   document.dispatchEvent(new Event('deckchange'));
   return ok;
@@ -246,7 +257,7 @@ function setDeck(raw, source) {
 }
 
 const readPrev = () => {
-  try { return JSON.parse(localStorage.getItem('vocab-deck-prev')) || []; } catch (e) { return []; }
+  try { return JSON.parse(localStorage.getItem('vocab-deck-prev')) || []; } catch (e) { console.log(e); return []; }
 };
 // Cổng cho deck-editor.js
 window.VocabDeck = {
@@ -261,7 +272,7 @@ function loadSaved() {
   try {
     const s = JSON.parse(localStorage.getItem('vocab-deck'));
     if (s && s.deck) { deck = s.deck; return s.source; }
-  } catch (e) { }
+  } catch (e) { console.log(e); }
   return null;
 }
 
@@ -281,12 +292,12 @@ function msg(text, cls = '') {
  * ------------------------------------------------------------------- */
 function readSaved() {
   try { return new Set(JSON.parse(localStorage.getItem('vocab-saved')) || []); }
-  catch (e) { return new Set(); }
+  catch (e) { console.log(e); return new Set(); }
 }
 const savedIds = readSaved(); // tập hợp id các thẻ đã lưu
 
 function persistSaved() {
-  try { localStorage.setItem('vocab-saved', JSON.stringify([...savedIds])); } catch (e) { }
+  try { localStorage.setItem('vocab-saved', JSON.stringify([...savedIds])); } catch (e) { console.log(e); }
 }
 
 const isSaved = id => savedIds.has(id);
@@ -315,8 +326,9 @@ function toggleSaved(card, btn, offLabel = 'Lưu') {
 
 // Cập nhật số đếm trên nút ôn thẻ đã lưu ở trang chủ
 function updateSavedCount() {
-  const btn = $('#btn-saved-session');
-  if (btn) btn.textContent = `Ôn ${savedIds.size} thẻ đã lưu`;
+  // Chỉ đổi dòng chữ nhỏ, giữ nguyên icon và tên của ô
+  const count = $('#btn-saved-session small');
+  if (count) count.textContent = `Ôn ${savedIds.size} thẻ đã lưu`;
 }
 
 // Bộ từ mới được nạp -> id không còn khớp nghĩa cũ -> xóa danh sách đã lưu
@@ -369,11 +381,11 @@ async function download(url) {
   let res;
   try { res = await fetch(url); }
   catch (e) {
-    console.error(e);
+    console.log(e);
     throw new UserError('Không kết nối được. Bạn kiểm tra lại mạng và liên kết nhé (cũng có thể trang đó không cho tải trực tiếp).');
   }
   if (res.ok) return res;
-  console.error('HTTP ' + res.status, url);
+  console.log('HTTP ' + res.status, url);
   if (res.status === 404) throw new UserError('Không tìm thấy gì ở liên kết này. Bạn kiểm tra xem đã chép đủ link chưa, hoặc nội dung có bị xóa không.');
   if (res.status === 403 || res.status === 429) throw new UserError('Trang đang từ chối cho tải, có thể do tải quá nhiều lần. Bạn đợi một lúc rồi thử lại nhé.');
   if (res.status >= 500) throw new UserError('Trang chứa bộ từ đang gặp sự cố. Bạn thử lại sau ít phút nhé.');
@@ -422,20 +434,17 @@ function refreshHome() {
     ? `Đang có ${deck.length} thẻ.`
     : 'Chưa có bộ từ nào. Hãy tải bài học';
 
-  // Thẻ "Ôn tập thẻ đã lưu": tạo 1 lần, nằm trong 1 card pomodoro-timer giống các card khác
-  // ở trang chủ (không trôi nổi ngoài card, không dùng style width:100% rời rạc).
-  let btnSaved = $('#btn-saved-session');
-  if (!btnSaved) {
-    const home = $('#screen-home');
-    if (home) {
-      btnSaved = h('button', { id: 'btn-saved-session', class: 'vc-primary vc-full', onclick: openSavedChooser }, '');
-      home.append(h('div', { class: 'pomodoro-timer' },
-        h('h2', {}, 'Ôn tập thẻ đã lưu'),
-        h('p', { class: 'vc-msg' }, 'Xem lại những thẻ bạn đã bấm "Lưu" khi học qua flashcard, quiz hay điền từ.'),
-        btnSaved));
-    }
+  // Ô "Thẻ đã lưu": tạo 1 lần, nằm chung khung với các kiểu học (.modes), trước "Thi thử"
+  const modes = $('#screen-home .modes');
+  if (modes && !$('#btn-saved-session')) {
+    modes.insertBefore(
+      h('button', { id: 'btn-saved-session', class: 'mode', type: 'button', onclick: openSavedChooser },
+        h('span', { 'aria-hidden': 'true' }, '⭐'),
+        h('strong', {}, 'Thẻ đã lưu'),
+        h('small', {})),
+      modes.lastElementChild);
   }
-  if (btnSaved) btnSaved.textContent = `Ôn ${savedIds.size} thẻ đã lưu`;
+  updateSavedCount();
 }
 
 // Nút "Tải từ Gist"
@@ -447,7 +456,7 @@ $('#btn-gist').addEventListener('click', async () => {
     const n = setDeck(await fetchGist(url), url);
     msg(`Đã nạp ${n} thẻ từ vựng.`, 'ok');
   } catch (e) {
-    showError(e, 'Đã mở được link nhưng nội dung không đọc được. Link cần dẫn tới Gist hoặc file .json viết đúng định dạng.');
+    showError(e, 'Đã mở được liên kết nhưng chưa đọc được bài học. Bạn kiểm tra xem liên kết có đúng là của bộ từ không nhé.');
   }
 });
 
@@ -462,7 +471,7 @@ $('#file-input').addEventListener('change', async e => {
     const n = setDeck(JSON.parse(await f.text()), f.name);
     msg(`Đã nạp ${n} thẻ từ ${f.name}.`, 'ok');
   } catch (err) {
-    showError(err, 'File này không đọc được. Bạn chọn file .json và kiểm tra xem có thiếu dấu phẩy, ngoặc hay nháy kép không nhé.');
+    showError(err, 'Mình chưa đọc được file này. Bạn kiểm tra xem đã chọn đúng file bài học chưa, hoặc thử tải lại file đó rồi chọn lần nữa nhé.');
   }
   e.target.value = ''; // cho phép chọn lại cùng một file
 });
@@ -510,7 +519,8 @@ function showScreen(name) {
         h('button', { class: 'vc-primary vc-full', onclick: () => history.back() }, 'Về trang chủ')));
       return;
     }
-    cleanup = { flashcard: initFlashcard, quiz: initQuiz, typing: initTyping, tiles: window.initTiles, editor: window.initEditor }[name](box, cards) || null;
+    // # "list" = Học qua danh sách: window.initList được viết ở file vocab-list.js
+    cleanup = { list: window.initList, flashcard: initFlashcard, quiz: initQuiz, typing: initTyping, tiles: window.initTiles, editor: window.initEditor }[name](box, cards) || null;
   }
 }
 
@@ -565,11 +575,12 @@ async function copyText(text, btn) {
     await navigator.clipboard.writeText(text);
     ok = true;
   } catch (e) { // dự phòng khi trình duyệt chặn Clipboard API
+    console.log(e);
     const t = h('textarea', { style: 'position:fixed;opacity:0' });
     t.value = text;
     document.body.append(t);
     t.select();
-    try { ok = document.execCommand('copy'); } catch (e2) { }
+    try { ok = document.execCommand('copy'); } catch (e2) { console.log(e2); }
     t.remove();
   }
   const old = btn.dataset.label || btn.textContent;
@@ -589,7 +600,6 @@ function initFlashcard(box, cards) {
   // i: thẻ hiện tại | flipped: đã lật | dir: hướng hiệu ứng | busy: đang chuyển thẻ
   // viewingSaved: đang xem danh sách thẻ đã lưu thay vì bộ thẻ chính của màn hình này
   let list = shuffle(cards), i = 0, flipped = false, dir = 0, busy = false, viewingSaved = usingSaved;
-  const known = new Set(); // id các thẻ đã nhớ
 
   // Các thẻ "chính" của bộ từ hiện tại (không phụ thuộc usingSaved), dùng để có đường quay lại
   const mainCards = () => {
@@ -611,9 +621,9 @@ function initFlashcard(box, cards) {
   }
 
   // Hiệu ứng thẻ bay ra rồi thẻ mới trượt vào
-  function move(n, d, out) {
+  function move(n, d) {
     busy = true;
-    $('.vc-fc-wrap', box).classList.add(out || (d > 0 ? 'vc-out-left' : 'vc-out-right'));
+    $('.vc-fc-wrap', box).classList.add(d > 0 ? 'vc-out-left' : 'vc-out-right');
     setTimeout(() => { i = n; dir = d; busy = false; draw(); }, 220);
   }
 
@@ -632,7 +642,7 @@ function initFlashcard(box, cards) {
     }
     list = shuffle(sv);
     viewingSaved = true;
-    i = 0; dir = 0; known.clear();
+    i = 0; dir = 0;
     draw();
   }
 
@@ -642,15 +652,8 @@ function initFlashcard(box, cards) {
     if (!m.length) { showPopup('Chưa có thẻ', 'Hãy nạp bộ từ ở trang chủ trước.'); return; }
     list = shuffle(m);
     viewingSaved = false;
-    i = 0; dir = 0; known.clear();
+    i = 0; dir = 0;
     draw();
-  }
-
-  // Đánh dấu đã nhớ / chưa nhớ rồi sang thẻ kế
-  function mark(ok) {
-    if (busy) return;
-    ok ? known.add(list[i].id) : known.delete(list[i].id);
-    i < list.length - 1 ? move(i + 1, 1, ok ? 'vc-out-up' : 'vc-out-down') : (dir = 0, draw());
   }
 
   // Vẽ giao diện thẻ hiện tại
@@ -663,8 +666,7 @@ function initFlashcard(box, cards) {
     box.replaceChildren(
       // Tiến độ
       h('div', { class: 'vc-meta' },
-        h('span', {}, `Thẻ ${i + 1}/${list.length}`),
-        h('span', {}, `Đã nhớ: ${known.size}`)),
+        h('span', {}, `Thẻ ${i + 1}/${list.length}`)),
       h('div', { class: 'vc-bar' }, h('i', { style: `width:${(i + 1) / list.length * 100}%` })),
 
       // Thẻ: mặt trước và mặt sau
@@ -683,14 +685,12 @@ function initFlashcard(box, cards) {
 
       // Các nút điều khiển
       h('div', { class: 'vc-hint' }, 'Chạm vào thẻ để lật · phím ← → để chuyển'),
-      h('div', { class: 'vc-row' },
-        h('button', { onclick: () => mark(false) }, 'Chưa nhớ'),
-        h('button', { class: 'vc-primary', onclick: () => mark(true) }, 'Đã nhớ')),
+      // Trước / Sau luôn chung một hàng
+      h('div', { class: 'vc-row', style: 'margin-bottom:8px' },
+        h('button', { onclick: () => go(-1), disabled: i === 0 }, '‹ Trước'),
+        h('button', { onclick: () => go(1), disabled: i === list.length - 1 }, 'Sau ›')),
       h('div', { class: 'vc-tools' },
         h('button', { onclick: () => { hint.hidden = !hint.hidden; if (flipped) flip(); } }, 'Gợi ý'),
-        h('button', { onclick: () => { known.delete(c.id); if (!flipped) flip(); } }, 'Tôi không biết'),
-        h('button', { onclick: () => go(-1), disabled: i === 0 }, '‹ Trước'),
-        h('button', { onclick: () => go(1), disabled: i === list.length - 1 }, 'Sau ›'),
         h('button', { onclick: e => copyText(cardText(c, 'full'), e.currentTarget) }, 'Sao chép'),
         h('button', { style: saveStyle(c.id),
           onclick: e => toggleSaved(c, e.currentTarget, 'Lưu thẻ này') }, saveLabel(c.id, 'Lưu thẻ này'))),
@@ -970,10 +970,10 @@ if (src) msg(`Đã khôi phục bộ từ đã lưu`);
  * Chỉ điền sẵn vào ô nhập, KHÔNG tự tải: chờ người dùng bấm "Tải từ Gist". */
 function fillGistFromHash() {
   let v = location.hash.slice(1);
-  try { v = decodeURIComponent(v); } catch (e) { return; }
+  try { v = decodeURIComponent(v); } catch (e) { console.log(e); return; }
   if (!/^https?:\/\/\S+$/i.test(v)) return;       // hash khác (không phải link) thì bỏ qua
   $('#gist-url').value = v;
-  msg('Đã điền sẵn link từ URL. Bấm "Tải từ Gist" để nạp bộ từ.', 'ok');
+  msg('Đã điền sẵn liên kết. Bạn bấm "Tải bài học" nhé.', 'ok');
 }
 fillGistFromHash();
 window.addEventListener('hashchange', fillGistFromHash);
