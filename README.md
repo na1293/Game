@@ -1,4 +1,4 @@
-Dự án Mã nguồn vì Học tập
+# Dự án Mã nguồn vì Học tập
 
 Phần mềm học tập miễn phí và mã nguồn mở dành cho tất cả mọi người. Ứng dụng được xây dựng dưới dạng Progressive Web App (PWA), cho phép cài đặt trực tiếp lên thiết bị và sử dụng mượt mà như một ứng dụng độc lập.
 Trải nghiệm trực tiếp tại: https://na1293.github.io
@@ -36,16 +36,16 @@ Cài đặt cho nhà phát triển (Local Development)
 
 Để chạy dự án trên môi trường máy cá nhân phục vụ việc phát triển hoặc đóng góp mã nguồn:
 bash
-# 1. Nhân bản (clone) kho lưu trữ
+## 1. Nhân bản (clone) kho lưu trữ
 git clone https://github.com/na1293/na1293.github.io.git
 
-# 2. Di chuyển vào thư mục dự án
+## 2. Di chuyển vào thư mục dự án
 cd na1293.github.io
 
-# 3. Cài đặt các gói phụ thuộc (nếu dự án có sử dụng)
+## 3. Cài đặt các gói phụ thuộc (nếu dự án có sử dụng)
 npm install
 
-# 4. Khởi chạy môi trường phát triển
+## 4. Khởi chạy môi trường phát triển
 npm run dev
 Hãy thận trọng khi sử dụng mã.
 (Lưu ý: Nếu dự án được xây dựng bằng HTML/CSS/JavaScript thuần, bạn có thể mở trực tiếp tệp index.html hoặc dùng tiện ích Live Server để chạy).
