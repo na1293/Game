@@ -147,6 +147,7 @@ const TITLES = {
   flashcard: 'Học qua Flashcard', 
   quiz: 'Bộ câu hỏi', 
   typing: 'Tự luận',
+  chat: 'Học qua chat', // # Phần xử lý nằm ở file vocab-chat.js
   list: 'Học qua danh sách', // # Phần xử lý nằm ở file vocab-list.js
   editor: 'Bộ thẻ của tôi' };
 
@@ -520,7 +521,7 @@ function showScreen(name) {
       return;
     }
     // # "list" = Học qua danh sách: window.initList được viết ở file vocab-list.js
-    cleanup = { list: window.initList, flashcard: initFlashcard, quiz: initQuiz, typing: initTyping, tiles: window.initTiles, editor: window.initEditor }[name](box, cards) || null;
+    cleanup = { chat: window.initChat, list: window.initList, flashcard: initFlashcard, quiz: initQuiz, typing: initTyping, tiles: window.initTiles, editor: window.initEditor }[name](box, cards) || null;
   }
 }
 
