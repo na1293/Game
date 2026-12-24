@@ -16,6 +16,82 @@ const popupHTML = `
 
 const popupCSS = ``; // Không xóa dòng này, CSS được chuyển riêng sang file khác
 
+/* ===================== BẢN NHẸ CHO MÁY YẾU ===================== */
+// Cần nhúng device-check.js TRƯỚC file này. Thiếu file đó hoặc bị lỗi thì coi là máy yếu.
+const isWeak = !(window.DeviceCheck && window.DeviceCheck.isWeak === false);
+
+// Tắt kính mờ, hiệu ứng, chuyển cảnh; dùng màu đặc
+const popupLiteCSS = `
+  #global-popup.popup-lite,
+  #global-popup.popup-lite * {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    filter: none !important;
+    animation: none !important;
+    transition: none !important;
+    text-shadow: none !important;
+  }
+  #global-popup.popup-lite::before,
+  #global-popup.popup-lite::after { display: none !important; }
+  #global-popup.popup-lite {
+    box-sizing: border-box !important;
+    background: #fff !important;
+    color: #1e293b !important;
+    border: 0 !important;
+    border-radius: 24px !important;
+    padding: 24px 20px 20px !important;
+    text-align: center !important;
+    /* đổ bóng + làm tối nền phía sau, không dùng blur nên vẫn nhẹ */
+    box-shadow: 0 16px 40px rgba(15,23,42,.25), 0 0 0 100vmax rgba(15,23,42,.45) !important;
+    touch-action: auto !important;
+    cursor: auto !important;
+  }
+  #global-popup.popup-lite h1 {
+    color: #0f172a !important;
+    font-size: 1.25rem !important;
+    line-height: 1.35 !important;
+    margin: 0 !important;
+  }
+  #global-popup.popup-lite p { color: #64748b !important; line-height: 1.5 !important; margin: 8px 0 0 !important; }
+  #global-popup.popup-lite p:empty { display: none !important; }
+  #global-popup.popup-lite .popup-control {
+    box-sizing: border-box !important;
+    width: 100% !important;
+    height: 48px !important;
+    padding: 0 14px !important;
+    font-size: 16px !important; /* 16px để iPhone không tự phóng to */
+    color: #0f172a !important;
+    background-color: #f1f5f9 !important;
+    border: 1.5px solid #e2e8f0 !important;
+    border-radius: 14px !important;
+    box-shadow: none !important;
+    outline: none !important;
+  }
+  #global-popup.popup-lite .popup-control:focus { border-color: #2f80ed !important; background-color: #fff !important; }
+  #global-popup.popup-lite select.popup-control {
+    -webkit-appearance: none !important;
+    appearance: none !important;
+    padding-right: 40px !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%2364748b' stroke-width='2'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E") !important;
+    background-repeat: no-repeat !important;
+    background-position: right 14px center !important;
+  }
+  #global-popup.popup-lite .popup-actions { display: flex !important; gap: 10px !important; margin-top: 20px !important; }
+  #global-popup.popup-lite .popup-btn {
+    flex: 1 !important;
+    height: 46px !important;
+    margin: 0 !important;
+    font-size: 15px !important;
+    font-weight: 600 !important;
+    border: 0 !important;
+    border-radius: 14px !important;
+    box-shadow: none !important;
+  }
+  #global-popup.popup-lite .popup-btn.primary { background: #2f80ed !important; color: #fff !important; }
+  #global-popup.popup-lite .popup-btn.secondary { background: #eef2f7 !important; color: #475569 !important; }
+  #global-popup.popup-lite .popup-btn:active { opacity: .7 !important; }
+`;
+
 /* ===================== JELLY + RUBBER PRESS ===================== */
 const jelly = {
   el: null,
@@ -165,7 +241,7 @@ function jellyReset() {
 
 function initJellyDrag(el) {
   jelly.el = el;
-  if (reduceMotion) return; // người dùng tắt hiệu ứng chuyển động
+  if (reduceMotion || isWeak) return; // tắt chuyển động hoặc máy yếu → popup đứng yên
 
   el.addEventListener('pointerdown', (e) => {
     // Không kéo khi bấm vào input / select / nút
@@ -223,10 +299,21 @@ function initPopup() {
   document.body.insertAdjacentHTML('beforeend', popupHTML);
 
   const popup = document.getElementById('global-popup');
+
+  if (isWeak) {
+    const liteStyle = document.createElement('style');
+    liteStyle.textContent = popupLiteCSS;
+    document.head.appendChild(liteStyle);
+    popup.classList.add('popup-lite');
+  }
+
   initJellyDrag(popup);
 
   // Tự động đóng khi bấm ra ngoài vùng popup
-  document.addEventListener('pointerdown', (e) => {
+  // iOS 12 (iPhone 6) không hỗ trợ pointer events
+  const downEvent = window.PointerEvent ? 'pointerdown'
+    : ('ontouchstart' in window ? 'touchstart' : 'mousedown');
+  document.addEventListener(downEvent, (e) => {
     if (!popup.classList.contains('active') || jelly.justDragged) return;
     if (!popup.contains(e.target)) {
       window.closePopup();

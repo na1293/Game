@@ -44,7 +44,7 @@ async function fetchLatestPriceFromServer() {
     }
 
     if (tomatoPrice == 0) {
-        alert("Đã xảy ra lỗi. Vui lòng kiểm tra kết nối mạng hoặc bản cập nhật mới nhất.");
+        showPopup("Đã xảy ra lỗi. Vui lòng kiểm tra kết nối mạng hoặc bản cập nhật mới nhất.");
         return 0;
     }
 

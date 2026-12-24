@@ -34,25 +34,49 @@
           speechSynthesis.speak(u);
         } }, icon)));
 
+  const C = '#container #chat-box .chat-app'; // đủ mạnh để thắng style chung của .vc-screen
   document.head.append(h('style', {}, `
-.chat-head { display:flex; align-items:center; gap:10px; margin-bottom:10px; font-weight:700; }
-.chat-bar { flex:1; height:12px; border-radius:12px; background:rgba(127,127,127,.25); overflow:hidden; }
+/* Khung chat phủ kín màn hình: chỉ vùng tin nhắn cuộn, ô trả lời luôn nằm dưới đáy */
+#container:has(.chat-app), #screen-chat:has(.chat-app) { transform:none !important; filter:none !important; backdrop-filter:none !important; animation:none !important; contain:none !important; }
+.chat-app { position:fixed; left:0; right:0; top:0; height:100vh; height:100dvh; z-index:1000; display:flex; flex-direction:column; box-sizing:border-box; background:Canvas; color:CanvasText; text-align:left; }
+.chat-app * { box-sizing:border-box; }
+.chat-app > * { width:100%; max-width:720px; margin-left:auto; margin-right:auto; }
+.chat-head { flex:none; display:flex; align-items:center; gap:10px; padding:calc(8px + env(safe-area-inset-top, 0px)) 12px 8px; border-bottom:1px solid rgba(127,127,127,.25); }
+.chat-avatar { flex:none; width:36px; height:36px; border-radius:50%; display:grid; place-items:center; font-size:1.25rem; background:rgba(37,99,235,.15); }
+.chat-title { flex:1; min-width:0; }
+.chat-title strong { display:block; line-height:1.2; }
+.chat-title small { opacity:.7; }
+.chat-bar { height:4px; border-radius:4px; margin-top:4px; background:rgba(127,127,127,.25); overflow:hidden; }
 .chat-bar i { display:block; height:100%; width:0; background:#16a34a; transition:width .3s; }
-.chat-log, .chat-composer { border:1px solid rgba(127,127,127,.35); border-radius:16px; padding:12px; }
-.chat-log { height:50vh; height:50dvh; min-height:240px; overflow-y:auto; display:flex; flex-direction:column; gap:8px; text-align:left; background:rgba(127,127,127,.06); }
-.chat-composer { margin-top:12px; min-height:68px; box-shadow:0 2px 10px rgba(0,0,0,.08); }
-.chat-row { display:flex; flex-direction:column; align-items:flex-start; flex:none; }
-.chat-msg { max-width:85%; padding:10px 14px; border-radius:18px; line-height:1.5; overflow-wrap:anywhere; white-space:pre-line; flex:none; }
-.chat-bot { background:rgba(127,127,127,.18); border-bottom-left-radius:4px; }
+.chat-log { flex:1 1 0; min-height:0; overflow-y:auto; overscroll-behavior:contain; display:flex; flex-direction:column; gap:10px; padding:12px; }
+.chat-log > :first-child { margin-top:auto; } /* tin nhắn dồn từ dưới lên như app chat */
+.chat-row { display:flex; align-items:flex-end; gap:6px; flex:none; }
+.chat-row > .chat-avatar { width:28px; height:28px; font-size:1rem; }
+.chat-msg { max-width:80%; padding:9px 14px; border-radius:18px; line-height:1.5; overflow-wrap:anywhere; white-space:pre-line; flex:none; }
+.chat-bot { background:rgba(127,127,127,.16); border-bottom-left-radius:4px; }
 .chat-me { align-self:flex-end; background:#2563eb; color:#fff; border-bottom-right-radius:4px; }
 .chat-msg.ok { background:rgba(22,163,74,.22); } .chat-msg.no { background:rgba(220,38,38,.2); }
 .chat-big { display:block; font-size:1.35rem; }
-#container .vc-screen .chat-react button { width:auto; min-height:32px; margin:2px 2px 0 0; padding:2px 8px; font-size:1rem; box-shadow:none; background:transparent; color:inherit; border:1px solid rgba(127,127,127,.3); border-radius:999px; }
-.chat-dock { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; }
-.chat-dock input { flex:1 1 180px; min-width:0; min-height:44px; margin:0; font-size:16px; }
-#container .vc-screen .chat-dock button { width:auto; margin:0; }
-.chat-dock .chat-dock, .chat-line { flex-basis:100%; }
-.chat-line { box-sizing:border-box; align-content:flex-start; overflow-y:auto; border-bottom:2px dashed rgba(127,127,127,.5); display:flex; flex-wrap:wrap; gap:6px; justify-content:center; padding-bottom:6px; }
+.chat-typing { display:flex; gap:4px; padding:14px; }
+.chat-typing i { width:7px; height:7px; border-radius:50%; background:currentColor; opacity:.3; animation:chat-blink 1s infinite; }
+.chat-typing i:nth-child(2) { animation-delay:.15s; } .chat-typing i:nth-child(3) { animation-delay:.3s; }
+@keyframes chat-blink { 40% { opacity:1; } }
+@media (prefers-reduced-motion: reduce) { .chat-typing i { animation:none; } }
+.chat-composer { flex:none; padding:8px 12px calc(8px + env(safe-area-inset-bottom, 0px)); border-top:1px solid rgba(127,127,127,.25); max-height:65%; overflow-y:auto; }
+.chat-dock { display:flex; flex-direction:column; gap:8px; min-height:46px; }
+${C} button { width:auto; min-height:40px; margin:0; padding:6px 14px; font-size:16px; line-height:1.3; border-radius:999px; border:1px solid rgba(127,127,127,.4); background:transparent; color:inherit; box-shadow:none; cursor:pointer; }
+${C} button.vc-primary { background:#2563eb; border-color:#2563eb; color:#fff; }
+${C} button:disabled { opacity:.4; cursor:default; }
+${C} .chat-back { border:0; padding:0; width:36px; font-size:1.6rem; }
+${C} .chat-send { flex:none; width:46px; height:46px; padding:0; font-size:1.2rem; }
+${C} .chat-react button { min-height:28px; padding:0 6px; font-size:.95rem; border:0; opacity:.7; }
+.chat-react { display:flex; flex-wrap:wrap; flex:0 1 auto; white-space:nowrap; }
+.chat-react:has(> :only-child) { flex:none; }
+.chat-quick { display:flex; flex-wrap:wrap; gap:8px; justify-content:flex-end; }
+.chat-inputrow { display:flex; align-items:flex-end; gap:8px; }
+${C} .chat-inputrow input { flex:1; min-width:0; width:auto; min-height:46px; margin:0; padding:8px 16px; font-size:16px; border-radius:23px; border:1px solid rgba(127,127,127,.4); background:rgba(127,127,127,.08); color:inherit; }
+.chat-line { flex:1; min-width:0; min-height:52px; max-height:30vh; overflow-y:auto; display:flex; flex-wrap:wrap; align-content:flex-start; gap:6px; padding:5px; border-radius:23px; border:1px solid rgba(127,127,127,.4); background:rgba(127,127,127,.08); }
+.chat-pool { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; }
 `));
 
   const section = h('section', { class: 'vc-screen', id: 'screen-chat', hidden: true }, h('div', { id: 'chat-box' }));
@@ -91,18 +115,45 @@
     return [...answer, ...extra];
   }
 
+  const MAX_MESSAGES = 200; // quá mức này thì xóa tin cũ nhất
+
   function start(box, cards, count, useTiles, again) {
     let alive = true, timer = 0, done = 0, right = 0;
     const queue = shuffle(cards).slice(0, count).map(card => ({ card, retry: false }));
     const total = queue.length;
     const deck = window.VocabDeck.get();
-    const bar = h('i'), counter = h('span', {}, `0/${total}`);
+    const bar = h('i'), counter = h('small', {}, `0/${total} thẻ`);
     const log = h('div', { class: 'chat-log', role: 'log', 'aria-live': 'polite' });
     const dock = h('div', { class: 'chat-dock' });
-    box.replaceChildren(h('div', { class: 'pomodoro-timer' },
-      h('div', { class: 'chat-head' }, h('div', { class: 'chat-bar' }, bar), counter),
-      log, h('div', { class: 'chat-composer' }, dock)));
+    const app = h('div', { class: 'chat-app' },
+      h('div', { class: 'chat-head' },
+        h('button', { type: 'button', class: 'chat-back', 'aria-label': 'Quay lại', onclick: () => history.back() }, '‹'),
+        h('span', { class: 'chat-avatar', 'aria-hidden': 'true' }, '🦉'),
+        h('div', { class: 'chat-title' }, h('strong', {}, 'Cô Cú'), counter, h('div', { class: 'chat-bar' }, bar))),
+      log, h('div', { class: 'chat-composer' }, dock));
+    box.replaceChildren(app);
+
+    // Lấy màu nền và chữ của app hiện tại (sáng/tối) cho khung phủ
+    for (let el = box; el; el = el.parentElement) {
+      const bg = getComputedStyle(el).backgroundColor;
+      if (bg !== 'transparent' && !/rgba\(.*,\s*0(\.\d+)?\)$/.test(bg)) { app.style.backgroundColor = bg; break; }
+    }
+    app.style.color = getComputedStyle(box).color;
+
     const scroll = () => { log.scrollTop = log.scrollHeight; };
+    // Ô trả lời cao/thấp đi thì vùng chat co giãn: tự bám đáy, người dùng khỏi phải vuốt
+    const watcher = window.ResizeObserver && new ResizeObserver(scroll);
+    watcher?.observe(log);
+    // Bàn phím ảo mở lên: co khung theo phần màn hình còn nhìn thấy
+    const vv = window.visualViewport;
+    const fit = () => {
+      if (!vv || vv.scale > 1.01) return; // đang phóng to thì để yên
+      app.style.height = vv.height + 'px';
+      app.style.top = vv.offsetTop + 'px';
+    };
+    vv?.addEventListener('resize', fit);
+    vv?.addEventListener('scroll', fit);
+    fit();
 
     // Người dùng thả emoji vào tin của cô Cú; bấm lại để gỡ
     function reactions() {
@@ -116,9 +167,12 @@
       closed('');
       return wrap;
     }
+    const botRow = (...kids) => h('div', { class: 'chat-row' },
+      h('span', { class: 'chat-avatar', 'aria-hidden': 'true' }, '🦉'), ...kids);
     function add(cls, ...kids) {
       const msg = h('div', { class: 'chat-msg ' + cls }, ...kids);
-      log.append(cls.startsWith('chat-bot') ? h('div', { class: 'chat-row' }, msg, reactions()) : msg);
+      log.append(cls.startsWith('chat-bot') ? botRow(msg, reactions()) : msg);
+      while (log.children.length > MAX_MESSAGES) log.firstElementChild.remove();
       scroll();
     }
     function say(list, then) {
@@ -127,17 +181,23 @@
       const next = () => {
         if (!alive) return;
         if (i >= list.length) return then();
-        const m = list[i++];
-        add('chat-bot ' + (m.cls || ''), ...[].concat(m.body || m));
-        timer = setTimeout(next, 450);
+        const typing = botRow(h('div', { class: 'chat-msg chat-bot chat-typing', 'aria-label': 'Cô Cú đang nhập' }, h('i'), h('i'), h('i')));
+        log.append(typing);
+        scroll();
+        timer = setTimeout(() => {
+          typing.remove();
+          const m = list[i++];
+          add('chat-bot ' + (m.cls || ''), ...[].concat(m.body || m));
+          next();
+        }, 400);
       };
       next();
     }
     function choices(...list) {
-      dock.replaceChildren(...list.map(([label, fn], i) => h('button', {
+      dock.replaceChildren(h('div', { class: 'chat-quick' }, list.map(([label, fn], i) => h('button', {
         type: 'button', class: i ? '' : 'vc-primary',
         onclick: () => { add('chat-me', label); fn(); }
-      }, label)));
+      }, label))));
       scroll();
     }
 
@@ -145,16 +205,18 @@
     function answerBox(words, send, giveUp) {
       const skip = giveUp && h('button', { type: 'button', onclick: giveUp }, 'Không biết');
       const submit = value => { if (value) { add('chat-me', value); send(value); } };
-      const button = h('button', { type: 'button', class: 'vc-primary' }, 'Gửi');
+      const button = h('button', { type: 'button', class: 'vc-primary chat-send', 'aria-label': 'Gửi' }, '➤');
+      const quick = skip && h('div', { class: 'chat-quick' }, skip);
+      const show = (...parts) => dock.replaceChildren(...parts.filter(Boolean));
       if (!useTiles) {
         const input = h('input', { type: 'text', placeholder: 'Nhắn câu trả lời…', 'aria-label': 'Câu trả lời', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false' });
         button.addEventListener('click', () => submit(input.value.trim()));
         input.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) button.click(); });
-        dock.replaceChildren(...[input, button, skip].filter(Boolean));
+        show(quick, h('div', { class: 'chat-inputrow' }, input, button));
         input.focus({ preventScroll: true });
       } else {
         const line = h('div', { class: 'chat-line' });
-        const pool = h('div', { class: 'chat-dock' }, shuffle(words).map(w => {
+        const pool = h('div', { class: 'chat-pool' }, shuffle(words).map(w => {
           const chip = h('button', { type: 'button' }, w);
           // Mảnh gốc chỉ ẩn đi để giữ chỗ, dòng trả lời nhận một bản sao
           chip.addEventListener('click', () => {
@@ -166,14 +228,16 @@
             });
             chip.style.visibility = 'hidden';
             line.append(copy);
+            line.scrollTop = line.scrollHeight;
             button.disabled = false;
           });
           return chip;
         }));
         button.disabled = true;
         button.addEventListener('click', () => submit([...line.children].map(b => b.textContent).join(' ')));
-        dock.replaceChildren(...[line, pool, button, skip].filter(Boolean));
-        line.style.height = pool.offsetHeight + 8 + 'px'; // cao bằng cả kho mảnh, không co giãn
+        show(quick, h('div', { class: 'chat-inputrow' }, line, button), pool);
+        // Giữ sẵn chỗ bằng cả kho mảnh (tối đa 30vh) để nút không nhảy khi ghép
+        line.style.height = Math.max(52, pool.offsetHeight + 12) + 'px';
       }
       scroll();
     }
@@ -185,26 +249,33 @@
     }
     function stepDone() {
       bar.style.width = (++done / total * 100) + '%';
-      counter.textContent = `${done}/${total}`;
+      counter.textContent = `${done}/${total} thẻ`;
       nextCard();
     }
 
     function teach(item) {
       const c = item.card;
       say([
-        c.type === 'grammar' ? '🦉 Mình học một cấu trúc nhé!' : '🦉 Từ mới đây!',
+        c.type === 'grammar' ? 'Mình học một cấu trúc nhé!' : 'Từ mới đây!',
         { body: [h('strong', { class: 'chat-big' }, c.front), c.phonetic, speakBtn(c.front)] },
         `Nghĩa là: ${c.back}`
-      ], () => {
-        const understood = () => choices(['Hiểu rồi, hỏi mình đi', () => quiz(item)]);
-        if (!c.example && !c.note) return understood();
-        choices(['Cho mình xem ví dụ', () => {
-          const more = [];
-          if (c.example) more.push({ body: [c.example, ' ', speakBtn(splitExample(c.example).en)] });
-          if (c.note) more.push('💡 ' + c.note);
-          say(more, understood);
-        }]);
-      });
+      ], () => menu(false));
+
+      // Ba lựa chọn sau mỗi thẻ; đã xem ví dụ rồi thì ẩn nút xem
+      function menu(seen) {
+        const list = [];
+        if (!seen && (c.example || c.note))
+          list.push([c.example ? 'Cho mình xem ví dụ' : 'Cho mình xem ghi chú', showExample]);
+        list.push(['Tiếp theo', () => quiz(item)]);
+        if (c.example) list.push(['Viết lại ví dụ', () => sentence(splitExample(c.example), () => quiz(item))]);
+        choices(...list);
+      }
+      function showExample() {
+        const more = [];
+        if (c.example) more.push({ body: [c.example, ' ', speakBtn(splitExample(c.example).en)] });
+        if (c.note) more.push('💡 ' + c.note);
+        say(more, () => menu(true));
+      }
     }
 
     // Sai lần đầu được gợi ý, sai lần hai hiện đáp án và gặp lại ở cuối
@@ -219,30 +290,37 @@
         const ok = matches(value, c.front);
         if (!tries && ok && !item.retry) right++;
         if (ok) {
-          const ex = splitExample(c.example);
-          const n = ex.en.split(/\s+/).filter(Boolean).length;
-          return say([{ cls: 'ok', body: 'Chính xác! 🎉' }], () => !item.retry && n >= 3 && n <= 14 ? sentence(ex) : stepDone());
+          return say([{ cls: 'ok', body: 'Chính xác! 🎉' }], () => after(stepDone));
         }
         if (!tries++) {
           const hint = c.front.replace(/\([^)]*\)/g, '').trim().split(/\s+/)
             .map(w => w[0] + w.slice(1).replace(/\p{L}/gu, '_')).join('  ');
           return say([{ cls: 'no', body: `Chưa đúng. Gợi ý: ${hint}` }], ask);
         }
-        say([{ cls: 'no', body: ['Đáp án là: ', h('strong', {}, c.front)] }], () => choices(['Tiếp tục', () => {
+        say([{ cls: 'no', body: ['Đáp án là: ', h('strong', {}, c.front)] }], () => after(() => {
           if (item.retry) return stepDone();
           queue.push({ card: c, retry: true });
           nextCard();
-        }]));
+        }, !item.retry));
+      }
+
+      // Trả lời xong thì dừng lại, chờ người học chọn rồi mới sang từ khác
+      function after(go, again = false) {
+        const label = queue.length || again ? 'Từ mới' : 'Xem kết quả';
+        const list = [[label, go]];
+        if (c.example) list.push(['Viết lại ví dụ', () => sentence(splitExample(c.example), go, label)]);
+        choices(...list);
       }
     }
 
-    function sentence(ex) {
-      const prompt = ex.vi ? `Giờ viết câu này bằng tiếng Anh nhé: “${ex.vi}”` : 'Giờ viết lại câu ví dụ nhé!';
+    // Luyện thêm do người học tự chọn; xong thì gọi then()
+    function sentence(ex, then, label = 'Tiếp theo') {
+      const prompt = ex.vi ? `Viết câu này bằng tiếng Anh nhé: “${ex.vi}”` : `Viết lại câu này nhé: “${ex.en}”`;
+      const next = () => choices([label, then]);
       say([prompt], () => answerBox(ex.en.split(/\s+/).filter(Boolean), answer => {
         const ok = looseClean(answer) === looseClean(ex.en);
-        say([{ cls: ok ? 'ok' : 'no', body: ok ? 'Tuyệt vời! Câu chuẩn luôn. 👏' : `Câu đúng là: ${ex.en}` }],
-          () => choices(['Tiếp tục', stepDone]));
-      }, () => { add('chat-me', 'Mình không biết'); say([`Câu đúng là: ${ex.en}`], () => choices(['Tiếp tục', stepDone])); }));
+        say([{ cls: ok ? 'ok' : 'no', body: ok ? 'Tuyệt vời! Câu chuẩn luôn. 👏' : `Câu đúng là: ${ex.en}` }], next);
+      }, () => { add('chat-me', 'Mình không biết'); say([`Câu đúng là: ${ex.en}`], next); }));
     }
 
     function finish() {
@@ -251,7 +329,14 @@
     }
 
     nextCard();
-    return () => { alive = false; clearTimeout(timer); window.speechSynthesis?.cancel(); };
+    return () => {
+      alive = false;
+      clearTimeout(timer);
+      watcher?.disconnect();
+      vv?.removeEventListener('resize', fit);
+      vv?.removeEventListener('scroll', fit);
+      window.speechSynthesis?.cancel();
+    };
   }
 
   // Màn chọn số thẻ và kiểu nhập (dùng study-goal.js nếu có)
