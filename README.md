@@ -17,11 +17,11 @@ Mục tiêu dự án
 
 Hướng dẫn cài đặt (Thêm vào màn hình chính)
 
-Bạn có thể cài đặt ứng dụng trực tiếp từ trang trải nghiệm https://na1293.github.io:
+Bạn có thể cài đặt ứng dụng trực tiếp từ trang trải nghiệm https://na1293.github.io/Game:
 
 Trên thiết bị di động (iOS / Android)
 
-1. Truy cập https://na1293.github.io bằng trình duyệt Safari (đối với iOS) hoặc Chrome (đối với Android).
+1. Truy cập https://na1293.github.io/Game bằng trình duyệt Safari (đối với iOS) hoặc Chrome (đối với Android).
 2. Chọn nút Chia sẻ (trên iOS) hoặc biểu tượng Menu ba chấm (trên Android).
 3. Chọn mục Thêm vào màn hình chính (Add to Home Screen).
 4. Xác nhận Thêm (Add) để hoàn tất. Biểu tượng ứng dụng sẽ hiển thị trên màn hình chính như một ứng dụng thông thường.
@@ -37,7 +37,7 @@ Cài đặt cho nhà phát triển (Local Development)
 Để chạy dự án trên môi trường máy cá nhân phục vụ việc phát triển hoặc đóng góp mã nguồn:
 bash
 ## 1. Nhân bản (clone) kho lưu trữ
-git clone https://github.com/na1293/na1293.github.io.git
+git clone
 
 ## 2. Di chuyển vào thư mục dự án
 cd na1293.github.io
