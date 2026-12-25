@@ -141,7 +141,7 @@ window.VocabMatch = { looseClean, answerKeys, matches };
 const pattern = s => clean(s).split(' ').map(w => w[0] + '_'.repeat(w.length - 1)).join('  ');
 
 // Tiêu đề hiển thị trên header theo từng màn hình
-const TITLES = {
+const TITLES = { game: 'Cú Săn Chữ',
   tiles: 'Ghép từ', 
   home: 'Học từ vựng', 
   flashcard: 'Học qua Flashcard', 
@@ -521,7 +521,7 @@ function showScreen(name) {
       return;
     }
     // # "list" = Học qua danh sách: window.initList được viết ở file vocab-list.js
-    cleanup = { chat: window.initChat, list: window.initList, flashcard: initFlashcard, quiz: initQuiz, typing: initTyping, tiles: window.initTiles, editor: window.initEditor }[name](box, cards) || null;
+    cleanup = { chat: window.initChat, list: window.initList, flashcard: initFlashcard, quiz: initQuiz, typing: initTyping, tiles: window.initTiles, game: window.initGame, editor: window.initEditor }[name](box, cards) || null;
   }
 }
 

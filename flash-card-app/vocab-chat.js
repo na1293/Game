@@ -49,7 +49,9 @@
 .chat-bar { height:4px; border-radius:4px; margin-top:4px; background:rgba(127,127,127,.25); overflow:hidden; }
 .chat-bar i { display:block; height:100%; width:0; background:#16a34a; transition:width .3s; }
 .chat-log { flex:1 1 0; min-height:0; overflow-y:auto; overscroll-behavior:contain; display:flex; flex-direction:column; gap:10px; padding:12px; }
-.chat-log > :first-child { margin-top:auto; } /* tin nhắn dồn từ dưới lên như app chat */
+.chat-log::before { content:''; margin-top:auto; } /* tin nhắn dồn từ dưới lên như app chat */
+.chat-log > .chat-locked { display:none; } /* tin cũ bị che trong lúc kiểm tra */
+.chat-saved { align-self:center; font-size:.8rem; opacity:.7; margin-left:4px; }
 .chat-row { display:flex; align-items:flex-end; gap:6px; flex:none; }
 .chat-row > .chat-avatar { width:28px; height:28px; font-size:1rem; }
 .chat-msg { max-width:80%; padding:9px 14px; border-radius:18px; line-height:1.5; overflow-wrap:anywhere; white-space:pre-line; flex:none; }
@@ -116,11 +118,18 @@ ${C} .chat-inputrow input { flex:1; min-width:0; width:auto; min-height:46px; ma
   }
 
   const MAX_MESSAGES = 200; // quá mức này thì xóa tin cũ nhất
+  const CHECK_FROM = 20;    // bài từ 20 thẻ trở lên thì có chặng kiểm tra
+  const CHECK_EVERY = 5;    // cứ 5 thẻ kiểm tra một lần
 
-  function start(box, cards, count, useTiles, again) {
+  function start(box, cards, count, useTiles, again, relearnWith) {
     let alive = true, timer = 0, done = 0, right = 0;
-    const queue = shuffle(cards).slice(0, count).map(card => ({ card, retry: false }));
+    const lesson = shuffle(cards).slice(0, count);
+    const relearn = () => relearnWith(lesson);
+    const queue = lesson.map(card => ({ card, retry: false }));
     const total = queue.length;
+    let current = null;      // thẻ mà tin nhắn của cô Cú đang nói tới
+    let batch = [];          // các thẻ vừa học, chờ kiểm tra chặng
+    const reacted = new Map(); // id thẻ -> số tin nhắn của thẻ đó đang có emoji
     const deck = window.VocabDeck.get();
     const bar = h('i'), counter = h('small', {}, `0/${total} thẻ`);
     const log = h('div', { class: 'chat-log', role: 'log', 'aria-live': 'polite' });
@@ -155,23 +164,40 @@ ${C} .chat-inputrow input { flex:1; min-width:0; width:auto; min-height:46px; ma
     vv?.addEventListener('scroll', fit);
     fit();
 
-    // Người dùng thả emoji vào tin của cô Cú; bấm lại để gỡ
-    function reactions() {
+    // Thả emoji vào tin của cô Cú = lưu thẻ (dùng chung danh sách với vocab-sprint); gỡ hết emoji = bỏ lưu
+    function setSaved(card, on) {
+      const save = window.VocabSave;
+      if (save && save.isSaved(card.id) !== on) save.toggle(card, null);
+    }
+    function reactions(card) {
       const wrap = h('div', { class: 'chat-react' });
-      const closed = picked => wrap.replaceChildren(h('button', {
-        type: 'button', 'aria-label': picked ? 'Đổi cảm xúc ' + picked : 'Thả cảm xúc',
-        onclick: () => open(picked)
-      }, picked || '☺+'));
-      const open = picked => wrap.replaceChildren(...['👍', '❤️', '😂', '😮', '😢', '🔥'].map(e =>
-        h('button', { type: 'button', onclick: () => closed(e === picked ? '' : e) }, e)));
-      closed('');
+      let mine = '';
+      const pick = emoji => {
+        if (!mine !== !emoji) {
+          const n = (reacted.get(card.id) || 0) + (emoji ? 1 : -1);
+          reacted.set(card.id, n);
+          setSaved(card, n > 0);
+        } else if (emoji) setSaved(card, true);
+        mine = emoji;
+        closed();
+      };
+      const closed = () => wrap.replaceChildren(...[
+        h('button', {
+          type: 'button', 'aria-label': mine ? 'Đổi cảm xúc ' + mine : 'Thả cảm xúc để lưu thẻ',
+          onclick: open
+        }, mine || '☺+'),
+        mine && h('span', { class: 'chat-saved' }, 'Đã lưu ✓')
+      ].filter(Boolean));
+      const open = () => wrap.replaceChildren(...['👍', '❤️', '😂', '😮', '😢', '🔥'].map(e =>
+        h('button', { type: 'button', onclick: () => pick(e === mine ? '' : e) }, e)));
+      closed();
       return wrap;
     }
     const botRow = (...kids) => h('div', { class: 'chat-row' },
       h('span', { class: 'chat-avatar', 'aria-hidden': 'true' }, '🦉'), ...kids);
     function add(cls, ...kids) {
       const msg = h('div', { class: 'chat-msg ' + cls }, ...kids);
-      log.append(cls.startsWith('chat-bot') ? botRow(msg, reactions()) : msg);
+      log.append(cls.startsWith('chat-bot') ? botRow(msg, ...(current ? [reactions(current)] : [])) : msg);
       while (log.children.length > MAX_MESSAGES) log.firstElementChild.remove();
       scroll();
     }
@@ -242,7 +268,9 @@ ${C} .chat-inputrow input { flex:1; min-width:0; width:auto; min-height:46px; ma
       scroll();
     }
 
+    const checkDue = () => total >= CHECK_FROM && batch.length >= CHECK_EVERY && queue.some(x => !x.retry);
     function nextCard() {
+      if (checkDue()) return checkpoint();
       const item = queue.shift();
       if (!item) return finish();
       item.retry ? quiz(item) : teach(item);
@@ -253,8 +281,40 @@ ${C} .chat-inputrow input { flex:1; min-width:0; width:auto; min-height:46px; ma
       nextCard();
     }
 
+    // Che tin cũ, hỏi lần lượt các thẻ, xong thì mở ra và báo điểm cho done()
+    function runTest(cards, intro, done, gate) {
+      let i = 0, score = 0;
+      current = null;
+      [...log.children].forEach(el => el.classList.add('chat-locked'));
+      say(intro, () => gate ? choices(['Kiểm tra tôi', ask]) : ask());
+      function ask() {
+        if (i >= cards.length) {
+          current = null;
+          log.querySelectorAll('.chat-locked').forEach(el => el.classList.remove('chat-locked'));
+          return done(score);
+        }
+        quiz({ card: cards[i] }, ok => {
+          if (ok) score++;
+          i++;
+          ask();
+        });
+      }
+    }
+
+    // Chặng giữa bài: ôn các thẻ vừa học
+    function checkpoint() {
+      const cards = shuffle(batch), n = cards.length;
+      batch = [];
+      runTest(cards, [
+        `Mình dừng chân một chút nha! 🌿 Bạn vừa học thêm ${n} thẻ rồi đó, giỏi lắm.`,
+        `Cô tạm cất tin nhắn cũ để bạn tự nhớ lại. Bấm “Kiểm tra tôi” nhé, làm xong ${n} câu là cô mở ra ngay. Quên cũng không sao đâu!`
+      ], score => say([`Xong chặng này rồi! Bạn nhớ đúng ngay ${score}/${n} thẻ. ${score === n ? '🌟' : '💪'} Cô đã mở lại tin nhắn cũ, bạn kéo lên xem thoải mái nhé.`],
+        () => choices(['Học tiếp nào', nextCard])), true);
+    }
+
     function teach(item) {
       const c = item.card;
+      current = c;
       say([
         c.type === 'grammar' ? 'Mình học một cấu trúc nhé!' : 'Từ mới đây!',
         { body: [h('strong', { class: 'chat-big' }, c.front), c.phonetic, speakBtn(c.front)] },
@@ -279,7 +339,9 @@ ${C} .chat-inputrow input { flex:1; min-width:0; width:auto; min-height:46px; ma
     }
 
     // Sai lần đầu được gợi ý, sai lần hai hiện đáp án và gặp lại ở cuối
-    function quiz(item) {
+    // Có onCheck = đang kiểm tra chặng: không tính điểm bài, không xếp lại hàng, tự sang câu
+    function quiz(item, onCheck) {
+      current = item.card;
       const c = item.card, words = wordTiles(c, deck);
       let tries = 0;
       say([`Câu nào trong tiếng Anh có nghĩa là “${c.back}”?`], ask);
@@ -288,25 +350,34 @@ ${C} .chat-inputrow input { flex:1; min-width:0; width:auto; min-height:46px; ma
       }
       function check(value) {
         const ok = matches(value, c.front);
-        if (!tries && ok && !item.retry) right++;
+        const first = !tries && ok;
+        if (first && !item.retry && !onCheck) right++;
         if (ok) {
-          return say([{ cls: 'ok', body: 'Chính xác! 🎉' }], () => after(stepDone));
+          return say([{ cls: 'ok', body: 'Chính xác! 🎉' }], () => {
+            if (onCheck) return onCheck(first);
+            if (!item.retry) batch.push(c);
+            after(stepDone);
+          });
         }
         if (!tries++) {
           const hint = c.front.replace(/\([^)]*\)/g, '').trim().split(/\s+/)
             .map(w => w[0] + w.slice(1).replace(/\p{L}/gu, '_')).join('  ');
           return say([{ cls: 'no', body: `Chưa đúng. Gợi ý: ${hint}` }], ask);
         }
-        say([{ cls: 'no', body: ['Đáp án là: ', h('strong', {}, c.front)] }], () => after(() => {
-          if (item.retry) return stepDone();
-          queue.push({ card: c, retry: true });
-          nextCard();
-        }, !item.retry));
+        say([{ cls: 'no', body: ['Đáp án là: ', h('strong', {}, c.front)] }], () => {
+          if (onCheck) return onCheck(false);
+          if (!item.retry) batch.push(c);
+          after(() => {
+            if (item.retry) return stepDone();
+            queue.push({ card: c, retry: true });
+            nextCard();
+          }, !item.retry);
+        });
       }
 
       // Trả lời xong thì dừng lại, chờ người học chọn rồi mới sang từ khác
       function after(go, again = false) {
-        const label = queue.length || again ? 'Từ mới' : 'Xem kết quả';
+        const label = checkDue() ? 'Tiếp theo' : queue.length || again ? 'Từ mới' : 'Xem kết quả';
         const list = [[label, go]];
         if (c.example) list.push(['Viết lại ví dụ', () => sentence(splitExample(c.example), go, label)]);
         choices(...list);
@@ -324,11 +395,49 @@ ${C} .chat-inputrow input { flex:1; min-width:0; width:auto; min-height:46px; ma
     }
 
     function finish() {
-      say([`Xong bài rồi! Bạn trả lời đúng ngay ${right}/${total} thẻ. ${right === total ? '🏆' : '💪'}`],
-        () => choices(['Học tiếp', again], ['Về trang chủ', () => history.back()]));
+      current = null;
+      say([
+        `Xong bài rồi! Bạn trả lời đúng ngay ${right}/${total} thẻ. ${right === total ? '🏆' : '💪'}`,
+        'Giờ mình thử xem bạn còn nhớ được bao nhiêu nhé. Nhớ lại được mới là thuộc thật đó! 🌱'
+      ], () => choices(
+        ['Kiểm tra tôi', pickSize],
+        ['Học lại', relearn],
+        ['Thoát', () => history.back()]));
     }
 
-    nextCard();
+    // Dưới 20 thẻ: kiểm tra hết. Từ 20 thẻ: người học chọn sẵn hoặc tự nhập số thẻ
+    function pickSize() {
+      if (total < CHECK_FROM) return finalTest(total);
+      say([`Bạn muốn kiểm tra bao nhiêu thẻ? Chọn sẵn, hoặc nhập số từ 1 đến ${total} nha.`], ask);
+      function ask() {
+        const input = h('input', { type: 'number', inputmode: 'numeric', min: 1, max: total, placeholder: 'Tự nhập số thẻ…', 'aria-label': 'Số thẻ muốn kiểm tra' });
+        const send = () => {
+          const n = Number(input.value);
+          if (!input.value) return;
+          add('chat-me', input.value);
+          if (Number.isInteger(n) && n >= 1 && n <= total) return finalTest(n);
+          say([`Số này chưa được rồi. Bạn nhập số từ 1 đến ${total} giúp cô nhé.`], ask);
+        };
+        input.addEventListener('keydown', e => { if (e.key === 'Enter') send(); });
+        const presets = [10, 20].filter(n => n < total).map(n => [`${n} thẻ`, n]).concat([['Tất cả', total]]);
+        dock.replaceChildren(
+          h('div', { class: 'chat-quick' }, presets.map(([label, n]) =>
+            h('button', { type: 'button', onclick: () => { add('chat-me', label); finalTest(n); } }, label))),
+          h('div', { class: 'chat-inputrow' }, input,
+            h('button', { type: 'button', class: 'vc-primary chat-send', 'aria-label': 'Gửi', onclick: send }, '➤')));
+        scroll();
+      }
+    }
+
+    // Bốc ngẫu nhiên n thẻ của bài, che tin cũ đến khi làm xong
+    function finalTest(n) {
+      runTest(shuffle(lesson).slice(0, n),
+        [`Bắt đầu nhé! Cô hỏi ${n} thẻ, tin nhắn cũ tạm cất đi để bạn tự nhớ. 🤫`],
+        score => say([`Bạn nhớ đúng ngay ${score}/${n} thẻ. ${score === n ? 'Xuất sắc! 🏆' : 'Cố lên, ôn thêm chút là thuộc hết! 💪'} Tin nhắn cũ mở lại rồi đó.`],
+          () => choices(['Học tiếp', again], ['Kiểm tra lại', pickSize], ['Học lại', relearn], ['Về trang chủ', () => history.back()])));
+    }
+
+    say(['Chào bạn! Mẹo nhỏ: thả cảm xúc ☺+ vào tin nhắn là cô lưu thẻ đó cho bạn.'], nextCard);
     return () => {
       alive = false;
       clearTimeout(timer);
@@ -350,7 +459,11 @@ ${C} .chat-inputrow input { flex:1; min-width:0; width:auto; min-height:46px; ma
       try { dir = +localStorage.getItem(KEY) === 1 ? 1 : 0; } catch (e) {}
       const go = ({ count, dirIndex }) => {
         try { localStorage.setItem(KEY, dirIndex); } catch (e) {}
-        stop = start(box, cards, count, dirIndex === 0, setup);
+        const run = list => {
+          halt();
+          stop = start(box, list, list === cards ? count : list.length, dirIndex === 0, setup, run);
+        };
+        run(cards);
       };
       if (!window.StudyGoal) return go({ count: cards.length, dirIndex: dir });
       window.StudyGoal.render(box, cards, {
