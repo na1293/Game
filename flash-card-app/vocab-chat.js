@@ -3,6 +3,36 @@
 (() => {
   const { looseClean, matches } = window.VocabMatch;
 
+  // ===== LỜI THOẠI CỦA CÔ CÚ: sửa, thêm, bớt câu trong [] (mỗi lần lấy ngẫu nhiên 1 câu) =====
+
+// Thoại khi đúng
+const TALK_RIGHT = [
+  'Chuẩn đét luôn, bạn nhớ bài tốt đấy!', 'Đúng rồi nhé, nghĩa và ngữ cảnh đều khớp.',
+  'Chính xác! Tiếp tục giữ nhịp này nha.', 'Quá mượt, câu này không làm khó được bạn rồi.',
+  'Đúng ý Cô Cú rồi đó!', 'Ghi điểm tuyệt đối cho sự cẩn thận này.',
+  'Chuẩn không cần chỉnh, qua câu tiếp thôi!', 'Bạn nắm chắc phần này rồi đấy, tốt lắm.',
+  'Chính xác luôn, nãy giờ tập trung có kết quả rồi.', 'Rất tốt! Cứ bình tĩnh làm như vậy là ổn.'
+];
+
+// Thoại khi thiếu từ
+const TALK_MISSING = [
+  'Ý đúng rồi, nhưng bạn nhìn kỹ xem còn sót từ nào không?', 'Gần chạm đích rồi, bổ sung thêm chỗ trống là chuẩn.',
+  'Hướng đi đúng rồi đó, chỉ hơi thiếu một chút thôi.', 'Còn thiếu một mảnh ghép nhỏ nữa, bạn rà lại nhé.',
+  'Chưa đủ ý lắm, thử nhớ lại xem còn từ gì đi kèm không?', 'Đúng được một nửa rồi, ráng thêm chút nữa là trọn vẹn.',
+  'Cẩn thận kẻo sót từ nhé, đọc nhẩm lại cả câu xem sao.', 'Sắp xong rồi! Điền nốt phần còn khuyết là đẹp.',
+  'Bạn làm đúng phần chính rồi, thêm từ phụ nữa là chuẩn.', 'Hơi hụt một xíu, kiểm tra lại độ dài của câu nhé.'
+];
+
+// Thoại khi sai
+const TALK_WRONG = [
+  'Chưa khớp rồi, mình hít thở sâu rồi thử lại nhé.', 'Câu này dễ nhầm thật, bạn xem lại nghĩa gốc xem sao.',
+  'Chưa đúng lần này, nhưng biết mình hổng ở đâu là tốt rồi.', 'Hơi lệch hướng một chút, đừng vội, cứ từ từ suy luận.',
+  'Sai một câu không sao cả, quan trọng là mình hiểu lý do.', 'Chưa trúng đáp án rồi, thử đổi góc nhìn khác xem nhé.',
+  'Từ này hơi đánh lừa thị giác nhỉ? Mình làm lại nào.', 'Không phải từ này rồi, bạn bình tĩnh nhớ lại ngữ cảnh nha.',
+  'Trật nhịp một chút thôi, tập trung lại cho lượt sau nhé.', 'Chưa chính xác, coi như mình vừa loại được một đáp án sai.'
+];
+
+
   function h(tag, props = {}, ...kids) {
     const el = document.createElement(tag);
     for (const [k, v] of Object.entries(props)) {
@@ -57,13 +87,16 @@
 .chat-msg { max-width:80%; padding:9px 14px; border-radius:18px; line-height:1.5; overflow-wrap:anywhere; white-space:pre-line; flex:none; }
 .chat-bot { background:rgba(127,127,127,.16); border-bottom-left-radius:4px; }
 .chat-me { align-self:flex-end; background:#2563eb; color:#fff; border-bottom-right-radius:4px; }
-.chat-msg.ok { background:rgba(22,163,74,.22); } .chat-msg.no { background:rgba(220,38,38,.2); }
+.chat-msg.ok { background:rgba(22,163,74,.22); } .chat-msg.no { background:rgba(220,38,38,.2); } .chat-msg.warn { background:rgba(234,179,8,.32); }
+.chat-msg.chat-recalled { background:transparent; color:inherit; border:1px solid rgba(127,127,127,.4); font-style:italic; opacity:.65; }
 .chat-big { display:block; font-size:1.35rem; }
 .chat-typing { display:flex; gap:4px; padding:14px; }
 .chat-typing i { width:7px; height:7px; border-radius:50%; background:currentColor; opacity:.3; animation:chat-blink 1s infinite; }
 .chat-typing i:nth-child(2) { animation-delay:.15s; } .chat-typing i:nth-child(3) { animation-delay:.3s; }
 @keyframes chat-blink { 40% { opacity:1; } }
 @media (prefers-reduced-motion: reduce) { .chat-typing i { animation:none; } }
+.chat-system { flex:none; align-self:center; font-size:.85rem; opacity:.6; }
+.chat-blocked { min-height:46px; display:grid; place-items:center; padding:8px 16px; border-radius:23px; background:rgba(127,127,127,.14); opacity:.7; font-size:.95rem; text-align:center; }
 .chat-composer { flex:none; padding:8px 12px calc(8px + env(safe-area-inset-bottom, 0px)); border-top:1px solid rgba(127,127,127,.25); max-height:65%; overflow-y:auto; }
 .chat-dock { display:flex; flex-direction:column; gap:8px; min-height:46px; }
 ${C} button { width:auto; min-height:40px; margin:0; padding:6px 14px; font-size:16px; line-height:1.3; border-radius:999px; border:1px solid rgba(127,127,127,.4); background:transparent; color:inherit; box-shadow:none; cursor:pointer; }
@@ -79,6 +112,16 @@ ${C} .chat-react button { min-height:28px; padding:0 6px; font-size:.95rem; bord
 ${C} .chat-inputrow input { flex:1; min-width:0; width:auto; min-height:46px; margin:0; padding:8px 16px; font-size:16px; border-radius:23px; border:1px solid rgba(127,127,127,.4); background:rgba(127,127,127,.08); color:inherit; }
 .chat-line { flex:1; min-width:0; min-height:52px; max-height:30vh; overflow-y:auto; display:flex; flex-wrap:wrap; align-content:flex-start; gap:6px; padding:5px; border-radius:23px; border:1px solid rgba(127,127,127,.4); background:rgba(127,127,127,.08); }
 .chat-pool { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; }
+.chat-setup { display:flex; flex-direction:column; gap:14px; max-width:480px; margin:0 auto; padding:16px; text-align:left; }
+.chat-setup h2, .chat-setup h3 { margin:0; }
+.chat-setup h3 { font-size:1rem; }
+.chat-options { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+#container #chat-box .chat-setup button { width:100%; min-height:48px; margin:0; padding:10px; font-size:16px; line-height:1.4; border-radius:14px; border:2px solid rgba(127,127,127,.35); background:transparent; color:inherit; box-shadow:none; cursor:pointer; }
+#container #chat-box .chat-setup button[aria-pressed="true"] { border-color:#2563eb; background:rgba(37,99,235,.15); }
+#container #chat-box .chat-setup button.vc-primary { background:#2563eb; border-color:#2563eb; color:#fff; }
+.chat-setup small, .chat-timed small { display:block; opacity:.7; }
+#container #chat-box button.chat-timed { display:block; width:100%; max-width:448px; min-height:48px; margin:10px auto; padding:10px; font-size:16px; line-height:1.4; border-radius:14px; border:2px solid rgba(127,127,127,.35); background:transparent; color:inherit; box-shadow:none; cursor:pointer; }
+#container #chat-box button.chat-timed[aria-pressed="true"] { border-color:#2563eb; background:rgba(37,99,235,.15); }
 `));
 
   const section = h('section', { class: 'vc-screen', id: 'screen-chat', hidden: true }, h('div', { id: 'chat-box' }));
@@ -102,10 +145,65 @@ ${C} .chat-inputrow input { flex:1; min-width:0; width:auto; min-height:46px; ma
     .map(s => s.match(/[\p{L}\p{M}\p{N}'’-]+/gu) || [])
     .filter(s => s.length);
 
+  // Chấm tiếng Việt: giữ dấu, nhưng "hòa" và "hoà" coi như nhau
+  const viKey = text => (String(text).toLowerCase().normalize('NFD')
+    .match(/[\p{L}\p{M}\p{N}]+/gu) || [])
+    .map(w => w.replace(/[\u0300\u0301\u0303\u0309\u0323]/g, '') + (w.match(/[\u0300\u0301\u0303\u0309\u0323]/g) || []).join(''))
+    .join(' ');
+  // Nghĩa "xin chào, chào bạn (thân mật)" -> gõ một trong các nghĩa là đúng
+  function viMatches(value, back) {
+    const parts = t => t.replace(/\([^)]*\)/g, ' ').split(/[,;\/]/).map(viKey).filter(Boolean);
+    const accepted = parts(back), typed = parts(value);
+    return viKey(value) === viKey(back) || (typed.length > 0 && typed.every(t => accepted.includes(t)));
+  }
+
+  // Ba kết quả: Đúng (xanh) / Thiếu (vàng) / Sai (đỏ)
+  const RESULT = {
+    ok: ['✅', TALK_RIGHT],
+    warn: ['🟡', TALK_MISSING],
+    no: ['❌', TALK_WRONG]
+  };
+  function verdict(cls, ...extra) {
+    const [label, lines] = RESULT[cls];
+    const line = lines[Math.floor(Math.random() * lines.length)] || '';
+    return { cls, body: [h('strong', {}, label + ' '), line, ...extra] };
+  }
+
+  const enKey = text => (String(text).normalize('NFC').toLowerCase().replace(/’/g, "'")
+    .match(/[\p{L}\p{M}\p{N}']+/gu) || []).join(' ');
+  // Thiếu = mọi từ đã trả lời đều đúng và đúng thứ tự, nhưng ít từ hơn đáp án
+  function isMissing(value, targets, key) {
+    const typed = key(value).split(' ').filter(Boolean);
+    return typed.length > 0 && targets.some(t => {
+      const words = key(t).split(' ');
+      let i = 0;
+      for (const w of words) if (w === typed[i]) i++;
+      return i === typed.length && typed.length < words.length;
+    });
+  }
+  const variants = text => text.replace(/\([^)]*\)/g, ' ').split(/[,;\/]/).map(t => t.trim()).filter(Boolean);
+
+  // Gợi ý: ưu tiên "note" của thẻ (che đáp án nếu note có nhắc tới).
+  // Không có note: hé tối đa 3 từ ngẫu nhiên; đáp án chỉ có 1 từ thì hé tối đa 3 chữ cái
+  function hintFor(card, key) {
+    const answers = variants(card[key]);
+    if (card.note && card.note.trim()) {
+      const note = answers.reduce((text, a) => text.replace(
+        new RegExp(a.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'giu'), '___'), card.note);
+      return '💡 Gợi ý: ' + note;
+    }
+    const words = (answers[0] || card[key]).split(/\s+/);
+    const units = words.length > 1 ? words : [...words[0]];
+    const count = Math.min(3, Math.max(1, Math.floor(units.length / 2)));
+    const open = new Set(shuffle(units.map((u, i) => i)).slice(0, count));
+    const shown = units.map((u, i) => open.has(i) ? u : words.length > 1 ? '___' : '_');
+    return '💡 Gợi ý: ' + shown.join(' ');
+  }
+
   // Mảnh của đáp án (phương án đầu tiên) + vài mảnh nhiễu dài tương đương
-  function wordTiles(card, deck) {
-    const answer = segments(card.front)[0] || [card.front];
-    let pool = shuffle([...new Set(deck.filter(c => c.id !== card.id).flatMap(c => segments(c.front).flat()))]
+  function wordTiles(card, deck, key) {
+    const answer = segments(card[key])[0] || [card[key]];
+    let pool = shuffle([...new Set(deck.filter(c => c.id !== card.id).flatMap(c => segments(c[key]).flat()))]
       .filter(w => !answer.includes(w)));
     const extra = [];
     for (let i = 0; i < (answer.length >= 4 || answer.length === 1 ? 3 : 2) && pool.length; i++) {
@@ -117,11 +215,15 @@ ${C} .chat-inputrow input { flex:1; min-width:0; width:auto; min-height:46px; ma
     return [...answer, ...extra];
   }
 
+  const SEC_MAX = 30, SEC_MIN = 5; // chế độ áp lực thời gian: số giây mỗi câu (tối đa, tối thiểu)
+  const clockText = sec => Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
   const MAX_MESSAGES = 200; // quá mức này thì xóa tin cũ nhất
   const CHECK_FROM = 20;    // bài từ 20 thẻ trở lên thì có chặng kiểm tra
   const CHECK_EVERY = 5;    // cứ 5 thẻ kiểm tra một lần
 
-  function start(box, cards, count, useTiles, again, relearnWith) {
+  // opts.anhViet: hỏi tiếng Anh, trả lời tiếng Việt. opts.quick: kiểm tra thẳng, không dạy trước
+  function start(box, cards, count, useTiles, again, relearnWith, { anhViet, quick, timed, seconds }) {
+    const ansKey = anhViet ? 'back' : 'front';
     let alive = true, timer = 0, done = 0, right = 0;
     const lesson = shuffle(cards).slice(0, count);
     const relearn = () => relearnWith(lesson);
@@ -129,7 +231,16 @@ ${C} .chat-inputrow input { flex:1; min-width:0; width:auto; min-height:46px; ma
     const total = queue.length;
     let current = null;      // thẻ mà tin nhắn của cô Cú đang nói tới
     let batch = [];          // các thẻ vừa học, chờ kiểm tra chặng
+    const revealed = new Map(); // id thẻ -> tin nhắn đang lộ đáp án của thẻ đó
+    const missed = new Set(); // thẻ chưa đúng ngay lần đầu (không tính lần "Làm lại")
     const reacted = new Map(); // id thẻ -> số tin nhắn của thẻ đó đang có emoji
+    const answered = new Set(); // thẻ đã trả lời xong (đúng hoặc đã hiện đáp án)
+    let deadline = 0, ticker = 0;
+    let draft = () => '';        // câu đang gõ / ghép dở
+    let blocked = false;         // hết giờ: ô nhập bị "chặn" cho tới khi chọn lưu hay không
+    const blockedBar = () => blocked ? [h('div', { class: 'chat-blocked', role: 'status' }, 'Hiện người dùng không nhận tin nhắn')] : [];
+    let submitDraft = () => {};  // chấm câu đang dở khi hết giờ
+    const clock = h('small', {}, timed ? ` · ⏱ ${clockText(seconds)}` : '');
     const deck = window.VocabDeck.get();
     const bar = h('i'), counter = h('small', {}, `0/${total} thẻ`);
     const log = h('div', { class: 'chat-log', role: 'log', 'aria-live': 'polite' });
@@ -138,7 +249,7 @@ ${C} .chat-inputrow input { flex:1; min-width:0; width:auto; min-height:46px; ma
       h('div', { class: 'chat-head' },
         h('button', { type: 'button', class: 'chat-back', 'aria-label': 'Quay lại', onclick: () => history.back() }, '‹'),
         h('span', { class: 'chat-avatar', 'aria-hidden': 'true' }, '🦉'),
-        h('div', { class: 'chat-title' }, h('strong', {}, 'Cô Cú'), counter, h('div', { class: 'chat-bar' }, bar))),
+        h('div', { class: 'chat-title' }, h('strong', {}, 'Cô Cú'), counter, clock, h('div', { class: 'chat-bar' }, bar))),
       log, h('div', { class: 'chat-composer' }, dock));
     box.replaceChildren(app);
 
@@ -188,7 +299,7 @@ ${C} .chat-inputrow input { flex:1; min-width:0; width:auto; min-height:46px; ma
         }, mine || '☺+'),
         mine && h('span', { class: 'chat-saved' }, 'Đã lưu ✓')
       ].filter(Boolean));
-      const open = () => wrap.replaceChildren(...['👍', '❤️', '😂', '😮', '😢', '🔥'].map(e =>
+      const open = () => wrap.replaceChildren(...['👍', '❤️', '😂', '😮', '😢', '😡'].map(e =>
         h('button', { type: 'button', onclick: () => pick(e === mine ? '' : e) }, e)));
       closed();
       return wrap;
@@ -201,8 +312,18 @@ ${C} .chat-inputrow input { flex:1; min-width:0; width:auto; min-height:46px; ma
       while (log.children.length > MAX_MESSAGES) log.firstElementChild.remove();
       scroll();
     }
+    // Thu hồi đúng 1 tin: tin đã hiện đáp án của thẻ sắp được hỏi lại. Đã trả lời đúng thì thôi
+    function recall(card) {
+      const row = revealed.get(card.id);
+      if (!row) return;
+      revealed.delete(card.id);
+      row.querySelector('.chat-react')?.remove();
+      const msg = row.querySelector('.chat-msg');
+      msg.className = 'chat-msg chat-bot chat-recalled';
+      msg.replaceChildren('Đã thu hồi');
+    }
     function say(list, then) {
-      dock.replaceChildren();
+      dock.replaceChildren(...blockedBar());
       let i = 0;
       const next = () => {
         if (!alive) return;
@@ -223,22 +344,24 @@ ${C} .chat-inputrow input { flex:1; min-width:0; width:auto; min-height:46px; ma
       dock.replaceChildren(h('div', { class: 'chat-quick' }, list.map(([label, fn], i) => h('button', {
         type: 'button', class: i ? '' : 'vc-primary',
         onclick: () => { add('chat-me', label); fn(); }
-      }, label))));
+      }, label))), ...blockedBar());
       scroll();
     }
 
     // Ô trả lời: ghép mảnh hoặc tự gõ
-    function answerBox(words, send, giveUp) {
+    function answerBox(words, send, giveUp, hint) {
       const skip = giveUp && h('button', { type: 'button', onclick: giveUp }, 'Không biết');
-      const submit = value => { if (value) { add('chat-me', value); send(value); } };
+      const help = hint && h('button', { type: 'button', onclick: hint }, 'Gợi ý');
+      const submit = value => { if (value) { draft = () => ''; add('chat-me', value); send(value); } };
       const button = h('button', { type: 'button', class: 'vc-primary chat-send', 'aria-label': 'Gửi' }, '➤');
-      const quick = skip && h('div', { class: 'chat-quick' }, skip);
+      const quick = skip && h('div', { class: 'chat-quick' }, help, skip);
       const show = (...parts) => dock.replaceChildren(...parts.filter(Boolean));
       if (!useTiles) {
         const input = h('input', { type: 'text', placeholder: 'Nhắn câu trả lời…', 'aria-label': 'Câu trả lời', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false' });
         button.addEventListener('click', () => submit(input.value.trim()));
         input.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) button.click(); });
         show(quick, h('div', { class: 'chat-inputrow' }, input, button));
+        draft = () => input.value.trim();
         input.focus({ preventScroll: true });
       } else {
         const line = h('div', { class: 'chat-line' });
@@ -262,18 +385,47 @@ ${C} .chat-inputrow input { flex:1; min-width:0; width:auto; min-height:46px; ma
         button.disabled = true;
         button.addEventListener('click', () => submit([...line.children].map(b => b.textContent).join(' ')));
         show(quick, h('div', { class: 'chat-inputrow' }, line, button), pool);
+        draft = () => [...line.children].map(b => b.textContent).join(' ');
         // Giữ sẵn chỗ bằng cả kho mảnh (tối đa 30vh) để nút không nhảy khi ghép
         line.style.height = Math.max(52, pool.offsetHeight + 12) + 'px';
       }
       scroll();
     }
 
-    const checkDue = () => total >= CHECK_FROM && batch.length >= CHECK_EVERY && queue.some(x => !x.retry);
+    const timeLeft = () => Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+    function startClock() {
+      if (!timed || deadline) return;
+      deadline = Date.now() + seconds * 1000;
+      ticker = setInterval(() => {
+        const left = timeLeft();
+        clock.textContent = ` · ⏱ ${clockText(left)}`;
+        clock.style.color = left <= 10 ? '#dc2626' : '';
+        if (!left) timeUp();
+      }, 250);
+    }
+    // Hết giờ: dừng cô Cú lại, chấm luôn câu đang dở, thẻ chưa làm tính là chưa thuộc
+    function timeUp() {
+      clearInterval(ticker);
+      clearTimeout(timer);
+      log.querySelectorAll('.chat-typing').forEach(el => el.parentElement.remove());
+      submitDraft();
+      log.append(h('div', { class: 'chat-system' }, '(Hết giờ)'));
+      blocked = true;
+      const skipped = lesson.filter(c => !answered.has(c));
+      counter.textContent = `${answered.size}/${total} thẻ`;
+      bar.style.width = (answered.size / total * 100) + '%';
+      skipped.forEach(c => missed.add(c));
+      queue.length = 0;
+      finish(`⏰ Cô tự nộp bài cho bạn rồi. Đúng ngay ${right}/${total} thẻ, còn ${skipped.length} thẻ chưa làm xong.`);
+    }
+
+    const checkDue = () => !quick && total >= CHECK_FROM && batch.length >= CHECK_EVERY && queue.some(x => !x.retry);
     function nextCard() {
       if (checkDue()) return checkpoint();
       const item = queue.shift();
       if (!item) return finish();
-      item.retry ? quiz(item) : teach(item);
+      if (item.retry) recall(item.card); // sắp hỏi lại từ làm sai
+      item.retry || quick ? quiz(item) : teach(item);
     }
     function stepDone() {
       bar.style.width = (++done / total * 100) + '%';
@@ -340,31 +492,69 @@ ${C} .chat-inputrow input { flex:1; min-width:0; width:auto; min-height:46px; ma
 
     // Sai lần đầu được gợi ý, sai lần hai hiện đáp án và gặp lại ở cuối
     // Có onCheck = đang kiểm tra chặng: không tính điểm bài, không xếp lại hàng, tự sang câu
-    function quiz(item, onCheck) {
+    // redo = bấm "Làm lại": chỉ để luyện, không tính điểm, không tính vào từ chưa thuộc
+    function quiz(item, onCheck, redo) {
       current = item.card;
-      const c = item.card, words = wordTiles(c, deck);
-      let tries = 0;
-      say([`Câu nào trong tiếng Anh có nghĩa là “${c.back}”?`], ask);
+      const c = item.card, words = wordTiles(c, deck, ansKey);
+      let tries = 0, flawless = true, hinted = false;
+      say([anhViet
+        ? { body: [`“${c.front}” nghĩa là gì?`, speakBtn(c.front)] }
+        : `Câu nào trong tiếng Anh có nghĩa là “${c.back}”?`], ask);
       function ask() {
-        answerBox(words, check, () => { add('chat-me', 'Mình không biết'); tries = 1; check(''); });
+        answerBox(words, check, giveUp, !hinted && showHint);
+        startClock();
+        submitDraft = () => {
+          const value = draft();
+          if (!value || onCheck) return;
+          add('chat-me', value);
+          if (!isRight(value)) return;
+          answered.add(c);
+          if (flawless && !item.retry) right++;
+        };
+      }
+      const isRight = value => anhViet ? viMatches(value, c.back) : matches(value, c.front);
+      // Sai, thiếu hoặc xin gợi ý đều không còn là "đúng ngay" (trừ khi đang "Làm lại")
+      function slip() {
+        flawless = false;
+        if (!redo) missed.add(c);
+      }
+      function showHint() {
+        add('chat-me', 'Gợi ý');
+        submitDraft = () => {};
+        hinted = true;
+        slip();
+        say([hintFor(c, ansKey)], ask);
+      }
+      function giveUp() {
+        add('chat-me', 'Mình không biết');
+        submitDraft = () => {};
+        slip();
+        reveal({ cls: 'no', body: ['Đáp án là: ', h('strong', {}, c[ansKey])] });
       }
       function check(value) {
-        const ok = matches(value, c.front);
-        const first = !tries && ok;
-        if (first && !item.retry && !onCheck) right++;
-        if (ok) {
-          return say([{ cls: 'ok', body: 'Chính xác! 🎉' }], () => {
-            if (onCheck) return onCheck(first);
+        submitDraft = () => {};
+        if (isRight(value)) {
+          answered.add(c);
+          revealed.delete(c.id);
+          if (flawless && !item.retry && !onCheck) right++;
+          return say([verdict('ok')], () => {
+            if (onCheck) return onCheck(flawless);
             if (!item.retry) batch.push(c);
             after(stepDone);
           });
         }
-        if (!tries++) {
-          const hint = c.front.replace(/\([^)]*\)/g, '').trim().split(/\s+/)
-            .map(w => w[0] + w.slice(1).replace(/\p{L}/gu, '_')).join('  ');
-          return say([{ cls: 'no', body: `Chưa đúng. Gợi ý: ${hint}` }], ask);
-        }
-        say([{ cls: 'no', body: ['Đáp án là: ', h('strong', {}, c.front)] }], () => {
+        slip();
+        // Thiếu từ: báo vàng, cho bổ sung, không tính là một lần sai
+        if (isMissing(value, variants(c[ansKey]), anhViet ? viKey : enKey))
+          return say([verdict('warn')], ask);
+        // Sai lần một: chỉ nói thoại rồi hỏi lại. Sai lần hai: hiện đáp án
+        if (!tries++) return say([verdict('no')], ask);
+        reveal(verdict('no', '\nĐáp án là: ', h('strong', {}, c[ansKey])));
+      }
+      function reveal(message) {
+        answered.add(c);
+        say([message], () => {
+          revealed.set(c.id, log.lastElementChild);
           if (onCheck) return onCheck(false);
           if (!item.retry) batch.push(c);
           after(() => {
@@ -377,32 +567,63 @@ ${C} .chat-inputrow input { flex:1; min-width:0; width:auto; min-height:46px; ma
 
       // Trả lời xong thì dừng lại, chờ người học chọn rồi mới sang từ khác
       function after(go, again = false) {
-        const label = checkDue() ? 'Tiếp theo' : queue.length || again ? 'Từ mới' : 'Xem kết quả';
+        if (timed) return go(); // đang tính giờ: tự sang câu, không có "Làm lại"
+        const label = checkDue() ? 'Tiếp theo' : queue.length || again ? (quick ? 'Câu tiếp' : 'Từ mới') : 'Xem kết quả';
         const list = [[label, go]];
-        if (c.example) list.push(['Viết lại ví dụ', () => sentence(splitExample(c.example), go, label)]);
+        if (quick) list.push(['Làm lại', () => { recall(c); quiz({ card: c }, () => after(go, again), true); }]);
+        else if (c.example) list.push(['Viết lại ví dụ', () => sentence(splitExample(c.example), go, label)]);
         choices(...list);
       }
     }
 
     // Luyện thêm do người học tự chọn; xong thì gọi then()
     function sentence(ex, then, label = 'Tiếp theo') {
-      const prompt = ex.vi ? `Viết câu này bằng tiếng Anh nhé: “${ex.vi}”` : `Viết lại câu này nhé: “${ex.en}”`;
+      const toVi = anhViet && !!ex.vi;
+      const goal = toVi ? ex.vi : ex.en;
+      const prompt = toVi ? `Dịch câu này sang tiếng Việt nhé: “${ex.en}”`
+        : ex.vi ? `Viết câu này bằng tiếng Anh nhé: “${ex.vi}”` : `Viết lại câu này nhé: “${ex.en}”`;
       const next = () => choices([label, then]);
-      say([prompt], () => answerBox(ex.en.split(/\s+/).filter(Boolean), answer => {
-        const ok = looseClean(answer) === looseClean(ex.en);
-        say([{ cls: ok ? 'ok' : 'no', body: ok ? 'Tuyệt vời! Câu chuẩn luôn. 👏' : `Câu đúng là: ${ex.en}` }], next);
-      }, () => { add('chat-me', 'Mình không biết'); say([`Câu đúng là: ${ex.en}`], next); }));
+      say([prompt], () => answerBox(goal.split(/\s+/).filter(Boolean), answer => {
+        const ok = toVi ? viKey(answer) === viKey(goal) : looseClean(answer) === looseClean(goal);
+        const cls = ok ? 'ok' : isMissing(answer, [goal], toVi ? viKey : enKey) ? 'warn' : 'no';
+        say([ok ? verdict(cls) : verdict(cls, `\nCâu đúng là: ${goal}`)], next);
+      }, () => { add('chat-me', 'Mình không biết'); say([`Câu đúng là: ${goal}`], next); }));
     }
 
-    function finish() {
+    function finish(summary) {
       current = null;
-      say([
-        `Xong bài rồi! Bạn trả lời đúng ngay ${right}/${total} thẻ. ${right === total ? '🏆' : '💪'}`,
-        'Giờ mình thử xem bạn còn nhớ được bao nhiêu nhé. Nhớ lại được mới là thuộc thật đó! 🌱'
-      ], () => choices(
-        ['Kiểm tra tôi', pickSize],
-        ['Học lại', relearn],
-        ['Thoát', () => history.back()]));
+      clearInterval(ticker);
+      const spare = timed && !summary ? ` Còn dư ${clockText(timeLeft())} nữa đó!` : '';
+      say([summary || `Xong bài rồi! Bạn trả lời đúng ngay ${right}/${total} thẻ. ${right === total ? '🏆' : '💪'}${spare}`],
+        () => review([...missed], () => {
+          blocked = false;
+          say(['Giờ mình thử xem bạn còn nhớ được bao nhiêu nhé. Nhớ lại được mới là thuộc thật đó! 🌱'],
+            () => choices(
+              ['Kiểm tra tôi', pickSize],
+              ['Học lại', relearn],
+              ['Thoát', () => history.back()]));
+        }));
+    }
+
+    // Liệt kê tối đa 10 từ chưa thuộc rồi hỏi có lưu không (lưu tất cả, kể cả phần sau dấu "...")
+    function review(list, then) {
+      current = null;
+      if (!list.length) return then();
+      const lines = list.slice(0, 10).map(c => `• ${c.front}: ${c.back}`);
+      if (list.length > 10) lines.push('...');
+      const save = window.VocabSave;
+      const unsaved = save ? list.filter(c => !save.isSaved(c.id)) : [];
+      const msgs = [`Có ${list.length} từ bạn chưa thuộc nè:\n${lines.join('\n')}`];
+      if (save) msgs.push(unsaved.length ? 'Bạn có muốn lưu lại để ôn sau không?' : 'Mấy từ này bạn đã lưu hết rồi đó.');
+      say(msgs, () => {
+        if (!unsaved.length) return then();
+        choices(
+          ['Lưu từ', () => {
+            unsaved.forEach(c => setSaved(c, true));
+            say([`Cô đã lưu ${unsaved.length} từ cho bạn rồi nhé. ✅`], then);
+          }],
+          ['Không lưu', then]);
+      });
     }
 
     // Dưới 20 thẻ: kiểm tra hết. Từ 20 thẻ: người học chọn sẵn hoặc tự nhập số thẻ
@@ -431,16 +652,25 @@ ${C} .chat-inputrow input { flex:1; min-width:0; width:auto; min-height:46px; ma
 
     // Bốc ngẫu nhiên n thẻ của bài, che tin cũ đến khi làm xong
     function finalTest(n) {
+      const before = new Set(missed);
+      missed.clear(); // chỉ liệt kê từ sai của lần kiểm tra này
       runTest(shuffle(lesson).slice(0, n),
         [`Bắt đầu nhé! Cô hỏi ${n} thẻ, tin nhắn cũ tạm cất đi để bạn tự nhớ. 🤫`],
         score => say([`Bạn nhớ đúng ngay ${score}/${n} thẻ. ${score === n ? 'Xuất sắc! 🏆' : 'Cố lên, ôn thêm chút là thuộc hết! 💪'} Tin nhắn cũ mở lại rồi đó.`],
-          () => choices(['Học tiếp', again], ['Kiểm tra lại', pickSize], ['Học lại', relearn], ['Về trang chủ', () => history.back()])));
+          () => {
+            const wrong = [...missed];
+            before.forEach(c => missed.add(c));
+            review(wrong, () => choices(['Học tiếp', again], ['Kiểm tra lại', pickSize], ['Học lại', relearn], ['Về trang chủ', () => history.back()]));
+          }));
     }
 
-    say(['Chào bạn! Mẹo nhỏ: thả cảm xúc ☺+ vào tin nhắn là cô lưu thẻ đó cho bạn.'], nextCard);
+    say([timed ? `Cô bấm giờ nè! Bạn có ${clockText(seconds)} cho ${total} thẻ, tính từ câu đầu tiên. Hết giờ cô tự nộp bài đó. ⏱`
+      : quick ? 'Học nhanh nè! Cô hỏi luôn, không dạy trước. Bạn có thể bấm “Làm lại” sau mỗi câu, nhưng cô nói trước là lần làm lại không tính điểm đâu. Thả cảm xúc ☺+ vào tin nhắn là cô lưu thẻ đó cho bạn.'
+      : 'Chào bạn! Mẹo nhỏ: thả cảm xúc ☺+ vào tin nhắn là cô lưu thẻ đó cho bạn.'], nextCard);
     return () => {
       alive = false;
       clearTimeout(timer);
+      clearInterval(ticker);
       watcher?.disconnect();
       vv?.removeEventListener('resize', fit);
       vv?.removeEventListener('scroll', fit);
@@ -448,31 +678,127 @@ ${C} .chat-inputrow input { flex:1; min-width:0; width:auto; min-height:46px; ma
     };
   }
 
-  // Màn chọn số thẻ và kiểu nhập (dùng study-goal.js nếu có)
+  // Màn chọn kiểu học -> màn chọn số thẻ và kiểu nhập (dùng study-goal.js nếu có) -> vào học
   window.initChat = (box, cards) => {
-    const KEY = 'vocab-chat-input';
+    const KEY = 'vocab-chat-input', TYPE_KEY = 'vocab-chat-type';
     let stop = null;
     const halt = () => { if (stop) stop(); stop = null; };
+
     function setup() {
       halt();
+      const opts = { anhViet: false };
+      try { Object.assign(opts, JSON.parse(localStorage.getItem(TYPE_KEY))); } catch (e) {}
+      if (opts.mode === 'timed') Object.assign(opts, { mode: 'quick', timed: true }); // lựa chọn lưu từ bản trước
+      opts.mode = opts.mode || (opts.quick ? 'quick' : 'full');
+      opts.timed = !!opts.timed;
+
+      const group = (title, key, items) => {
+        const buttons = items.map(([value, label, note]) => h('button', {
+          type: 'button', onclick: () => { opts[key] = value; mark(); }
+        }, h('strong', {}, label), h('small', {}, note)));
+        const mark = () => buttons.forEach((el, i) => el.setAttribute('aria-pressed', String(opts[key] === items[i][0])));
+        mark();
+        return [h('h3', {}, title), h('div', { class: 'chat-options', role: 'group', 'aria-label': title }, buttons)];
+      };
+
+      box.replaceChildren(h('div', { class: 'chat-setup' },
+        h('h2', {}, '💬 Học qua chat'),
+        group('Chiều học', 'anhViet', [
+          [true, 'Anh - Việt', 'Xem tiếng Anh, trả lời tiếng Việt'],
+          [false, 'Việt - Anh', 'Xem tiếng Việt, trả lời tiếng Anh']]),
+        group('Cách học', 'mode', [
+          ['full', 'Học từ đầu', 'Lâu hơn: học rồi mới hỏi'],
+          ['quick', 'Học nhanh', 'Kiểm tra thẳng luôn']]),
+        h('button', { type: 'button', class: 'vc-primary', onclick: () => {
+          try { localStorage.setItem(TYPE_KEY, JSON.stringify(opts)); } catch (e) {}
+          pickAmount({ ...opts, quick: opts.mode !== 'full', timed: opts.mode === 'quick' && opts.timed });
+        } }, 'Tiếp tục'),
+        h('button', { type: 'button', onclick: () => history.back() }, 'Quay lại')));
+    }
+
+    // Nút trong menu "Học nhanh"
+    function timedToggle(opts) {
+      const label = h('strong', {});
+      const button = h('button', { type: 'button', class: 'chat-timed', onclick: () => {
+        opts.timed = !opts.timed;
+        try { localStorage.setItem(TYPE_KEY, JSON.stringify(opts)); } catch (e) {}
+        sync();
+      } }, label, h('small', {}, 'Kiểm tra có bấm giờ, hết giờ tự nộp'));
+      const sync = () => {
+        button.setAttribute('aria-pressed', String(opts.timed));
+        label.textContent = `${opts.timed ? 'Bật' : 'Tắt'} học dưới áp lực thời gian`;
+      };
+      sync();
+      return button;
+    }
+
+    function pickAmount(opts) {
+      let watch = null; // giữ nút bấm giờ trong menu kể cả khi StudyGoal vẽ lại
+
       let dir = 0;
       try { dir = +localStorage.getItem(KEY) === 1 ? 1 : 0; } catch (e) {}
       const go = ({ count, dirIndex }) => {
+        watch?.disconnect();
         try { localStorage.setItem(KEY, dirIndex); } catch (e) {}
-        const run = list => {
-          halt();
-          stop = start(box, list, list === cards ? count : list.length, dirIndex === 0, setup, run);
+        const begin = seconds => {
+          const run = list => {
+            halt();
+            stop = start(box, list, list === cards ? count : list.length, dirIndex === 0, setup, run, { ...opts, seconds });
+          };
+          run(cards);
         };
-        run(cards);
+        if (opts.timed) pickTime(Math.min(count, cards.length), begin, () => pickAmount(opts));
+        else begin();
       };
-      if (!window.StudyGoal) return go({ count: cards.length, dirIndex: dir });
+      if (!window.StudyGoal) {
+        if (!opts.quick) return go({ count: cards.length, dirIndex: dir });
+        box.replaceChildren(h('div', { class: 'chat-setup' },
+          h('h2', {}, '💬 Học nhanh'), timedToggle(opts),
+          h('button', { type: 'button', class: 'vc-primary', onclick: () => go({ count: cards.length, dirIndex: dir }) }, 'Bắt đầu trò chuyện'),
+          h('button', { type: 'button', onclick: setup }, 'Quay lại')));
+        return;
+      }
+      box.replaceChildren();
       window.StudyGoal.render(box, cards, {
-        storageKey: 'chat_limit', itemName: 'thẻ', title: '💬 Học qua chat',
+        storageKey: 'chat_limit', itemName: 'thẻ',
+        title: `${opts.anhViet ? 'Anh - Việt' : 'Việt - Anh'} · ${opts.timed ? 'Áp lực thời gian' : opts.quick ? 'Học nhanh' : 'Học từ đầu'}`,
         subtitle: 'Chọn số thẻ và cách trả lời',
         directions: ['Nhập kiểu ghép từ', 'Tự nhập'], initialDir: dir,
         startLabel: 'Bắt đầu trò chuyện', onStart: go
       });
+      if (!opts.quick) return;
+      const toggle = timedToggle(opts);
+      const place = () => {
+        if (box.contains(toggle)) return;
+        const startButton = [...box.querySelectorAll('button')].find(b => b.textContent.includes('Bắt đầu trò chuyện'));
+        if (startButton) startButton.before(toggle); else box.append(toggle);
+      };
+      place();
+      watch = new MutationObserver(place);
+      watch.observe(box, { childList: true, subtree: true });
     }
+
+    // Chỉnh tổng thời gian theo số thẻ: mỗi câu từ SEC_MIN đến SEC_MAX giây
+    function pickTime(n, begin, back) {
+      let seconds = n * SEC_MAX;
+      const total = h('h2', { 'aria-live': 'polite' }), each = h('small', {});
+      const slider = h('input', { type: 'range', min: n * SEC_MIN, max: n * SEC_MAX, step: 5, 'aria-label': 'Tổng thời gian (giây)', oninput: e => set(+e.target.value) });
+      const set = value => {
+        seconds = value;
+        slider.value = value;
+        total.textContent = `${clockText(value)}`;
+        each.textContent = `${n} thẻ, trung bình ${Math.round(value / n * 10) / 10} giây mỗi câu`;
+      };
+      box.replaceChildren(h('div', { class: 'chat-setup' },
+        h('h3', {}, 'Bạn muốn làm bài trong bao lâu?'), total, each, slider,
+        h('div', { class: 'chat-options' }, [10, 15, 20, SEC_MAX].map(sec =>
+          h('button', { type: 'button', onclick: () => set(n * sec) },
+            h('strong', {}, clockText(n * sec)), h('small', {}, `${sec} giây/câu`)))),
+        h('button', { type: 'button', class: 'vc-primary', onclick: () => begin(seconds) }, 'Bắt đầu tính giờ'),
+        h('button', { type: 'button', onclick: back }, 'Quay lại')));
+      set(seconds);
+    }
+
     setup();
     return () => { halt(); box.replaceChildren(); };
   };
