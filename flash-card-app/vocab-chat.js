@@ -348,6 +348,80 @@ ${C} .chat-inputrow input { flex:1; min-width:0; width:auto; min-height:46px; ma
       scroll();
     }
 
+    // Kéo một từ trong câu: bản nổi đi theo ngón tay, các từ khác trượt ra nhường chỗ.
+    // Trả về hàm cho biết lần chạm vừa rồi có phải là kéo không
+    function movable(chip, line) {
+      let dragged = false, busy = false;
+      chip.addEventListener('pointerdown', start => {
+        if (start.button || busy) return;
+        dragged = false;
+        let ghost = null, origin;
+        const smooth = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 160;
+        const lift = start.pointerType === 'touch' ? 24 : 0; // nhấc lên để ngón tay không che mất từ
+        const place = e => {
+          ghost.style.transform = `translate(${e.clientX - start.clientX}px, ${e.clientY - start.clientY - lift}px) scale(1.1)`;
+        };
+        // Chuyển chip tới trước "ref", các từ bị đổi chỗ trượt từ vị trí cũ sang vị trí mới
+        const reorder = ref => {
+          const others = [...line.children].filter(el => el !== chip);
+          const before = others.map(el => el.getBoundingClientRect());
+          line.insertBefore(chip, ref);
+          others.forEach((el, i) => {
+            el.getAnimations().forEach(a => a.cancel());
+            const now = el.getBoundingClientRect();
+            const x = before[i].left - now.left, y = before[i].top - now.top;
+            if (x || y) el.animate([{ transform: `translate(${x}px, ${y}px)` }, { transform: 'none' }], { duration: smooth, easing: 'ease-out' });
+          });
+        };
+        const move = e => {
+          if (e.pointerId !== start.pointerId) return;
+          if (!ghost) {
+            if (Math.hypot(e.clientX - start.clientX, e.clientY - start.clientY) < 6) return;
+            dragged = busy = true;
+            origin = chip.getBoundingClientRect();
+            ghost = chip.cloneNode(true);
+            ghost.setAttribute('aria-hidden', 'true');
+            Object.assign(ghost.style, {
+              position: 'fixed', left: origin.left + 'px', top: origin.top + 'px', width: origin.width + 'px', maxWidth: 'none',
+              margin: '0', zIndex: '1001', pointerEvents: 'none', background: 'Canvas', color: 'CanvasText',
+              boxShadow: '0 8px 20px rgba(0,0,0,.3)'
+            });
+            (line.closest('.chat-app') || document.body).append(ghost);
+            chip.style.opacity = '.25'; // bóng mờ đánh dấu chỗ sẽ thả
+            line.style.position = 'relative';
+          }
+          place(e);
+          const box = line.getBoundingClientRect();
+          if (e.clientY < box.top - 60 || e.clientY > box.bottom + 60) return; // kéo ra xa thì giữ nguyên chỗ
+          if (e.clientY < box.top + 16) line.scrollTop -= 8;
+          else if (e.clientY > box.bottom - 16) line.scrollTop += 8;
+          const x = e.clientX - box.left - line.clientLeft;
+          const y = Math.max(0, Math.min(e.clientY - box.top, box.height - 1)) - line.clientTop + line.scrollTop;
+          // Tính theo offset (không bị hiệu ứng trượt làm lệch) nên các từ không nhảy qua nhảy lại
+          const ref = [...line.children].filter(el => el !== chip).find(el =>
+            y < el.offsetTop || (y < el.offsetTop + el.offsetHeight + 6 && x < el.offsetLeft + el.offsetWidth / 2)) || null;
+          if (ref !== chip.nextElementSibling) reorder(ref);
+        };
+        const end = e => {
+          if (e.pointerId !== start.pointerId) return;
+          document.removeEventListener('pointermove', move);
+          document.removeEventListener('pointerup', end);
+          document.removeEventListener('pointercancel', end);
+          if (!ghost) return;
+          const done = () => { ghost.remove(); chip.style.opacity = ''; busy = false; };
+          const to = chip.getBoundingClientRect();
+          const landing = ghost.animate([{ transform: ghost.style.transform },
+            { transform: `translate(${to.left - origin.left}px, ${to.top - origin.top}px)` }],
+            { duration: smooth, easing: 'ease-out', fill: 'forwards' });
+          landing.onfinish = landing.oncancel = done;
+        };
+        document.addEventListener('pointermove', move);
+        document.addEventListener('pointerup', end);
+        document.addEventListener('pointercancel', end);
+      });
+      return () => dragged;
+    }
+
     // Ô trả lời: ghép mảnh hoặc tự gõ
     function answerBox(words, send, giveUp, hint) {
       const skip = giveUp && h('button', { type: 'button', onclick: giveUp }, 'Không biết');
@@ -369,8 +443,10 @@ ${C} .chat-inputrow input { flex:1; min-width:0; width:auto; min-height:46px; ma
           const chip = h('button', { type: 'button' }, w);
           // Mảnh gốc chỉ ẩn đi để giữ chỗ, dòng trả lời nhận một bản sao
           chip.addEventListener('click', () => {
-            const copy = h('button', { type: 'button' }, w);
-            copy.addEventListener('click', () => {
+            const copy = h('button', { type: 'button', style: 'touch-action:none;user-select:none;-webkit-user-select:none' }, w);
+            const wasDragged = movable(copy, line);
+            copy.addEventListener('click', e => {
+              if (wasDragged() && e.detail) return; // vừa kéo xong thì không gỡ từ
               copy.remove();
               chip.style.visibility = '';
               button.disabled = !line.children.length;

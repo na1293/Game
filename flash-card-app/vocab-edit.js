@@ -32,7 +32,9 @@ Mỗi phần tử trong mảng JSON phải có đầy đủ 6 trường sau:
     "note": "Gợi ý ghi nhớ, từ đồng nghĩa, hoặc lưu ý cách dùng"
   }
 ]
-  Cho khối sao chép`
+  Cho khối sao chép
+  
+  LƯU Ý QUAN TRỌNG: Hệ thống thẻ coi ",", "/", ";" là một từ mới, ví dụ "Xin chào, chào" nó coi là "Xin chào", "Chào"; Chính vì vậy, trong thẻ, hãy sửa lại (nếu có) các mục đang dùng sai và báo cáo xem sửa gì (Nếu không có thì bỏ qua).`
 ;
 
 const api = () => window.VocabDeck;

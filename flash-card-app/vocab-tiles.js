@@ -6,7 +6,7 @@
 (() => {
 'use strict';
 
-const MAX_WORDS = 12; // mặt thẻ dài hơn mức này thì bỏ qua
+const MAX_WORDS = 20; // mặt thẻ dài hơn mức này thì bỏ qua
 let reverse = false;  // true: hiện tiếng Việt, ghép tiếng Anh
 
 /* ---------- Tiện ích ---------- */
@@ -197,7 +197,7 @@ function setup(saved) {
 
   if (!pool.length) {
     box.replaceChildren(el('p', { className: 'vc-msg',
-      textContent: 'Chưa có thẻ phù hợp. Hãy nạp bộ từ có mỗi mặt tối đa ' + MAX_WORDS + ' từ.' }));
+      textContent: 'Thẻ này có từ quá dài. Hệ thống chỉ nhận tối đa ' + MAX_WORDS + ' từ/ câu.' }));
     return;
   }
 
