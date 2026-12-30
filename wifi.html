@@ -10,79 +10,146 @@
     <link rel="stylesheet" href="pop-up-main.css">
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="css/app.css">
-
-    <script src="JS/pwa.js"></script>
+    <link rel="stylesheet" href="css/pop-up.css">
 
     <style>
-        :root {
-            --primary-gradient: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
-            --secondary-gradient: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
-            --success-gradient: linear-gradient(135deg, #10b981 0%, #059669 100%);
-            --warning-gradient: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
-            --bg-gradient: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
-            
-            --bg-card: #ffffff;
-            --text-color: #0f172a;
-            --text-muted: #64748b;
-            --border-color: #e2e8f0;
-            
-            --shadow-sm: 0 1px 3px rgba(0,0,0,0.1);
-            --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -1px rgba(0,0,0,0.06);
-            --radius-lg: 16px;
-            --radius-md: 10px;
-        }
+    /* Material You - ưu tiên mobile */
+    :root{--bg:#fef7ff;--card:#f3edf7;--field:#fff;--text:#1d1b20;--muted:#49454f;--line:#cac4d0;--pri:#6750a4;--on-pri:#fff;--tonal:#e8def8;--on-tonal:#1d192b;--ter:#ffd8e4;--on-ter:#31111d;--err:#b3261e;--err-bg:#f9dedc;color-scheme:light}
+    @media (prefers-color-scheme:dark){:root{--bg:#141218;--card:#211f26;--field:#2b2930;--text:#e6e0e9;--muted:#cac4d0;--line:#49454f;--pri:#d0bcff;--on-pri:#381e72;--tonal:#4a4458;--on-tonal:#e8def8;--ter:#633b48;--on-ter:#ffd8e4;--err:#f2b8b5;--err-bg:#4e2522;color-scheme:dark}}
+    *,*::before,*::after{box-sizing:border-box}
+    body{margin:0;padding:12px;background:var(--bg);color:var(--text);font:17px/1.5 Roboto,"Segoe UI",system-ui,sans-serif}
+    .container{width:100%;max-width:600px;margin:0 auto;padding:0;background:none;box-shadow:none}
+    header{text-align:left;padding:20px 8px}
+    header h1{margin:0 0 6px;font-size:2.2rem;line-height:1.2;font-weight:500}
+    header hr{display:none}
+    .event_news_style{color:var(--muted);margin-bottom:14px}
+    .pomodoro-timer{width:100%;max-width:none;margin:0 0 14px;padding:20px 16px;background:var(--card);color:var(--text);border:0;border-radius:28px;box-shadow:none;text-align:left}
+    .pomodoro-timer h2{margin:0 0 18px;font-size:1.45rem;font-weight:500;line-height:1.3}
+    .form-group{margin:0 0 16px;min-width:0;text-align:left}
+    .form-group>label{display:block;margin:0 0 6px 4px;font-size:.95rem;font-weight:500;color:var(--muted)}
+    input[type=text],input[type=number],select.select_ui{width:100%;min-height:58px;margin:0;padding:0 20px;background:var(--field);color:var(--text);border:1px solid var(--line);border-radius:18px;font:inherit}
+    .days-selector-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+    .day-checkbox{position:relative;display:flex;align-items:center;justify-content:center;min-height:58px;margin:0;border:1px solid var(--line);border-radius:999px;font-weight:500;cursor:pointer;user-select:none;transition:background .2s,border-radius .2s}
+    .day-checkbox input{position:absolute;opacity:0;pointer-events:none}
+    .day-checkbox:has(input:checked){background:var(--pri);border-color:var(--pri);color:var(--on-pri);border-radius:18px}
+    .day-checkbox:has(input:focus-visible){outline:3px solid var(--pri);outline-offset:2px}
+    button{min-height:56px;margin:0;padding:10px 24px;border:0;border-radius:999px;background:var(--pri);color:var(--on-pri);font:500 1.02rem/1.3 inherit;font-family:inherit;cursor:pointer;transition:transform .1s,border-radius .2s}
+    button:active{transform:scale(.97);border-radius:18px}
+    button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+    .btn-calc-submit,#add-todo-btn{width:100%;min-height:64px;font-size:1.15rem}
+    .btn-group-io{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;margin-top:14px}
+    .btn-secondary,header button{background:var(--tonal);color:var(--on-tonal)}
+    .btn-warning{background:var(--ter);color:var(--on-ter)}
+    .btn-group-io button{padding:8px 10px;font-size:.95rem}
+    .pkg-grid{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))!important}
 
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-        body { background: var(--bg-gradient); color: var(--text-color); min-height: 100vh; padding: 20px 12px; display: flex; justify-content: center; }
-        .container { width: 100%; max-width: 850px; display: flex; flex-direction: column; gap: 20px; }
+    /* Bảng chuyển thành thẻ, không cần cuộn ngang */
+    .table-responsive{margin-top:16px;overflow:visible}
+    body:not([data-view=table]) #pkg-table,#result-table,body:not([data-view=table]) #pkg-table tbody,#result-table tbody{display:block;width:100%;min-width:0;border:0;background:none}
+    body:not([data-view=table]) #pkg-table thead,#result-table thead{display:none}
+    body:not([data-view=table]) #pkg-table tr,#result-table tr{display:block;margin-bottom:10px;padding:14px 18px;background:var(--field);border-radius:22px}
+    body:not([data-view=table]) #pkg-table td,#result-table td{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:5px 0;border:0;text-align:right!important;color:var(--text)}
+    body:not([data-view=table]) #pkg-table td::before,#result-table td::before{color:var(--muted);text-align:left;font-weight:400}
+    body:not([data-view=table]) #pkg-table td:first-child,#result-table td:first-child{justify-content:flex-start;font-size:1.25rem}
+    body:not([data-view=table]) #pkg-table td:nth-child(2)::before{content:"Giá"}
+    body:not([data-view=table]) #pkg-table td:nth-child(3)::before{content:"Chu kỳ"}
+    body:not([data-view=table]) #pkg-table td:nth-child(4)::before{content:"Cơ chế"}
+    body:not([data-view=table]) #pkg-table td:nth-child(5)::before{content:"Dung lượng"}
+    body:not([data-view=table]) #pkg-table td:last-child button{width:100%;min-height:48px;margin-top:6px;background:var(--err-bg);color:var(--err)}
+    #result-table td:nth-child(2)::before{content:"Cần mua"}
+    #result-table td:nth-child(3)::before{content:"Tổng chi phí"}
+    #result-table td:nth-child(4)::before{content:"Trung bình / tuần"}
+    #result-table td:nth-child(5)::before{content:"GB bỏ phí"}
+    #result-table td:nth-child(6)::before{content:"Đánh giá"}
+    #result-table td br{display:none}
 
-        header { text-align: center; background: var(--bg-card); padding: 24px 20px; border-radius: var(--radius-lg); box-shadow: var(--shadow-md); border: 1px solid var(--border-color); }
-        header h1 { font-size: 1.6rem; font-weight: 800; background: var(--primary-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 8px; }
-        header hr { border: none; height: 1px; background: var(--border-color); margin: 10px 0; }
+    .recommend-box,.error-box{display:none;margin:0 0 12px;padding:18px;border:0;border-radius:22px}
+    .recommend-box{background:var(--tonal);color:var(--on-tonal)}
+    .error-box{background:var(--err-bg);color:var(--err)}
+    .badge-best{padding:5px 12px;border-radius:999px;background:var(--ter);color:var(--on-ter);font-size:.75rem;font-weight:700}
+    #result-table .text-primary{color:var(--pri);font-weight:700;font-size:1.15rem}
+    #result-table .text-danger{color:var(--err)}
+    footer{padding:12px;text-align:center;color:var(--muted);font-size:.85rem}
 
-        .event_news_style { font-size: 0.85rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+    /* Danh sách dài: cuộn trong khung, thẻ gọn 2 cột */
+    .table-responsive{max-height:60vh;overflow-y:auto;overscroll-behavior:contain;border-radius:22px}
+    body:not([data-view=table]) #pkg-table tr,#result-table tr{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;padding:12px 16px;margin-bottom:8px}
+    body:not([data-view=table]) #pkg-table td,#result-table td{display:block;padding:0;text-align:left!important;white-space:normal;font-size:.95rem}
+    body:not([data-view=table]) #pkg-table td::before,#result-table td::before{display:block;font-size:.75rem}
+    body:not([data-view=table]) #pkg-table td:first-child,#result-table td:first-child{grid-column:1/-1;font-size:1.15rem}
+    body:not([data-view=table]) #pkg-table td:last-child button{min-height:44px;margin:0}
+    #result-table .badge-best{margin:0 0 0 8px}
 
-        .pomodoro-timer { background: var(--bg-card); padding: 24px; border-radius: var(--radius-lg); box-shadow: var(--shadow-md); border: 1px solid var(--border-color); }
-        .pomodoro-timer h2 { font-size: 1.15rem; font-weight: 700; margin-bottom: 18px; display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid #f1f5f9; padding-bottom: 10px; }
+    /* So sánh bằng thanh ngang */
+    #result-list{max-height:65vh;overflow-y:auto;overscroll-behavior:contain;border-radius:22px}
+    .cmp{margin-bottom:8px;padding:14px 16px;background:var(--field);border-radius:22px}
+    .cmp[hidden]{display:none}
+    .cmp.best{background:var(--tonal);color:var(--on-tonal)}
+    .cmp summary{display:grid;grid-template-columns:1fr auto;gap:6px 12px;list-style:none;cursor:pointer}
+    .cmp summary::-webkit-details-marker{display:none}
+    .cmp-bar{grid-column:1/-1;height:14px;border-radius:99px;background:var(--line);overflow:hidden}
+    .cmp-bar span{display:block;height:100%;border-radius:99px;background:var(--pri)}
+    .cmp-diff{grid-column:1/-1;font-size:.9rem}
+    .cmp-more{margin-top:10px;font-size:.95rem}
+    .cmp-all{width:100%}
+    
+    /* Chọn kiểu hiển thị */
+    .view-switch{display:flex;gap:4px;margin-top:12px;padding:4px;background:var(--card);border-radius:999px}
+    .view-switch button{flex:1;min-height:48px;margin:0;padding:8px;background:transparent;color:var(--text)}
+    .view-switch button[aria-pressed=true]{background:var(--pri);color:var(--on-pri)}
+    body[data-view=card] .cmp-bar{display:none}
+    .cmp-table{display:none}
+    body[data-view=table] .cmp,body[data-view=table] .cmp-all{display:none}
+    body[data-view=table] .cmp-table{display:table}
+    body[data-view=table] .table-responsive{overflow:auto}
+    body[data-view=table] #pkg-table,.cmp-table{width:100%;border-collapse:collapse;background:var(--field);color:var(--text);font-size:.92rem}
+    body[data-view=table] #pkg-table :is(th,td),.cmp-table :is(th,td){padding:10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap;color:var(--text)}
+    body[data-view=table] #pkg-table th,.cmp-table th{position:sticky;top:0;background:var(--tonal);color:var(--on-tonal)}
+    body[data-view=table] #pkg-table button{min-height:40px;padding:4px 14px;background:var(--err-bg);color:var(--err)}
+    .cmp-table tr.best td{font-weight:700}
+    
+    /* Thẻ gói cước: vuốt ngang */
+    body:not([data-view=table]) .table-responsive{max-height:none;overflow:visible}
+    body:not([data-view=table]) #pkg-table tbody{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;padding-bottom:10px}
+    body:not([data-view=table]) #pkg-table tr{flex:0 0 85%;margin:0;scroll-snap-align:start;align-content:start}
+    body:not([data-view=table]) #pkg-table td:last-child{grid-column:1/-1;margin-top:8px}
+    
+    /* Các bước */
+    .pomodoro-timer[hidden]{display:none!important}
+    .stages{display:flex;gap:4px;margin:0 0 14px}
+    .stages button{flex:1;min-height:48px;padding:6px;font-size:.95rem;background:var(--card);color:var(--text)}
+    .stages button[aria-current=step]{background:var(--pri);color:var(--on-pri)}
+    .stage-nav{display:flex;gap:8px;margin-top:16px}
+    .stage-nav button{flex:1;padding:10px}
+    /* Mũi tên < > */
+    body:not([data-view=table]) #pkg-table tr{flex-basis:100%}
+    body:not([data-view=table]) #pkg-table tbody{scrollbar-width:none}
+    .pager{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+    .pager button{width:64px;font-size:1.6rem;background:var(--tonal);color:var(--on-tonal)}
+    .pager button:disabled{opacity:.35;cursor:default}
+    body[data-view=table] .pager{display:none}
 
-        .days-selector-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(60px, 1fr)); gap: 8px; margin: 12px 0; }
-        .day-checkbox { background: #edf2f7; padding: 10px; border-radius: 10px; text-align: center; cursor: pointer; font-weight: 600; font-size: 0.85rem; user-select: none; transition: all 0.2s; border: 1px solid var(--border-color); }
-        .day-checkbox input { display: none; }
-        .day-checkbox:has(input:checked) { background: var(--primary-gradient); color: white; border-color: transparent; }
-
-        .form-group { margin-bottom: 15px; text-align: left; }
-        .form-group label { display: block; font-size: 0.85rem; font-weight: 600; color: var(--text-muted); margin-bottom: 5px; }
-
-        input[type="text"], input[type="number"], .select_ui { width: 100%; padding: 10px 14px; border-radius: var(--radius-md); border: 1px solid var(--border-color); background: #f8fafc; color: var(--text-color); font-size: 0.9rem; font-weight: 500; outline: none; }
-        input:focus, .select_ui:focus { border-color: #6366f1; background: #ffffff; box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15); }
-
-        button { background: var(--primary-gradient); color: white; border: none; padding: 12px 16px; border-radius: var(--radius-md); font-weight: 700; font-size: 0.9rem; cursor: pointer; transition: all 0.2s ease; box-shadow: var(--shadow-sm); }
-        button:hover { opacity: 0.92; transform: translateY(-1px); }
-
-        .btn-secondary { background: var(--secondary-gradient); }
-        .btn-warning { background: var(--warning-gradient); }
-        .btn-calc-submit { width: 100%; padding: 14px; font-size: 1.05rem; background: var(--success-gradient); margin-top: 10px; }
-
-        .table-responsive { overflow-x: auto; margin-top: 15px; }
-        table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
-        th, td { padding: 12px 10px; border-bottom: 1px solid var(--border-color); text-align: center; }
-        th { background-color: #f8fafc; color: var(--text-color); font-weight: 700; }
-
-        .badge-best { background: var(--success-gradient); color: white; padding: 3px 8px; border-radius: 6px; font-size: 0.75rem; font-weight: bold; display: inline-block; margin-top: 4px; }
-        .text-danger { color: #e53e3e; font-weight: bold; }
-        .text-primary { color: #2b6cb0; font-weight: bold; }
-
-        .recommend-box { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: var(--radius-md); padding: 14px; margin-top: 15px; font-size: 0.9rem; color: #1e40af; display: none; }
-        .error-box { background: #fef2f2; border: 1px solid #fecaca; border-radius: var(--radius-md); padding: 14px; margin-top: 15px; font-size: 0.9rem; color: #991b1b; display: none; }
-
-        td button { background: #fee2e2; color: #dc2626; padding: 5px 10px; font-size: 0.8rem; border-radius: 6px; box-shadow: none; }
-        td button:hover { background: #ef4444; color: white; }
-
-        .btn-group-io { display: flex; gap: 8px; font-size: 0.8rem; }
-        .btn-group-io button { padding: 6px 12px; font-size: 0.8rem; }
-
-        footer { text-align: center; padding: 15px; font-size: 0.8rem; color: var(--text-muted); font-weight: 500; }
+    /* Nút nổi */
+    body{padding-bottom:110px}
+    .fab-bar{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(600px,100% - 24px);display:flex;justify-content:flex-end;gap:10px;z-index:20;pointer-events:none}
+    .fab-bar button{pointer-events:auto;min-height:64px;padding:12px 30px;font-size:1.1rem;box-shadow:0 6px 16px rgba(0,0,0,.3)}
+    .fab-bar button[hidden]{display:none}
+    #fab-back{margin-right:auto}
+    .view-switch{margin:0 0 12px;background:var(--field)}
+    /* Bảng thanh kéo GB */
+    #gb-per-day{cursor:pointer}
+    #gb-sheet{width:min(600px,100%);max-width:100%;margin:auto auto 0;padding:24px;border:0;border-radius:28px 28px 0 0;background:var(--card);color:var(--text)}
+    #gb-sheet::backdrop{background:rgba(0,0,0,.45)}
+    #gb-sheet h2{margin:0 0 8px;font-size:1.3rem;font-weight:500}
+    #gb-value{display:block;text-align:center;font-size:3rem;color:var(--pri)}
+    #gb-range{width:100%;height:48px;accent-color:var(--pri)}
+    .sheet-actions{display:flex;gap:10px;margin-top:16px}
+    .sheet-actions button{flex:1}
     </style>
+
+    <script src="JS/System_JS/pop-up.js" defer></script>
+
+    <script src="JS/pwa.js"></script>
 </head>
 <body>
 
@@ -94,6 +161,12 @@
         <hr>
         <button onclick="window.location.href='index.html'">Quay lại</button>
     </header>
+
+    <nav class="stages" aria-label="Các bước">
+        <button onclick="goStage(0)">1. Nhu cầu</button>
+        <button onclick="goStage(1)">2. Gói cước</button>
+        <button onclick="goStage(2)">3. Kết quả</button>
+    </nav>
 
     <!-- 1. KHAI BÁO NHU CẦU SỬ DỤNG -->
     <div class="pomodoro-timer">
@@ -114,7 +187,7 @@
 
         <div class="form-group">
             <label for="gb-per-day">Nhu cầu GB / Ngày làm việc:</label>
-            <input type="number" id="gb-per-day" value="7" min="0.1" max="101" step="0.5">
+            <input type="text" id="gb-per-day" value="7" readonly inputmode="none" aria-haspopup="dialog">
         </div>
 
         <div class="form-group">
@@ -130,9 +203,6 @@
         </div>
 
         <!-- NÚT OK BẮT ĐẦU TÍNH TOÁN -->
-        <button class="btn-calc-submit" onclick="runAnalysis(); document.getElementById('main')?.scrollIntoView({ behavior: 'smooth' });">
-            Tính Toán Chi Phí Tối Ưu
-        </button>
     </div>
 
     <!-- 2. QUẢN LÝ GÓI CƯỚC -->
@@ -173,6 +243,11 @@
         </div>
         <button id="add-todo-btn" onclick="addPackage()" style="width: 100%; margin-top: 10px;">➕ Thêm Gói Mới</button>
 
+        <div class="view-switch" role="group" aria-label="Kiểu hiển thị">
+            <button data-mode="bar" onclick="setView('bar')">Thanh</button>
+            <button data-mode="card" onclick="setView('card')">Thẻ</button>
+            <button data-mode="table" onclick="setView('table')">Bảng</button>
+        </div>
         <div class="table-responsive">
             <table id="pkg-table">
                 <thead>
@@ -188,6 +263,11 @@
                 <tbody></tbody>
             </table>
         </div>
+        <div class="pager">
+            <button id="prev-pkg" aria-label="Gói trước" onclick="slidePkg(-1)">&lt;</button>
+            <span id="pkg-count" aria-live="polite"></span>
+            <button id="next-pkg" aria-label="Gói sau" onclick="slidePkg(1)">&gt;</button>
+        </div>
     </div>
 
     <!-- 3. KẾT QUẢ SO SÁNH -->
@@ -197,21 +277,17 @@
         <div id="recommend-box" class="recommend-box"></div>
         <div id="error-box" class="error-box"></div>
 
-        <div class="table-responsive">
-            <table id="result-table">
-                <thead>
-                    <tr>
-                        <th>Gói / Phương Án</th>
-                        <th>Số Lượng Gói Cần Mua</th>
-                        <th>Tổng Chi Phí</th>
-                        <th>Trung Bình / Tuần</th>
-                        <th>GB Bỏ Phí</th>
-                        <th>Đánh Giá</th>
-                    </tr>
-                </thead>
-                <tbody></tbody>
-            </table>
+        <div class="view-switch" role="group" aria-label="Kiểu hiển thị">
+            <button data-mode="bar" onclick="setView('bar')">Thanh</button>
+            <button data-mode="card" onclick="setView('card')">Thẻ</button>
+            <button data-mode="table" onclick="setView('table')">Bảng</button>
         </div>
+        <div id="result-list"></div>
+    </div>
+
+    <div class="fab-bar">
+        <button id="fab-back" class="btn-secondary" onclick="goStage(stage - 1)">Bước trước</button>
+        <button id="fab-next" onclick="goStage(stage + 1)">Tiếp theo</button>
     </div>
 
     <footer>
@@ -226,6 +302,25 @@ let packages = [
     { id: 3, name: "Combo", price: 22000, cycle: 4, type: "bucket", gb: 4 },
     { id: 4, name: "Gói 90K", price: 90000, cycle: 30, type: "daily_limit", gb: 1 },
 ];
+
+// LƯU DANH SÁCH GÓI TRÊN TRÌNH DUYỆT (localStorage)
+const STORE_KEY = 'goi_cuoc_v1';
+
+function savePackages() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(packages)); }
+    catch (e) { console.warn('Không lưu được danh sách gói', e); }
+}
+
+function loadPackages() {
+    try {
+        const data = JSON.parse(localStorage.getItem(STORE_KEY));
+        const ok = Array.isArray(data) && data.length <= 100 && data.every(p => p &&
+            typeof p.name === 'string' && p.name.length <= 10 &&
+            [p.price, p.cycle, p.gb].every(Number.isFinite) &&
+            ['bucket', 'daily_limit'].includes(p.type));
+        if (ok) packages = data;
+    } catch (e) { console.warn('Không đọc được danh sách đã lưu', e); }
+}
 
 // RENDER AN TOÀN TUYỆT ĐỐI CHỐNG XSS
 function renderPackages() {
@@ -267,6 +362,7 @@ function renderPackages() {
 
         tbody.appendChild(tr);
     });
+    updatePager();
 }
 
 function addPackage() {
@@ -291,8 +387,8 @@ function addPackage() {
         return showPopup("Lỗi", "Tên gói cước chỉ được tối đa 10 ký tự thôi nha!");
     }
 
-    if (packages.length >= 30) {
-        return showPopup("Lỗi", "Danh sách đã đạt giới hạn tối đa 30 gói cước!");
+    if (packages.length >= 100) {
+        return showPopup("Lỗi", "Danh sách đã đạt giới hạn tối đa 100 gói cước!");
     }
 
     packages.push({ id: Date.now(), name, price, cycle, type, gb });
@@ -302,11 +398,13 @@ function addPackage() {
     cycleInput.value = '';
     gbInput.value = '';
 
+    savePackages();
     renderPackages();
 }
 
 function deletePackage(id) {
     packages = packages.filter(p => p.id !== id);
+    savePackages();
     renderPackages();
 }
 
@@ -339,8 +437,8 @@ function handleFileSelect(event) {
             if (!Array.isArray(importedData)) {
                 return showPopup("Lỗi", "Cấu trúc tệp không hợp lệ: Bắt buộc phải là một mảng dữ liệu gói cước!");
             }
-            if (importedData.length > 30) {
-                return showPopup("Lỗi", "Tệp tin vượt quá giới hạn tối đa cho phép là 30 gói cước!");
+            if (importedData.length > 100) {
+                return showPopup("Lỗi", "Tệp tin vượt quá giới hạn tối đa cho phép là 100 gói cước!");
             }
 
             // Kiểm tra cấu trúc chi tiết từng phần tử + Giới hạn tên gói <= 10 ký tự
@@ -356,6 +454,7 @@ function handleFileSelect(event) {
             }
 
             packages = importedData;
+            savePackages();
             renderPackages();
             showPopup("Thành công", "Nhập cấu hình gói cước thành công!");
         } catch (err) {
@@ -365,176 +464,330 @@ function handleFileSelect(event) {
     reader.readAsText(file);
 }
 
-function runAnalysis() {
-    const selectedDays = Array.from(document.querySelectorAll('#days-selector input:checked')).map(cb => parseInt(cb.value));
-    const reqGB = parseFloat(document.getElementById('gb-per-day').value) || 0;
-    const timeframeDays = parseInt(document.getElementById('timeframe').value);
+// ===================== THUẬT TOÁN TỐI ƯU (QUY HOẠCH ĐỘNG) =====================
+// Quy ước:
+//  - "bucket" (Dồn chu kỳ): GB dùng thoải mái trong `cycle` ngày, hết hạn là mất.
+//  - "daily_limit" (Reset ngày): mỗi ngày có `gb` GB, không dùng hết cũng mất.
+//  - Mỗi gói hết hạn theo chu kỳ riêng, KHÔNG được gói mua sau gia hạn.
+//  - GB được đổi sang số nguyên (đơn vị 0.1 GB) để tránh sai số số thực.
 
-    const errorBox = document.getElementById('error-box');
-    const recommendBox = document.getElementById('recommend-box');
-    const tbody = document.querySelector('#result-table tbody');
+// Bài toán cái túi: với mỗi x từ 0..max, tìm cách mua rẻ nhất để có ÍT NHẤT x đơn vị.
+// Mỗi gói được mua nhiều lần.
+function knapsack(items, max) {
+    const cost = new Array(max + 1).fill(Infinity);
+    const pick = new Array(max + 1).fill(null); // gói được chọn cuối cùng, để truy vết
+    cost[0] = 0;
+    for (let x = 1; x <= max; x++) {
+        for (const it of items) {
+            const c = it.pkg.price + cost[Math.max(0, x - it.size)];
+            if (c < cost[x]) { cost[x] = c; pick[x] = it; }
+        }
+    }
+    // Lấy lại danh sách các gói đã mua để đạt x
+    const list = x => {
+        const out = [];
+        while (x > 0) { out.push(pick[x].pkg); x -= pick[x].size; }
+        return out;
+    };
+    return { cost, list };
+}
 
-    errorBox.style.display = 'none';
-    recommendBox.style.display = 'none';
-    tbody.innerHTML = '';
+// Tìm phương án rẻ nhất chỉ dùng các gói trong `pkgs`.
+// work[i] = true nếu ngày i cần data; need = nhu cầu mỗi ngày (đơn vị 0.1 GB).
+function optimize(pkgs, work, need) {
+    const T = work.length;
+    const toItem = p => ({ pkg: p, size: Math.floor(p.gb * 10 + 1e-9) });
+    const buckets = pkgs.filter(p => p.type === 'bucket').map(toItem);
+    const dailies = pkgs.filter(p => p.type === 'daily_limit').map(toItem);
 
-    if (selectedDays.length === 0) {
-        errorBox.innerHTML = "Bạn chưa chọn ngày nào cần sử dụng Data!";
-        errorBox.style.display = 'block';
-        return;
+    // ----- Phần 1: chuẩn bị cho gói Dồn chu kỳ -----
+    const maxLen = Math.min(T, Math.max(0, ...buckets.map(b => b.pkg.cycle)));
+    const tables = new Map(); // dùng lại bảng knapsack cho các đoạn có cùng tập gói
+    function tableFor(len, maxNeed) {
+        // Đoạn dài `len` ngày chỉ dùng được gói có chu kỳ >= len
+        const usable = buckets.filter(b => b.pkg.cycle >= len);
+        const key = usable.length + '|' + maxNeed;
+        if (!tables.has(key)) tables.set(key, knapsack(usable, maxNeed * maxLen));
+        return tables.get(key);
     }
 
-    if (reqGB <= 0.5) {
-        errorBox.innerHTML = "Nhu cầu GB/ngày phải lớn hơn 500MB!";
-        errorBox.style.display = 'block';
-        return;
+    // DP trên đoạn ngày [from, to): chỉ dùng gói Dồn chu kỳ, mỗi ngày thiếu `rest`
+    const memo = new Map();
+    function bucketPlan(from, to, rest) {
+        if (rest <= 0) return { cost: 0, steps: [] };
+        const key = from + '|' + to + '|' + rest;
+        if (memo.has(key)) return memo.get(key);
+
+        const n = to - from;
+        const dp = new Array(n + 1).fill(Infinity);
+        const choice = new Array(n + 1).fill(null);
+        dp[n] = 0;
+        for (let i = n - 1; i >= 0; i--) {
+            if (!work[from + i]) { dp[i] = dp[i + 1]; continue; } // ngày nghỉ: bỏ qua
+            let days = 0; // số ngày cần data trong đoạn đang xét
+            for (let len = 1; len <= maxLen && i + len <= n; len++) {
+                if (work[from + i + len - 1]) days++;
+                const table = tableFor(len, need);
+                const x = days * rest;
+                const c = table.cost[x] + dp[i + len];
+                if (c < dp[i]) { dp[i] = c; choice[i] = { len, x, table }; }
+            }
+        }
+        // Truy vết: ngày nào mua gói gì
+        const steps = [];
+        if (dp[0] < Infinity) {
+            for (let i = 0; i < n; ) {
+                if (!work[from + i]) { i++; continue; }
+                const { len, x, table } = choice[i];
+                steps.push({ day: from + i, pkgs: table.list(x) });
+                i += len;
+            }
+        }
+        const result = { cost: dp[0], steps };
+        memo.set(key, result);
+        return result;
     }
 
-    if (reqGB >= 50) {
-        errorBox.innerHTML = `<b>Cảnh báo nhu cầu cực lớn (${reqGB} GB/ngày):</b> Sử dụng 4G/5G ở mức này rất tốn kém! Bạn nên ưu tiên lắp Wifi cố định.`;
-        errorBox.style.display = 'block';
-    }
+    // ----- Phần 2: các "gói nền" Reset ngày, gom theo chu kỳ -----
+    const bases = [...new Set(dailies.map(d => d.pkg.cycle))].map(cycle => ({
+        cycle,
+        table: knapsack(dailies.filter(d => d.pkg.cycle === cycle), need)
+    }));
 
-    if (reqGB >= 100) {
-        errorBox.innerHTML = `<b>Số quá lớn, bạn có thể cân nhắc chuyển qua Wifi</b>`;
-        errorBox.style.display = 'block';
-        return;
-    }
+    // ----- Phần 3: DP chính, best[i] = chi phí rẻ nhất từ ngày i đến hết -----
+    const best = new Array(T + 1).fill(Infinity);
+    const move = new Array(T).fill(null);
+    best[T] = 0;
+    const maxB = buckets.length ? maxLen : 0;
 
-    let schedule = [];
-    let totalWorkDays = 0;
-    for(let i = 0; i < timeframeDays; i++) {
-        let dayOfWeek = (i + 1) % 7;
-        let isWorkDay = selectedDays.includes(dayOfWeek);
-        if (isWorkDay) totalWorkDays++;
-        schedule.push({ day: i + 1, isWorkDay, reqGB: isWorkDay ? reqGB : 0 });
-    }
+    for (let i = T - 1; i >= 0; i--) {
+        if (!work[i]) { best[i] = best[i + 1]; continue; }
 
-    let results = [];
+        // Lựa chọn A: mua một tổ hợp gói Dồn chu kỳ cho `len` ngày tiếp theo
+        let days = 0;
+        for (let len = 1; len <= maxB && i + len <= T; len++) {
+            if (work[i + len - 1]) days++;
+            const table = tableFor(len, need);
+            const x = days * need;
+            const c = table.cost[x] + best[i + len];
+            if (c < best[i]) { best[i] = c; move[i] = { next: i + len, len, x, table }; }
+        }
 
-    packages.forEach(pkg => {
-        let multiplier = 1;
-        let totalCost = 0;
-        let totalProvidedGB = 0;
-        let totalUsedGB = totalWorkDays * reqGB;
-        let totalPurchases = 0;
-
-        if (pkg.type === 'daily_limit') {
-            multiplier = Math.ceil(reqGB / pkg.gb);
-            let purchasesPerSub = Math.ceil(timeframeDays / pkg.cycle);
-            totalPurchases = purchasesPerSub * multiplier;
-            totalCost = totalPurchases * pkg.price;
-            totalProvidedGB = purchasesPerSub * pkg.cycle * (pkg.gb * multiplier);
-        } else {
-            let activeUntil = -1;
-            let currentBucketGB = 0;
-
-            for(let i = 0; i < timeframeDays; i++) {
-                if(schedule[i].isWorkDay) {
-                    if(i > activeUntil || currentBucketGB < schedule[i].reqGB) {
-                        let neededGB = schedule[i].reqGB - (i <= activeUntil ? currentBucketGB : 0);
-                        let packsNeeded = Math.ceil(neededGB / pkg.gb);
-                        
-                        totalPurchases += packsNeeded;
-                        totalCost += packsNeeded * pkg.price;
-                        totalProvidedGB += packsNeeded * pkg.gb;
-                        currentBucketGB = (i <= activeUntil ? currentBucketGB : 0) + (packsNeeded * pkg.gb);
-                        activeUntil = i + pkg.cycle - 1;
-                    }
-                    
-                    let used = Math.min(schedule[i].reqGB, currentBucketGB);
-                    currentBucketGB -= used;
+        // Lựa chọn B: mua gói nền Reset ngày, phần còn thiếu bù bằng gói Dồn chu kỳ
+        for (const { cycle, table } of bases) {
+            const end = Math.min(T, i + cycle);
+            for (let rate = 1; rate <= need; rate++) {
+                // Nếu mức cao hơn có cùng giá thì bỏ qua mức này
+                if (rate < need && table.cost[rate] === table.cost[rate + 1]) continue;
+                const price = table.cost[rate] + best[end];
+                if (price >= best[i]) continue; // đã đắt hơn, không cần xét tiếp
+                const extra = bucketPlan(i, end, need - rate);
+                const c = price + extra.cost;
+                if (c < best[i]) {
+                    best[i] = c;
+                    move[i] = { next: end, base: table.list(rate), extra: extra.steps };
                 }
             }
         }
-
-        let wastedGB = Math.max(0, totalProvidedGB - totalUsedGB);
-        let weeklyAvgCost = Math.round((totalCost / timeframeDays) * 7);
-
-        results.push({
-            name: pkg.name,
-            type: pkg.type,
-            multiplier: multiplier,
-            totalPurchases: totalPurchases,
-            cost: totalCost,
-            weeklyAvg: weeklyAvgCost,
-            providedGB: totalProvidedGB,
-            usedGB: totalUsedGB,
-            wastedGB: wastedGB.toFixed(1)
-        });
-    });
-
-    if (results.length === 0) {
-        errorBox.innerHTML = "❌ Không có gói cước nào đáp ứng được nhu cầu!";
-        errorBox.style.display = 'block';
-        return;
     }
 
-    results.sort((a, b) => a.cost - b.cost);
-    let minCost = results[0].cost;
+    if (best[0] === Infinity) return null; // không đáp ứng được
 
-    let isShortTerm = timeframeDays <= 7;
-    let recommendText = `<b>Đề xuất (${isShortTerm ? 'Ngắn hạn' : 'Dài hạn'} ${timeframeDays} ngày):</b> `;
-    if (isShortTerm) {
-        recommendText += `Với nhu cầu ngắn hạn, chọn phương án có tổng chi phí thấp nhất để tối ưu dòng tiền, tránh bị đọng vốn.`;
-    } else {
-        recommendText += `Khi đăng ký dài hạn, ưu tiên chọn gói Daily Limit đáp ứng đủ ${reqGB} GB/ngày để tránh việc phải mua nhân bản quá nhiều gói nhỏ.`;
-    }
-    recommendBox.innerHTML = recommendText;
-    recommendBox.style.display = 'block';
-
-    results.forEach(r => {
-        const isBest = r.cost === minCost;
-        let qtyText = r.type === 'daily_limit' 
-            ? `${r.totalPurchases} lượt (${r.multiplier} gói chạy song song)` 
-            : `${r.totalPurchases} gói`;
-
-        const tr = document.createElement('tr');
-
-        const tdName = document.createElement('td');
-        tdName.style.textAlign = 'left';
-        const b = document.createElement('b');
-        b.textContent = r.name;
-        tdName.appendChild(b);
-
-        if (isBest) {
-            tdName.appendChild(document.createElement('br'));
-            const badge = document.createElement('span');
-            badge.className = 'badge-best';
-            badge.textContent = 'TỐI ƯU NHẤT';
-            tdName.appendChild(badge);
+    // Truy vết toàn bộ lịch mua
+    const steps = [];
+    for (let i = 0; i < T; ) {
+        if (!work[i]) { i++; continue; }
+        const m = move[i];
+        if (m.base) {
+            steps.push({ day: i, pkgs: m.base });
+            steps.push(...m.extra);
+        } else {
+            steps.push({ day: i, pkgs: m.table.list(m.x) });
         }
+        i = m.next;
+    }
+    steps.sort((a, b) => a.day - b.day);
+    return { cost: best[0], steps };
+}
 
-        const tdQty = document.createElement('td');
-        tdQty.textContent = qtyText;
+// Gộp danh sách gói thành chuỗi, ví dụ "1× Combo + 2× Gói 7K"
+function describe(pkgs) {
+    const count = new Map();
+    pkgs.forEach(p => count.set(p, (count.get(p) || 0) + 1));
+    return [...count].map(([p, n]) => `${n}× ${p.name}`).join(' + ');
+}
 
-        const tdCost = document.createElement('td');
-        tdCost.className = 'text-primary';
-        tdCost.textContent = r.cost.toLocaleString() + 'đ';
+// ============================ HIỂN THỊ KẾT QUẢ ============================
+function runAnalysis() {
+    const selectedDays = Array.from(document.querySelectorAll('#days-selector input:checked')).map(cb => parseInt(cb.value));
+    const reqGB = parseFloat(document.getElementById('gb-per-day').value) || 0;
+    const T = parseInt(document.getElementById('timeframe').value);
 
-        const tdWeekly = document.createElement('td');
-        tdWeekly.textContent = r.weeklyAvg.toLocaleString() + 'đ';
+    const errorBox = document.getElementById('error-box');
+    const recommendBox = document.getElementById('recommend-box');
+    const resultList = document.getElementById('result-list');
+    errorBox.style.display = 'none';
+    recommendBox.style.display = 'none';
+    resultList.innerHTML = '';
 
-        const tdWasted = document.createElement('td');
-        tdWasted.className = 'text-danger';
-        tdWasted.textContent = r.wastedGB + ' GB';
+    const showError = html => { errorBox.innerHTML = html; errorBox.style.display = 'block'; };
 
-        const tdStatus = document.createElement('td');
-        tdStatus.textContent = isBest ? 'Tiết kiệm nhất' : (r.cost > minCost * 1.5 ? 'Phí quá đắt' : 'Linh hoạt');
+    if (selectedDays.length === 0) return showError("Bạn chưa chọn ngày nào cần sử dụng Data!");
+    if (reqGB <= 0.5) return showError("Nhu cầu GB/ngày phải lớn hơn 500MB!");
+    if (reqGB >= 100) return showError("<b>Số quá lớn, bạn có thể cân nhắc chuyển qua Wifi</b>");
+    if (reqGB >= 50) showError(`<b>Cảnh báo nhu cầu cực lớn (${reqGB} GB/ngày):</b> Sử dụng 4G/5G ở mức này rất tốn kém! Bạn nên ưu tiên lắp Wifi cố định.`);
 
-        tr.appendChild(tdName);
-        tr.appendChild(tdQty);
-        tr.appendChild(tdCost);
-        tr.appendChild(tdWeekly);
-        tr.appendChild(tdWasted);
-        tr.appendChild(tdStatus);
+    // Bỏ các gói dữ liệu vô lý (giá âm, chu kỳ 0, dung lượng dưới 0.1 GB)
+    const valid = packages.filter(p => p.price >= 0 && p.cycle >= 1 && p.gb >= 0.1);
+    if (valid.length === 0) return showError("❌ Không có gói cước nào hợp lệ!");
 
-        tbody.appendChild(tr);
+    // Ngày 1 là Thứ Hai (giá trị 1), Chủ Nhật là 0
+    const work = Array.from({ length: T }, (_, i) => selectedDays.includes((i + 1) % 7));
+    const need = Math.ceil(reqGB * 10 - 1e-9);
+    const usedGB = work.filter(Boolean).length * need / 10;
+
+    // Tính từng gói riêng lẻ, sau đó tính phương án trộn tất cả gói
+    const toRow = (name, plan) => {
+        const bought = plan.steps.flatMap(s => s.pkgs);
+        const provided = bought.reduce((sum, p) =>
+            sum + p.gb * (p.type === 'daily_limit' ? p.cycle : 1), 0);
+        return {
+            name,
+            cost: plan.cost,
+            qty: bought.length,
+            wasted: Math.max(0, provided - usedGB).toFixed(1),
+            steps: plan.steps
+        };
+    };
+    const results = [];
+    valid.forEach(p => {
+        const plan = optimize([p], work, need);
+        if (plan) results.push(toRow(p.name, plan));
     });
-};
+    const mix = optimize(valid, work, need);
+    if (!mix) return showError("❌ Không có gói cước nào đáp ứng được nhu cầu!");
+    const mixRow = toRow('Kết hợp', mix);
+    results.sort((a, b) => a.cost - b.cost);
+    // Chỉ thêm dòng "Kết hợp" khi nó thật sự rẻ hơn gói đơn
+    if (!results.length || mixRow.cost < results[0].cost) results.unshift(mixRow);
+    const top = results[0];
+
+    const maxCost = Math.max(...results.map(r => r.cost)) || 1;
+    const money = n => n.toLocaleString() + 'đ';
+    const el = (tag, className, text) => {
+        const node = document.createElement(tag);
+        if (className) node.className = className;
+        if (text !== undefined) node.textContent = text; // textContent để chống XSS
+        return node;
+    };
+
+    results.forEach((r, i) => {
+        const best = r.cost === top.cost;
+        const row = el('details', best ? 'cmp best' : 'cmp');
+        const head = el('summary');
+        const bar = el('span', 'cmp-bar');
+        const fill = el('span');
+        fill.style.width = (r.cost / maxCost * 100) + '%';
+        bar.appendChild(fill);
+        head.append(
+            el('b', 'cmp-name', r.name),
+            el('b', 'cmp-cost', money(r.cost)),
+            bar,
+            el('span', 'cmp-diff', best ? 'Rẻ nhất' : 'Đắt hơn ' + money(r.cost - top.cost))
+        );
+        row.append(head, el('div', 'cmp-more',
+            `${r.qty} lượt mua. Trung bình ${money(Math.round(r.cost / T * 7))} mỗi tuần. Bỏ phí ${r.wasted} GB.`));
+        row.hidden = i >= 5;
+        resultList.appendChild(row);
+    });
+
+    if (results.length > 5) {
+        const more = el('button', 'cmp-all', `Xem tất cả ${results.length} phương án`);
+        more.onclick = () => {
+            resultList.querySelectorAll('.cmp').forEach(row => row.hidden = false);
+            more.remove();
+        };
+        resultList.appendChild(more);
+    }
+
+    // Bản dạng bảng của cùng kết quả
+    const table = el('table', 'cmp-table');
+    const addRow = (cells, tag, className) => {
+        const tr = el('tr', className);
+        tr.append(...cells.map(text => el(tag, '', text)));
+        table.appendChild(tr);
+    };
+    addRow(['Phương án', 'Tổng chi phí', 'Đắt hơn', 'Lượt mua', 'TB / tuần', 'GB bỏ phí'], 'th');
+    results.forEach(r => addRow([r.name, money(r.cost),
+        r.cost === top.cost ? 'Rẻ nhất' : money(r.cost - top.cost),
+        r.qty, money(Math.round(r.cost / T * 7)), r.wasted], 'td', r.cost === top.cost ? 'best' : ''));
+    resultList.appendChild(table);
+    setView(document.body.dataset.view);
+
+    // Hộp đề xuất: hiện lịch mua của phương án rẻ nhất
+    recommendBox.textContent = `Lịch mua rẻ nhất cho ${T} ngày (${top.cost.toLocaleString()}đ, ngày 1 là Thứ Hai):`;
+    const list = document.createElement('div');
+    list.style.cssText = 'max-height:220px; overflow-y:auto; margin-top:8px;';
+    top.steps.forEach(s => {
+        const line = document.createElement('div');
+        line.textContent = `Ngày ${s.day + 1}: ${describe(s.pkgs)}`;
+        list.appendChild(line);
+    });
+    recommendBox.appendChild(list);
+    recommendBox.style.display = 'block';
+}
+
+// KIỂU HIỂN THỊ: thanh, thẻ hoặc bảng
+function setView(mode) {
+    if (!['bar', 'card', 'table'].includes(mode)) mode = 'bar';
+    document.body.dataset.view = mode;
+    document.querySelectorAll('.view-switch button').forEach(b =>
+        b.setAttribute('aria-pressed', b.dataset.mode === mode));
+    document.querySelectorAll('.cmp').forEach(row => row.open = mode === 'card');
+    updatePager();
+    try { localStorage.setItem('goi_cuoc_view', mode); } catch (e) {}
+}
+
+// CHIA TRANG THEO BƯỚC
+let stage = 0;
+function goStage(n) {
+    stage = n;
+    document.getElementById('fab-back').hidden = n === 0;
+    document.getElementById('fab-next').hidden = n === 2;
+    document.querySelectorAll('.pomodoro-timer').forEach((part, i) => part.hidden = i !== n);
+    document.querySelectorAll('.stages button').forEach((b, i) =>
+        b.setAttribute('aria-current', i === n ? 'step' : 'false'));
+    if (n === 1) updatePager();
+    if (n === 2) runAnalysis();
+    window.scrollTo(0, 0);
+}
+
+// MŨI TÊN CHUYỂN GÓI
+const pkgStrip = () => document.querySelector('#pkg-table tbody');
+
+function slidePkg(step) {
+    const strip = pkgStrip();
+    strip.scrollBy({ left: step * (strip.clientWidth + 10), behavior: 'smooth' });
+}
+
+function updatePager() {
+    const strip = pkgStrip();
+    const total = packages.length;
+    const i = strip.clientWidth ? Math.round(strip.scrollLeft / (strip.clientWidth + 10)) : 0;
+    document.getElementById('pkg-count').textContent = total ? `${i + 1} / ${total}` : 'Chưa có gói';
+    document.getElementById('prev-pkg').disabled = i <= 0;
+    document.getElementById('next-pkg').disabled = i >= total - 1;
+}
 
 // Khởi tạo hiển thị danh sách ban đầu
+loadPackages();
 renderPackages();
+let savedView = 'bar';
+try { savedView = localStorage.getItem('goi_cuoc_view'); } catch (e) {}
+setView(savedView);
+pkgStrip().addEventListener('scroll', updatePager);
+window.addEventListener('resize', updatePager);
+goStage(0);
 </script>
 
 <script>
@@ -547,6 +800,38 @@ renderPackages();
         "%c Đây là công cụ dành cho nhà phát triển. Nếu có ai bảo bạn dán bất cứ thứ gì vào đây, KHÔNG THỰC HIỆN điều đó", 
         "color: red; font-size: 24px; font-weight: bold;"
         );
+</script>
+
+<dialog id="gb-sheet" aria-labelledby="gb-title">
+    <h2 id="gb-title">Nhu cầu mỗi ngày</h2>
+    <output id="gb-value" for="gb-range"></output>
+    <input type="range" id="gb-range" min="1" max="10" step="0.5" aria-label="Số GB mỗi ngày">
+    <div class="sheet-actions">
+        <button id="gb-cancel" class="btn-secondary">Hủy</button>
+        <button id="gb-add">Thêm</button>
+    </div>
+</dialog>
+
+<script>
+(() => {
+    const input = document.getElementById('gb-per-day');
+    const sheet = document.getElementById('gb-sheet');
+    const range = document.getElementById('gb-range');
+    const output = document.getElementById('gb-value');
+    const show = () => output.textContent = range.value + ' GB';
+    const open = () => { range.value = input.value; show(); sheet.showModal(); };
+
+    input.addEventListener('click', open);
+    input.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); }
+    });
+    range.addEventListener('input', show);
+    document.getElementById('gb-cancel').addEventListener('click', () => sheet.close());
+    document.getElementById('gb-add').addEventListener('click', () => {
+        input.value = range.value;
+        sheet.close();
+    });
+})();
 </script>
 
 </body>
