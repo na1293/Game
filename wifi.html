@@ -145,6 +145,10 @@
     #gb-range{width:100%;height:48px;accent-color:var(--pri)}
     .sheet-actions{display:flex;gap:10px;margin-top:16px}
     .sheet-actions button{flex:1}
+
+    .url-import{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+    .url-import input{flex:1 1 220px;min-width:0;min-height:58px;padding:0 20px;border:1px solid var(--line);border-radius:18px;background:var(--field);color:var(--text);font:inherit}
+    .url-import button{flex:1 0 auto}
     </style>
 
     <script src="JS/System_JS/pop-up.js" defer></script>
@@ -210,11 +214,16 @@
         <h2>
             <span>Danh Sách Gói Cước & Combos</span>
             <div class="btn-group-io">
-                <button class="btn-secondary" onclick="alert('Hãy chắc chắn rằng file bạn chọn từ nguồn chính thức'); exportConfig()">📤 Xuất Cấu Hình</button>
-                <button class="btn-warning" onclick="alert('Hãy chắc chắn rằng file bạn chọn từ nguồn chính thức'); importConfig()">📥 Nhập Cấu Hình</button>
+                <button class="btn-secondary" onclick="exportConfig(); showPopup('Đang tải xuống', 'Nhớ cất file cẩn thận để dùng lại nhé!')">📤 Xuất Cấu Hình</button>
+                <button class="btn-warning" onclick="importConfig(); showPopup('Lưu ý nhỏ', 'Chỉ chọn file từ nguồn bạn tin tưởng nhé!')">📥 Nhập Cấu Hình</button>
                 <input type="file" id="import-file" style="display: none;" accept=".json" onchange="handleFileSelect(event)">
             </div>
         </h2>
+
+        <div class="url-import">
+            <input type="url" id="import-url" placeholder="Dán link Gist hoặc file JSON" aria-label="Link cấu hình gói cước">
+            <button id="url-btn" onclick="importFromUrl()">Nhập từ link</button>
+        </div>
         
         <div class="pkg-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px;">
             <div class="form-group">
@@ -291,7 +300,7 @@
     </div>
 
     <footer>
-        <p>© Spinel sau khi về với các Diamond đã quyết định code web tối ưu Gói cước data để tiết kiệm tiền tại Homeworld</p>
+        <p>Bản quyền thuộc về na1293</p>
     </footer>
 </div>
 
@@ -379,16 +388,16 @@ function addPackage() {
     const gb = parseFloat(gbInput.value);
 
     if (!name || isNaN(price) || isNaN(cycle) || isNaN(gb)) {
-        return showPopup("Lỗi", "Vui lòng nhập đầy đủ thông tin gói cước!");
+        return showPopup("Còn thiếu một chút", "Bạn điền đủ các ô của gói cước rồi thêm lại nhé!");
     }
 
     // THÊM: Kiểm tra giới hạn tên gói tối đa 10 ký tự ở UI
     if (name.length > 10) {
-        return showPopup("Lỗi", "Tên gói cước chỉ được tối đa 10 ký tự thôi nha!");
+        return showPopup("Tên hơi dài", "Tên gói tối đa 10 ký tự thôi nha!");
     }
 
     if (packages.length >= 100) {
-        return showPopup("Lỗi", "Danh sách đã đạt giới hạn tối đa 100 gói cước!");
+        return showPopup("Danh sách đầy rồi", "Bạn xóa bớt gói rồi thêm gói mới nhé. Tối đa là 100 gói.");
     }
 
     packages.push({ id: Date.now(), name, price, cycle, type, gb });
@@ -434,34 +443,88 @@ function handleFileSelect(event) {
         try {
             const importedData = JSON.parse(e.target.result);
             
-            if (!Array.isArray(importedData)) {
-                return showPopup("Lỗi", "Cấu trúc tệp không hợp lệ: Bắt buộc phải là một mảng dữ liệu gói cước!");
-            }
-            if (importedData.length > 100) {
-                return showPopup("Lỗi", "Tệp tin vượt quá giới hạn tối đa cho phép là 100 gói cước!");
-            }
-
-            // Kiểm tra cấu trúc chi tiết từng phần tử + Giới hạn tên gói <= 10 ký tự
-            for (let item of importedData) {
-                if (!item || typeof item !== 'object' ||
-                    typeof item.name !== 'string' || item.name.length > 10 || // Check độ dài tên <= 10
-                    typeof item.price !== 'number' || isNaN(item.price) ||
-                    typeof item.cycle !== 'number' || isNaN(item.cycle) ||
-                    typeof item.type !== 'string' || !['bucket', 'daily_limit'].includes(item.type) ||
-                    typeof item.gb !== 'number' || isNaN(item.gb)) {
-                    return showPopup("Lỗi", "Phát hiện tên gói quá dài (>10 ký tự), sai kiểu dữ liệu hoặc lỗi cấu trúc trong tệp JSON. Từ chối nạp!");
-                }
-            }
-
-            packages = importedData;
-            savePackages();
-            renderPackages();
-            showPopup("Thành công", "Nhập cấu hình gói cước thành công!");
+            applyImport(importedData);
         } catch (err) {
-            showPopup("Lỗi", "Tệp tin JSON bị lỗi cú pháp hoặc không thể giải mã nội dung!");
+            console.log("Lỗi đọc file JSON:", err);
+            showPopup("Chưa mở được file", "File này có vẻ không đúng định dạng. Bạn thử file khác nhé!");
         }
     };
     reader.readAsText(file);
+}
+
+// KIỂM TRA VÀ NẠP DỮ LIỆU (dùng chung cho file và link)
+function applyImport(data) {
+    if (!Array.isArray(data) || data.length > 100) {
+        console.log("Dữ liệu không phải mảng hoặc quá 100 phần tử:", data);
+        showPopup("Chưa nhập được", "Đây có vẻ không phải danh sách gói cước, hoặc có hơn 100 gói.");
+        return false;
+    }
+    const ok = data.every(p => p && typeof p.name === 'string' && p.name.length <= 10 &&
+        [p.price, p.cycle, p.gb].every(Number.isFinite) &&
+        ['bucket', 'daily_limit'].includes(p.type));
+    if (!ok) {
+        console.log("Có gói sai cấu trúc (tên quá 10 ký tự, sai kiểu hoặc thiếu trường):", data);
+        showPopup("Chưa nhập được", "Một số gói bị thiếu hoặc sai thông tin, nên danh sách cũ được giữ nguyên.");
+        return false;
+    }
+    packages = data.map((p, i) => ({ id: Date.now() + i, name: p.name, price: p.price, cycle: p.cycle, type: p.type, gb: p.gb }));
+    savePackages();
+    renderPackages();
+    showPopup("Xong rồi!", `Đã thêm ${packages.length} gói cước vào danh sách.`);
+    return true;
+}
+
+// NHẬP TỪ LINK
+async function fetchText(url) {
+    const res = await fetch(url, { cache: 'no-store' });
+    if (!res.ok) {
+        const error = new Error(`HTTP ${res.status} khi tải ${url}`);
+        error.status = res.status;
+        throw error;
+    }
+    return res.text();
+}
+
+async function readConfig(link) {
+    const url = new URL(link);
+    if (url.protocol !== 'https:') throw new Error('Link phải bắt đầu bằng https://');
+
+    // Link Gist (trang, raw hoặc bản cũ) đều được đổi sang bản mới nhất qua GitHub API
+    const id = ['gist.github.com', 'gist.githubusercontent.com'].includes(url.hostname)
+        && url.pathname.split('/').find(part => /^[0-9a-f]{20,}$/i.test(part));
+    if (!id) return JSON.parse(await fetchText(url.href));
+
+    const gist = JSON.parse(await fetchText('https://api.github.com/gists/' + id));
+    // Ưu tiên file .json, nếu không có thì lấy file đầu tiên
+    const files = Object.values(gist.files);
+    const file = files.find(f => f.filename.toLowerCase().endsWith('.json')) || files[0];
+    if (!file) throw new Error('Gist này không có file nào');
+    return JSON.parse(file.truncated ? await fetchText(file.raw_url) : file.content);
+}
+
+async function importFromUrl() {
+    const input = document.getElementById('import-url');
+    const button = document.getElementById('url-btn');
+    const link = input.value.trim();
+    if (!link) return showPopup("Chưa có link", "Bạn dán link vào ô rồi bấm lại nhé!");
+
+    button.disabled = true;
+    button.textContent = 'Đang tải';
+    try {
+        const data = await readConfig(link);
+        if (applyImport(data)) {
+            try { localStorage.setItem('goi_cuoc_url', link); } catch (e) {}
+        }
+    } catch (err) {
+        console.log("Lỗi nhập từ link:", link, err);
+        const busy = err.status === 403 || err.status === 429;
+        showPopup("Chưa lấy được dữ liệu", busy
+            ? "Đang có nhiều lượt tải quá. Bạn đợi một lúc rồi thử lại nhé!"
+            : "Bạn kiểm tra lại link và kết nối mạng rồi thử lại nhé!");
+    } finally {
+        button.disabled = false;
+        button.textContent = 'Nhập từ link';
+    }
 }
 
 // ===================== THUẬT TOÁN TỐI ƯU (QUY HOẠCH ĐỘNG) =====================
@@ -785,6 +848,7 @@ renderPackages();
 let savedView = 'bar';
 try { savedView = localStorage.getItem('goi_cuoc_view'); } catch (e) {}
 setView(savedView);
+try { document.getElementById('import-url').value = localStorage.getItem('goi_cuoc_url') || ''; } catch (e) {}
 pkgStrip().addEventListener('scroll', updatePager);
 window.addEventListener('resize', updatePager);
 goStage(0);
